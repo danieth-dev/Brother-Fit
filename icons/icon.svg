@@ -1,6 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#000000"/>
-  <circle cx="256" cy="256" r="198" fill="none" stroke="#FFE600" stroke-width="52"/>
-  <circle cx="256" cy="256" r="118" fill="none" stroke="#FFE600" stroke-width="14"/>
-  <circle cx="256" cy="256" r="28" fill="#FFE600"/>
+  <title>Bía</title>
+  <!-- Logo de Bía: aro amarillo con bisel, disco negro con brillo arriba, anillo fino y punto central.
+       Medido sobre icon-512.png (centro 256,256). La luz viene de arriba a la izquierda. -->
+  <defs>
+    <linearGradient id="aro-borde" gradientUnits="userSpaceOnUse" x1="150" y1="30" x2="330" y2="490">
+      <stop offset="0" stop-color="#FFFD40"/>
+      <stop offset="0.35" stop-color="#FEEE05"/>
+      <stop offset="0.55" stop-color="#FEDC04"/>
+      <stop offset="1" stop-color="#FCCB06"/>
+    </linearGradient>
+    <linearGradient id="aro-bisel" gradientUnits="userSpaceOnUse" x1="200" y1="60" x2="290" y2="460">
+      <stop offset="0" stop-color="#FEDE04"/>
+      <stop offset="0.5" stop-color="#FEDE04"/>
+      <stop offset="0.75" stop-color="#FDF820"/>
+      <stop offset="1" stop-color="#FEFC18"/>
+    </linearGradient>
+    <radialGradient id="disco" gradientUnits="userSpaceOnUse" cx="256" cy="256" r="196">
+      <stop offset="0" stop-color="#000"/>
+      <stop offset="0.22" stop-color="#020202"/>
+      <stop offset="0.5" stop-color="#0B0B0B"/>
+      <stop offset="0.74" stop-color="#020202"/>
+      <stop offset="1" stop-color="#000"/>
+    </radialGradient>
+    <linearGradient id="disco-luz" gradientUnits="userSpaceOnUse" x1="256" y1="60" x2="256" y2="452">
+      <stop offset="0" stop-color="#FFF" stop-opacity="0.07"/>
+      <stop offset="0.45" stop-color="#FFF" stop-opacity="0.015"/>
+      <stop offset="0.6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="anillo" gradientUnits="userSpaceOnUse" x1="140" y1="120" x2="330" y2="430">
+      <stop offset="0" stop-color="#FEF702"/>
+      <stop offset="0.3" stop-color="#FEEA04"/>
+      <stop offset="0.7" stop-color="#FEE003"/>
+      <stop offset="1" stop-color="#FECC03"/>
+    </linearGradient>
+    <radialGradient id="punto" gradientUnits="userSpaceOnUse" cx="256" cy="258" r="40" fx="253" fy="228">
+      <stop offset="0" stop-color="#FFFE7A"/>
+      <stop offset="0.3" stop-color="#FEFC40"/>
+      <stop offset="0.55" stop-color="#FEEE04"/>
+      <stop offset="0.8" stop-color="#FED603"/>
+      <stop offset="1" stop-color="#FEC402"/>
+    </radialGradient>
+    <filter id="suave" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <clipPath id="dentro-aro"><circle cx="256" cy="256" r="231"/></clipPath>
+  </defs>
+
+  <!-- Aro amarillo -->
+  <circle cx="256" cy="256" r="231" fill="#FEDC04"/>
+  <g clip-path="url(#dentro-aro)">
+    <circle cx="256" cy="256" r="228" fill="none" stroke="url(#aro-borde)" stroke-width="10" filter="url(#suave)"/>
+    <circle cx="256" cy="256" r="199.5" fill="none" stroke="url(#aro-bisel)" stroke-width="6" filter="url(#suave)"/>
+  </g>
+
+  <!-- Disco negro -->
+  <circle cx="256" cy="256" r="196.5" fill="url(#disco)"/>
+  <circle cx="256" cy="256" r="155" fill="url(#disco-luz)"/>
+
+  <!-- Anillo fino -->
+  <circle cx="256" cy="256.5" r="160.5" fill="none" stroke="url(#anillo)" stroke-width="11.5"/>
+
+  <!-- Punto central -->
+  <circle cx="256" cy="258" r="37.5" fill="url(#punto)"/>
 </svg>
