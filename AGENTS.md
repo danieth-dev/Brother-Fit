@@ -82,6 +82,15 @@ Las excepciones que existen hoy están listadas en `SISTEMA.md` → «Deuda téc
 - Cada publicación sube `VERSION` en `sw.js` y la versión de caché que cita `SISTEMA.md`.
 - Push a `main` publica en GitHub Pages.
 
+## Escalabilidad, capacidades nativas y migración
+
+Bía es vanilla hoy por simplicidad y velocidad, pero apunta a **Google Play Store** y busca aprovechar capacidades nativas (inicialmente con **Capacitor** sobre la PWA actual para no reescribir la interfaz antes de tiempo).
+
+**Aviso obligatorio:** el agente debe **notificar explícitamente al usuario** cuando un cambio o petición cruce alguna de estas señales, proponiendo el paso concreto antes de improvisar parches frágiles (y sin migrar sin aprobación):
+
+- **Activar Capacitor (sobre el HTML/CSS/JS actual):** cuando se pida o necesite una capacidad nativa que PWA/TWA no cubre con fiabilidad en Android (temporizador de descanso persistente en segundo plano o pantalla de bloqueo, Google Play Billing, Health Connect, háptica nativa, widgets o permisos del sistema).
+- **Migrar a build/framework ligero (`Vite` + `Svelte 5` o `Preact`, conservando `js/services/`, `js/db.js`, `js/voice/` y `css/tokens.css`):** cuando el estado interactivo de una vista obligue a re-renderizados frágiles con `innerHTML`, pérdida de foco/scroll, sincronización manual repetitiva del DOM, o cuando mantener contratos y precaché a mano empiece a frenar el proyecto.
+
 ## Lo que no se rompe
 
 - No se vacía IndexedDB ni se pide borrar los datos del sitio para probar.
