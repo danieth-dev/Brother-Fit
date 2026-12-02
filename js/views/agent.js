@@ -100,7 +100,11 @@ async function renderLiveChat(el, config) {
     if (meal) {
       ui.input.value = '';
       syncAction();
-      await openMealResultSheet({ initialResult: await analyzeMealText(meal[1].trim()), onSaved: onMealSaved });
+      try {
+        await openMealResultSheet({ initialResult: await analyzeMealText(meal[1].trim()), onSaved: onMealSaved });
+      } catch (e) {
+        toast(`No se pudo analizar la comida: ${e.message || 'intenta de nuevo'}`);
+      }
       return;
     }
     if (!agent.connected) return;

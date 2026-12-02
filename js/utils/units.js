@@ -14,6 +14,10 @@ export function weightUnit() {
   return state.settings?.unidad === 'lb' ? 'lb' : 'kg';
 }
 
+export function weightStep(unit = weightUnit()) {
+  return unit === 'lb' ? 5 : 2.5;
+}
+
 export function toKg(value, unit = weightUnit()) {
   const n = Number(value);
   if (!Number.isFinite(n)) return NaN;

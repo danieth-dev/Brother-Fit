@@ -22,6 +22,12 @@ test('lector local: si no reconoce nada, no inventa', () => {
   assert.deepEqual(parseMealTextLocally('una cosa rara'), { plato: 'una cosa rara', items: [] });
 });
 
+test('lector local: respeta gramos con sinónimos secundarios (pollo, palta)', () => {
+  const r = parseMealTextLocally('200 g de pollo y 150 g de palta');
+  assert.equal(r.items.find((i) => i.nombre.toLowerCase().includes('pollo')).gramos, 200);
+  assert.equal(r.items.find((i) => i.nombre.toLowerCase().includes('aguacate')).gramos, 150);
+});
+
 test('respuesta de la IA: JSON con o sin bloque de código', () => {
   const reply = '```json\n{"esComida":true,"plato":"Arepa","items":[{"nombre":"Arepa","gramos":130,"kcal":254,"proteina":5.9,"carbos":53.3,"grasa":1.6}]}\n```';
   const r = parseNutritionReply(reply);

@@ -1,7 +1,7 @@
 /* Service worker de Bía.
  * Con red responde lo publicado y guarda una copia. Sin red usa esa copia.
  * Sube VERSION al publicar para que el teléfono suelte la caché anterior. */
-const VERSION = 'v218';
+const VERSION = 'v219';
 const CACHE = `brother-ft-${VERSION}`;
 
 const ASSETS = [
@@ -167,7 +167,7 @@ async function networkFirst(req) {
   const cache = await caches.open(CACHE);
   try {
     const res = await fetch(new Request(req.url, { cache: 'reload', credentials: 'same-origin' }));
-    if (res.ok) cache.put(req, res.clone());
+    if (res.ok) cache.put(req, res.clone()).catch(() => {});
     return res;
   } catch {
     const cached = await cache.match(req, { ignoreSearch: true });

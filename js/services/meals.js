@@ -124,12 +124,18 @@ function dateForPeriod(q, today, yesterday) {
   return today;
 }
 
+export function isWeekQuery(periodo) {
+  const q = String(periodo || '').trim().toLowerCase();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(q)) return false;
+  return q.includes('sem') || q.includes('hist') || /\b7\b/.test(q);
+}
+
 /* Consulta histórica para la herramienta consultar_comidas de Bía ('hoy', 'ayer', 'semana' o 'YYYY-MM-DD'). */
 export async function getMealsHistoryForFit(periodo = 'hoy') {
   const q = String(periodo || 'hoy').trim().toLowerCase();
   const today = todayISO();
   const yesterday = addDays(today, -1);
-  if (q.includes('sem') || q.includes('7') || q.includes('hist')) return weekHistory(today, yesterday);
+  if (isWeekQuery(q)) return weekHistory(today, yesterday);
 
   const s = await todayMealsSummary(dateForPeriod(q, today, yesterday));
   return {

@@ -73,7 +73,10 @@ function closeCal({ immediate = false } = {}) {
   openInput = null;
   sheet.classList.remove('open');
   document.body.classList.remove('picker-open');
-  const hide = () => { sheet.hidden = true; };
+  const hide = () => {
+    if (sheet.classList.contains('open')) return;
+    sheet.hidden = true;
+  };
   if (immediate || matchMedia('(prefers-reduced-motion: reduce)').matches) hide();
   else {
     sheet.querySelector('.picker-panel').addEventListener('transitionend', hide, { once: true });

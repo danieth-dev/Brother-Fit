@@ -545,7 +545,9 @@
 }
 .cal-head h2 {
   font-size: var(--fs-md);
-  text-transform: capitalize;
+}
+.cal-head h2::first-letter {
+  text-transform: uppercase;
 }
 .cal {
   display: grid;

@@ -30,7 +30,8 @@ function onRestOver(el, onAdvance) {
     return;
   }
   const exName = state.activeExercise?.nombre || 'el ejercicio';
-  const doneSets = el.querySelectorAll('.group .sets li').length;
+  const exId = state.activeExercise?.id;
+  const doneSets = exId ? el.querySelectorAll(`.group[data-ex-id="${exId}"] .sets li`).length : 0;
   getActiveAgent()?.triggerCheckIn(
     `El descanso terminó. Una frase: sigue ${exName}, serie ${doneSets + 1}. Después escuchá.`
   );
@@ -41,7 +42,7 @@ export function startTicker(el, w, onAdvance) {
   if (el._tickerId) clearInterval(el._tickerId);
   const tick = () => {
     const elapsed = el.querySelector('#elapsed');
-    if (!elapsed) {
+    if (!el.isConnected || !elapsed) {
       clearInterval(el._tickerId);
       el._tickerId = null;
       return;

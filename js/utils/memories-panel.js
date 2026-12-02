@@ -125,7 +125,10 @@ function inlineEdit(row, value, hide, onSave, { short = false } = {}) {
   form.querySelector('.agent-rec-edit-save').onclick = () => finish(true);
   form.querySelector('.agent-rec-edit-cancel').onclick = () => finish(false);
   input.onkeydown = (ev) => {
-    if (ev.key === 'Enter') finish(true);
+    if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) {
+      ev.preventDefault();
+      finish(true);
+    }
     if (ev.key === 'Escape') finish(false);
   };
 }
@@ -151,7 +154,7 @@ function createUndo(sheet) {
     pending.row = null;
   };
 
-  return function remove(id, row) {
+  const remove = (id, row) => {
     if (pending.timer) {
       clearTimeout(pending.timer);
       deleteMemory(pending.id);
@@ -180,6 +183,14 @@ function createUndo(sheet) {
       refreshCount();
     }, UNDO_MS);
   };
+
+  remove.cancel = () => {
+    if (pending.timer) clearTimeout(pending.timer);
+    box.hidden = true;
+    clear();
+  };
+
+  return remove;
 }
 
 export async function showMemoriesPanel(agent, { onChange } = {}) {
@@ -249,6 +260,7 @@ export async function showMemoriesPanel(agent, { onChange } = {}) {
         danger: true,
       });
       if (!ok) return;
+      removeNote.cancel();
       await clearAllMemories();
       sheet.querySelector('#agent-card-rests').innerHTML = EMPTY_NOTES;
       sheet.querySelector('#badge-rests-count').textContent = '0';

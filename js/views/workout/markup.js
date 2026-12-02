@@ -131,7 +131,7 @@ export function todayLogMarkup(groups, unidad, { open, openEffortId }) {
       <span class="today-log-meta"><span class="section-count">${n}</span>${icons.chevronDown({ size: 18, cls: 'muted' })}</span>
     </summary>
     ${groups.map((g) => { const corporal = isBodyweight(g.exercise); return `
-      <div class="group">
+      <div class="group" data-ex-id="${g.exercise.id}">
         ${exerciseHeading(g.exercise)}
         <ul class="sets">
           ${g.sets.map((s, i) => `

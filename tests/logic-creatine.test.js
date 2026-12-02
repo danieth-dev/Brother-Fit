@@ -40,3 +40,13 @@ test('un día saltado no vacía el depósito', () => {
   assert.equal(r.diasEfectivos, 27);
   assert.equal(r.fase, 'saturando');
 });
+
+test('tomas muy viejas con 0 % en 28 días vuelven a fase inicio y fechas futuras no dan NaN', () => {
+  const vieja = saturationProgress(daysMap([{ fecha: addDays(HOY, -60), cantidad: 5 }]), HOY);
+  assert.equal(vieja.porcentajeSaturacion, 0);
+  assert.equal(vieja.fase, 'inicio');
+
+  const futura = saturationProgress(daysMap([{ fecha: addDays(HOY, 2), cantidad: 5 }]), HOY);
+  assert.equal(Number.isNaN(futura.consistencia28), false);
+  assert.equal(futura.diasTotales >= 1, true);
+});

@@ -326,6 +326,7 @@ export function setTipo(setId, tipo) {
       const set = req.result;
       if (!set) return;
       set.tipo = next;
+      if (next === 'calentamiento') set.rpe = null;
       sets.put(set);
       if (next !== 'calentamiento') return;
       const pReq = meta.get(PENDING_KEY);
@@ -366,7 +367,7 @@ export function updateSet(setId, { peso, reps, segundos, tipo, rir }) {
     req.onsuccess = () => {
       const set = req.result;
       if (!set) return;
-      if (peso != null && !Number.isNaN(Number(peso))) set.peso = Math.max(0, Number(peso));
+      if (peso != null && peso !== '' && !Number.isNaN(Number(peso))) set.peso = Math.max(0, Number(peso));
       if (segundos != null && Number(segundos) > 0) set.segundos = Math.round(Number(segundos));
       else if (reps != null && Number(reps) > 0) set.reps = Math.max(1, Math.round(Number(reps)));
       set.tipo = nextTipo;

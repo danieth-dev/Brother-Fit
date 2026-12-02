@@ -1297,7 +1297,7 @@ body.picker-open {
 }
 
 .confirm-sheet {
-  z-index: 60;
+  z-index: 1300;
 }
 .confirm-body {
   margin: 4px 0 0;

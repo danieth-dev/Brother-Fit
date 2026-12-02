@@ -31,10 +31,14 @@ export function compressImageFile(file, maxDim = 800, quality = 0.72) {
         const base64 = dataUrl.split(',')[1] || '';
         resolve({ base64, mimeType: 'image/jpeg', previewUrl, width, height });
       } catch (err) {
+        URL.revokeObjectURL(previewUrl);
         reject(err);
       }
     };
-    img.onerror = () => reject(new Error('No se pudo leer la imagen seleccionada.'));
+    img.onerror = () => {
+      URL.revokeObjectURL(previewUrl);
+      reject(new Error('No se pudo leer la imagen seleccionada.'));
+    };
     img.src = previewUrl;
   });
 }

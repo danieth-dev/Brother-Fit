@@ -85,8 +85,9 @@ export function parseMealTextLocally(text) {
     const foodLower = food.nombre.toLowerCase();
     if (skipEgg(foodLower, prep)) continue;
     const keywords = keywordsOf(foodLower);
-    if (!keywords.some((kw) => lower.includes(kw))) continue;
-    items.push(buildItemFromCatalog(food, gramsFor(food, foodLower, keywords[0], clean)));
+    const matchedKw = keywords.find((kw) => lower.includes(kw));
+    if (!matchedKw) continue;
+    items.push(buildItemFromCatalog(food, gramsFor(food, foodLower, matchedKw, clean)));
     if (isEgg(foodLower)) prep.hasEgg = true;
   }
   return items.length ? { plato: buildMealTitle(items, clean), items } : { plato: clean, items: [] };

@@ -556,7 +556,7 @@ body.has-rest-pill {
 /* ---------- Avisos Emergentes (Toast) ---------- */
 .toast {
   position: fixed;
-  z-index: 20;
+  z-index: 1400;
   left: max(16px, env(safe-area-inset-left, 0px));
   right: max(16px, env(safe-area-inset-right, 0px));
   max-width: 528px;

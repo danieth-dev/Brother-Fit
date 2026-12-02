@@ -58,7 +58,7 @@ function startHomeTicker(el, active) {
   if (!active) return;
   const tick = () => {
     const elapsed = el.querySelector('#home-elapsed');
-    if (!elapsed) {
+    if (!el.isConnected || !elapsed) {
       clearInterval(el._homeTickerId);
       el._homeTickerId = null;
       return;

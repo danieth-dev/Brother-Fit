@@ -36,6 +36,15 @@ export class GeminiLiveTransport {
       const ws = new WebSocket(wsUrl(this.#apiKey));
       ws.binaryType = 'arraybuffer';
       this.#ws = ws;
+      let settled = false;
+
+      const fail = (message) => {
+        if (settled) return;
+        settled = true;
+        const err = new Error(message);
+        this.#hooks.emit('error', err);
+        reject(err);
+      };
 
       ws.onopen = () => this.#send(this.#setupMessage(systemInstruction));
 
@@ -43,6 +52,8 @@ export class GeminiLiveTransport {
         let msg;
         try { msg = JSON.parse(await frameToText(ev.data)); } catch { return; }
         if (msg.setupComplete) {
+          if (settled) return;
+          settled = true;
           this.#ready = true;
           this.#hooks.emit('ready');
           resolve();
@@ -51,13 +62,14 @@ export class GeminiLiveTransport {
         this.#handleMessage(msg);
       };
 
-      ws.onerror = (e) => {
-        this.#hooks.emit('error', new Error('Error al conectar con Gemini Live'));
-        reject(e);
-      };
+      ws.onerror = () => fail('Error al conectar con Gemini Live');
 
       ws.onclose = () => {
         this.#ready = false;
+        if (!settled) {
+          fail('No se pudo conectar con Gemini Live');
+          return;
+        }
         this.#hooks.onClosed();
       };
     });
@@ -65,8 +77,11 @@ export class GeminiLiveTransport {
 
   close() {
     this.#ready = false;
-    try { this.#ws?.close(); } catch {}
+    const ws = this.#ws;
     this.#ws = null;
+    if (!ws) return;
+    ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
+    try { ws.close(); } catch {}
   }
 
   /* Nota que Bía lee sin contestar (turnComplete: false). */

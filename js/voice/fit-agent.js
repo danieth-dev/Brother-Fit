@@ -138,12 +138,14 @@ export class FitAgent {
     this.#isMuted = true;
     this.#listenGen += 1;
     this.#quietMic();
+    this.#transport?.setMicEnabled?.(false);
     if (this.connected) this.#transport.endAudioStream();
     this.#emit('mic_muted');
   }
 
   unmuteMic() {
     this.#isMuted = false;
+    this.#transport?.setMicEnabled?.(true);
     this.#emit('mic_unmuted');
     if (this.#isLiveMode && !this.#isSpeaking) this.#listenCycle();
   }

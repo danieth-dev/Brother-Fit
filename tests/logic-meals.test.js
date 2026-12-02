@@ -4,6 +4,7 @@ import {
   normalizeMealItem, recalcItemGrams, summarizeItems, buildMealTitle,
   calculateTargetsForGoal, defaultMealTypeByHour, stepForGrams,
 } from '../js/services/nutrition.js';
+import { isWeekQuery } from '../js/services/meals.js';
 
 test('un alimento guarda su densidad por 100 g y recalcula sin perder precisión', () => {
   const it = normalizeMealItem({ nombre: 'Arroz', gramos: 200, kcal: 260, proteina: 5.4, carbos: 56.4, grasa: 0.6 });
@@ -55,4 +56,13 @@ test('pasos del − / + según el tamaño de la porción', () => {
   assert.equal(stepForGrams(20), 5);
   assert.equal(stepForGrams(80), 10);
   assert.equal(stepForGrams(200), 20);
+});
+
+test('consulta de comidas: fechas ISO con 7 no se confunden con la semana', () => {
+  assert.equal(isWeekQuery('2026-07-17'), false);
+  assert.equal(isWeekQuery('2027-01-01'), false);
+  assert.equal(isWeekQuery('hoy'), false);
+  assert.equal(isWeekQuery('semana'), true);
+  assert.equal(isWeekQuery('últimos 7 días'), true);
+  assert.equal(isWeekQuery('historial'), true);
 });
