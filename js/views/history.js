@@ -7,7 +7,7 @@ import {
   muscleName,
   muscleFocus,
 } from '../services/workouts.js';
-import { delegate, esc, go, toast } from '../utils/dom.js';
+import { delegate, esc, go, num, toast } from '../utils/dom.js';
 import {
   formatLong,
   formatMedium,
@@ -19,7 +19,7 @@ import {
 } from '../utils/dates.js';
 import { icons } from '../utils/icons.js';
 import { askConfirm } from '../utils/confirm-sheet.js';
-import { weightUnit, fmtWeight, fmtVolume } from '../utils/units.js';
+import { weightUnit, fmtWeight, fmtVolume, fromKg, toKg, weightStep } from '../utils/units.js';
 import { isBodyweight } from '../services/bodyweight.js';
 import { isTimedSet, formatTime, TIME_STEP_S, HOLD_LABELS } from '../services/timed.js';
 import { syncSegThumb } from '../utils/seg-swipe.js';
@@ -308,12 +308,12 @@ async function detail(el, id) {
                     <div class="set-inline-editor" id="set-editor-${s.id}">
                       <div class="editor-steppers-grid">
                         <div class="editor-stepper">
-                          <button type="button" class="stepper-btn" data-action="step-weight" data-delta="-2.5" aria-label="Restar peso">−</button>
+                          <button type="button" class="stepper-btn" data-action="step-weight" data-delta="${-weightStep(unidad)}" aria-label="Restar peso">−</button>
                           <div class="stepper-display">
                             <input type="text" inputmode="decimal" autocomplete="off" class="stepper-input" id="edit-peso-input" value="${editDraft.peso}">
                             <span class="stepper-unit">${esc(unidad)}</span>
                           </div>
-                          <button type="button" class="stepper-btn" data-action="step-weight" data-delta="2.5" aria-label="Sumar peso">+</button>
+                          <button type="button" class="stepper-btn" data-action="step-weight" data-delta="${weightStep(unidad)}" aria-label="Sumar peso">+</button>
                         </div>
 
                         <div class="editor-stepper">
@@ -360,11 +360,17 @@ async function detail(el, id) {
   // Attach live input typing listeners if editor is active
   const pesoInp = el.querySelector('#edit-peso-input');
   if (pesoInp) {
-    pesoInp.addEventListener('input', () => { editDraft.peso = Number(pesoInp.value) || 0; });
+    pesoInp.addEventListener('input', () => {
+      const parsed = num(pesoInp.value);
+      editDraft.peso = Number.isFinite(parsed) ? parsed : 0;
+    });
   }
   const repsInp = el.querySelector('#edit-reps-input');
   if (repsInp) {
-    repsInp.addEventListener('input', () => { editDraft.reps = Number(repsInp.value) || 1; });
+    repsInp.addEventListener('input', () => {
+      const parsed = num(repsInp.value);
+      editDraft.reps = Number.isFinite(parsed) ? parsed : 1;
+    });
   }
 
   requestAnimationFrame(() => {
@@ -384,7 +390,7 @@ async function detail(el, id) {
         const timed = isTimedSet(targetSet);
         editDraft = {
           timed,
-          peso: targetSet.peso,
+          peso: Math.round(fromKg(targetSet.peso, unidad) * 10) / 10,
           reps: timed ? targetSet.segundos : targetSet.reps,
           tipo: targetSet.tipo || 'trabajo',
           rir: targetSet.rpe != null ? 10 - Number(targetSet.rpe) : 1,
@@ -401,7 +407,8 @@ async function detail(el, id) {
     'step-weight': (btn) => {
       const delta = Number(btn.dataset.delta);
       const input = el.querySelector('#edit-peso-input');
-      const current = Number(input?.value || editDraft.peso || 0);
+      const parsed = input ? num(input.value) : NaN;
+      const current = Number.isFinite(parsed) ? parsed : (editDraft.peso || 0);
       const next = Math.max(0, Math.round((current + delta) * 10) / 10);
       editDraft.peso = next;
       if (input) input.value = next;
@@ -410,7 +417,8 @@ async function detail(el, id) {
     'step-reps': (btn) => {
       const delta = Number(btn.dataset.delta);
       const input = el.querySelector('#edit-reps-input');
-      const current = Number(input?.value || editDraft.reps || 1);
+      const parsed = input ? num(input.value) : NaN;
+      const current = Number.isFinite(parsed) ? parsed : (editDraft.reps || 1);
       const next = Math.max(1, Math.round(current + delta));
       editDraft.reps = next;
       if (input) input.value = next;
@@ -438,21 +446,22 @@ async function detail(el, id) {
       const sid = Number(btn.dataset.id);
       const pesoInput = el.querySelector('#edit-peso-input');
       const repsInput = el.querySelector('#edit-reps-input');
-      const finalPeso = pesoInput ? Number(pesoInput.value) : editDraft.peso;
-      const finalReps = repsInput ? Number(repsInput.value) : editDraft.reps;
+      const finalPesoDisplay = pesoInput ? num(pesoInput.value) : editDraft.peso;
+      const finalReps = repsInput ? num(repsInput.value) : editDraft.reps;
 
-      if (Number.isNaN(finalPeso) || finalPeso < 0) {
+      if (!Number.isFinite(finalPesoDisplay) || finalPesoDisplay < 0) {
         toast('El peso no es válido', { tone: 'warn' });
         return;
       }
-      if (Number.isNaN(finalReps) || finalReps <= 0) {
+      if (!Number.isFinite(finalReps) || finalReps <= 0) {
         toast(editDraft.timed ? 'El tiempo debe ser de al menos 1 segundo' : 'Las repeticiones deben ser al menos 1', { tone: 'warn' });
         return;
       }
 
+      const finalPesoKg = Math.round(toKg(finalPesoDisplay, unidad) * 100) / 100;
       btn.disabled = true;
       await updateSet(sid, {
-        peso: finalPeso,
+        peso: finalPesoKg,
         ...(editDraft.timed ? { segundos: finalReps } : { reps: finalReps }),
         tipo: editDraft.tipo,
         rir: editDraft.tipo === 'calentamiento' ? null : editDraft.rir,

@@ -157,7 +157,8 @@ export async function showConnectionPanel(agent, { onChange } = {}) {
     if (!ok) return;
     close();
     agent?.disconnect();
-    await setAgentConfig(provider === 'gemini' ? { geminiKey: '' } : { openaiKey: '' });
+    const activeProvider = config.provider || 'gemini';
+    await setAgentConfig(activeProvider === 'gemini' ? { geminiKey: '' } : { openaiKey: '' });
     await onChange?.();
   });
 }

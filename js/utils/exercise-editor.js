@@ -89,6 +89,7 @@ function closeEditor({ immediate = false } = {}) {
   onDone = null;
   sheet.classList.remove('open');
   const hide = () => {
+    if (sheet.classList.contains('open')) return;
     sheet.hidden = true;
     if (!scrollStillLocked()) document.body.classList.remove('picker-open');
   };

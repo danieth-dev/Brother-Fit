@@ -58,19 +58,28 @@ input[type="number"] {
 }
 
 /* Scrollbars técnicas sutiles */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+:root {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--line);
-  border-radius: var(--r-full);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--line-strong);
+@supports not (scrollbar-color: auto) {
+  :root {
+    scrollbar-width: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: var(--r-full);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--line-strong);
+  }
 }
 
 #app {

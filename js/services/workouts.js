@@ -7,7 +7,7 @@ import { isCatalogExercise, BASE } from './seed.js';
 import { PENDING_KEY, effortPhrase } from './effort.js';
 import { bestWorkingSet, habitualFrom, isBelowHabitual, carriesMore } from './habitual.js';
 import { isBodyweight, loadWords } from './bodyweight.js';
-import { asMeasured, amountWords } from './timed.js';
+import { asMeasured, amountWords, holdPhrase } from './timed.js';
 
 export { isCatalogExercise };
 
@@ -253,7 +253,7 @@ export async function addExercise(nombre, grupo = 'Otro', { corporal = false, ti
   if (!nombre) throw new Error('Escribe el nombre del ejercicio.');
   grupo = normalizeGrupo(grupo);
   const all = await db.getAll('exercises').catch(() => []);
-  const dup = all.find((e) => e.nombre.toLowerCase() === nombre.toLowerCase());
+  const dup = all.find((e) => foldName(e.nombre) === foldName(nombre));
   if (dup) throw new Error('Ese ejercicio ya existe.');
   try {
     return await db.add('exercises', { nombre, grupo, ...(corporal ? { corporal: true } : {}), ...(tiempo ? { medida: 'tiempo' } : {}) });
@@ -287,7 +287,7 @@ export async function updateExercise(id, nombre, grupo = 'Otro', { corporal = fa
   if (isCatalogExercise(nombre)) throw new Error('Ese nombre es del catálogo.');
   grupo = normalizeGrupo(grupo);
   const all = await db.getAll('exercises').catch(() => []);
-  const dup = all.find((e) => e.id !== ex.id && e.nombre.toLowerCase() === nombre.toLowerCase());
+  const dup = all.find((e) => e.id !== ex.id && foldName(e.nombre) === foldName(nombre));
   if (dup) throw new Error('Ese ejercicio ya existe.');
   try {
     const next = { ...ex, nombre, grupo };
@@ -381,7 +381,17 @@ export async function shiftActiveRest(deltaMs, { rir } = {}) {
   return restEnd;
 }
 
-export async function startWorkout(fromWorkoutId = null) {
+let startingWorkout = null;
+
+export function startWorkout(fromWorkoutId = null) {
+  if (startingWorkout) return startingWorkout;
+  startingWorkout = doStartWorkout(fromWorkoutId).finally(() => {
+    startingWorkout = null;
+  });
+  return startingWorkout;
+}
+
+async function doStartWorkout(fromWorkoutId = null) {
   const existing = await getActiveWorkout();
   if (existing) {
     if (fromWorkoutId) {
@@ -477,7 +487,10 @@ function setBit(s, corporal = false) {
   const base = `${loadWords(s.peso, corporal)} × ${amountWords(s)}`;
   if (s.tipo === 'calentamiento') return `${base} calentamiento`;
   if (s.tipo === 'trabajo' && (s.rpe == null || s.rpe === '')) return `${base} sin esfuerzo`;
-  if (s.rpe != null && s.rpe !== '') return `${base} ${effortPhrase(s.rpe)}`;
+  if (s.rpe != null && s.rpe !== '') {
+    const phrase = s.segundos != null ? holdPhrase(s.rpe) : effortPhrase(s.rpe);
+    return `${base} ${phrase}`;
+  }
   return base;
 }
 

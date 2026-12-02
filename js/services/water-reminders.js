@@ -111,8 +111,18 @@ function armTimers(plan) {
       const row = fresh.items.find((x) => x.id === item.id);
       if (!row || row.done) return;
       await showLocal(row.body, `${TAG}-${row.id}`);
-      row.done = true;
-      await savePlan(fresh);
+      await db.mutate(['meta'], (tx) => {
+        const meta = tx.objectStore('meta');
+        const req = meta.get(META_KEY);
+        req.onsuccess = () => {
+          const cur = req.result?.value;
+          if (!cur || cur.fecha !== todayISO()) return;
+          const target = cur.items?.find((x) => x.id === item.id);
+          if (!target || target.done) return;
+          target.done = true;
+          meta.put({ key: META_KEY, value: cur });
+        };
+      });
     }, wait);
     timers.push(id);
   }
@@ -145,9 +155,14 @@ export async function scheduleAfterCreatine(fecha = todayISO()) {
 
   const base = now();
   const items = [];
+  let prevAt = null;
   for (let i = 0; i < DELAYS_MS.length; i++) {
-    const at = clampToDaytime(base + DELAYS_MS[i]);
+    let at = clampToDaytime(base + DELAYS_MS[i]);
+    if (at != null && prevAt != null && at <= prevAt) {
+      at = clampToDaytime(prevAt + Math.max(60 * 1000, DELAYS_MS[i] - DELAYS_MS[i - 1]));
+    }
     if (at == null) continue;
+    prevAt = at;
     items.push({ id: i + 1, at, body: COPY[i] || COPY[0], done: false });
   }
   if (!items.length) return { ok: false, reason: 'quiet' };

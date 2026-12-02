@@ -8,6 +8,7 @@ const OPENAI_VOICE = 'coral';
 
 const API = 'https://api.openai.com/v1/realtime';
 const CLOSED_STATES = new Set(['failed', 'closed']);
+const CONNECT_TIMEOUT_MS = 15000;
 
 const OPENAI_TOOLS = TOOL_DECLARATIONS.map((t) => ({
   type: 'function',
@@ -34,7 +35,7 @@ export class OpenAIRealtimeTransport {
   }
 
   get connected() {
-    return this.#ready && (this.#pc?.connectionState === 'connected' || this.#pc?.iceConnectionState === 'connected');
+    return this.#ready && this.#dc?.readyState === 'open';
   }
 
   async connect(systemInstruction) {
@@ -42,36 +43,69 @@ export class OpenAIRealtimeTransport {
 
     const pc = new RTCPeerConnection();
     this.#pc = pc;
-    this.#audioEl = document.createElement('audio');
-    this.#audioEl.autoplay = true;
-    pc.ontrack = (e) => {
-      this.#audioEl.srcObject = e.streams[0];
-      this.#audioEl.play().catch(() => {});
-    };
-    pc.onconnectionstatechange = () => {
-      if (this.#ready && CLOSED_STATES.has(pc.connectionState)) {
-        this.#ready = false;
-        this.#hooks.onClosed();
-      }
-    };
+    try {
+      this.#audioEl = document.createElement('audio');
+      this.#audioEl.autoplay = true;
+      pc.ontrack = (e) => {
+        this.#audioEl.srcObject = e.streams[0];
+        this.#audioEl.play().catch(() => {});
+      };
+      pc.onconnectionstatechange = () => {
+        if (this.#ready && CLOSED_STATES.has(pc.connectionState)) {
+          this.#ready = false;
+          this.#hooks.onClosed();
+        }
+      };
 
-    await this.#attachMicrophone(pc);
+      await this.#attachMicrophone(pc);
 
-    this.#dc = pc.createDataChannel('oai-events');
-    this.#dc.onmessage = (e) => {
-      let msg;
-      try { msg = JSON.parse(e.data); } catch { return; }
-      this.#handleMessage(msg);
-    };
+      const dc = pc.createDataChannel('oai-events');
+      this.#dc = dc;
+      dc.onmessage = (e) => {
+        let msg;
+        try { msg = JSON.parse(e.data); } catch { return; }
+        this.#handleMessage(msg);
+      };
 
-    await this.#negotiate(pc, ephemeralKey);
-    this.#ready = true;
-    this.#hooks.emit('ready');
+      const channelReady = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Tiempo agotado al conectar con OpenAI Realtime')), CONNECT_TIMEOUT_MS);
+        const done = (fn, arg) => {
+          clearTimeout(timer);
+          dc.removeEventListener('open', onOpen);
+          dc.removeEventListener('error', onErr);
+          pc.removeEventListener('connectionstatechange', onState);
+          fn(arg);
+        };
+        const onOpen = () => done(resolve);
+        const onErr = () => done(reject, new Error('Error en el canal de datos de OpenAI'));
+        const onState = () => {
+          if (CLOSED_STATES.has(pc.connectionState)) {
+            done(reject, new Error('No se pudo conectar con OpenAI Realtime'));
+          }
+        };
+        if (dc.readyState === 'open') { done(resolve); return; }
+        dc.addEventListener('open', onOpen);
+        dc.addEventListener('error', onErr);
+        pc.addEventListener('connectionstatechange', onState);
+      });
+
+      await this.#negotiate(pc, ephemeralKey);
+      await channelReady;
+      this.#ready = true;
+      this.#hooks.emit('ready');
+    } catch (err) {
+      this.close();
+      throw err;
+    }
   }
 
   close() {
     this.#ready = false;
-    try { this.#pc?.close(); } catch {}
+    if (this.#pc) {
+      this.#pc.onconnectionstatechange = null;
+      this.#pc.ontrack = null;
+      try { this.#pc.close(); } catch {}
+    }
     this.#pc = null;
     this.#dc = null;
     this.#mediaStream?.getTracks().forEach((t) => t.stop());
@@ -93,6 +127,10 @@ export class OpenAIRealtimeTransport {
 
   /* El micrófono de WebRTC no tiene cierre de flujo aparte. */
   endAudioStream() {}
+
+  setMicEnabled(enabled) {
+    this.#mediaStream?.getAudioTracks().forEach((t) => { t.enabled = Boolean(enabled); });
+  }
 
   /* La clave del atleta solo se usa aquí; WebRTC trabaja con una clave temporal. */
   async #createSession(systemInstruction) {

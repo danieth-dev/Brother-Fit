@@ -2,12 +2,12 @@ import { creatineSummary, logIntake, deleteIntake, toggleTodayIntake, intakesFor
 import { scheduleAfterCreatine, cancelWaterReminders } from '../services/water-reminders.js';
 import { delegate, forms, toast, esc, num, fmtNum } from '../utils/dom.js';
 import { formatMonth, formatLong, todayISO, toISO } from '../utils/dates.js';
+import { now } from '../utils/clock.js';
 import { icons } from '../utils/icons.js';
 import { creatinePlate } from '../utils/components.js';
 import { askConfirm } from '../utils/confirm-sheet.js';
 
-const now = new Date();
-let view = { y: now.getFullYear(), m: now.getMonth() };
+let view = null;
 let showAllIntakes = false;
 
 function monthCells(y, m, map) {
@@ -98,7 +98,9 @@ function intakeCard(i) {
 export async function render(el) {
   const cr = await creatineSummary();
   const g = DOSE_G;
-  const isCurrent = view.y === now.getFullYear() && view.m === now.getMonth();
+  const current = new Date(now());
+  if (!view) view = { y: current.getFullYear(), m: current.getMonth() };
+  const isCurrent = view.y === current.getFullYear() && view.m === current.getMonth();
 
   el.innerHTML = `
     <header class="page-head">

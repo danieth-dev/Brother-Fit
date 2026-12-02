@@ -64,9 +64,14 @@ export class PcmPlayer {
 
   stop() {
     for (const src of this.#sources) {
+      src.onended = null;
       try { src.stop(); } catch {}
     }
     this.#sources = [];
-    this.#playbackTime = getAudioContext().currentTime;
+    if (audioCtx && audioCtx.state !== 'closed') {
+      this.#playbackTime = audioCtx.currentTime;
+    } else {
+      this.#playbackTime = 0;
+    }
   }
 }

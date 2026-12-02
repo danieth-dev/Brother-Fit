@@ -26,14 +26,21 @@ export async function loadFitChat() {
 export async function appendFitChat(role, text) {
   const t = String(text || '').trim();
   if (!t || (role !== 'user' && role !== 'bot')) return loadFitChat();
-  const messages = await loadFitChat();
-  messages.push({ role, text: t, ts: now() });
-  const trimmed = messages.length > MAX_MESSAGES ? messages.slice(-MAX_MESSAGES) : messages;
-  await db.put('meta', {
-    key: FIT_CHAT_KEY,
-    value: { messages: trimmed, updatedAt: now() },
+  const res = await db.mutate(['meta'], (tx) => {
+    const box = { messages: [] };
+    const meta = tx.objectStore('meta');
+    const req = meta.get(FIT_CHAT_KEY);
+    req.onsuccess = () => {
+      const messages = normalize(req.result?.value?.messages);
+      const ts = now();
+      messages.push({ role, text: t, ts });
+      const trimmed = messages.length > MAX_MESSAGES ? messages.slice(-MAX_MESSAGES) : messages;
+      box.messages = trimmed;
+      meta.put({ key: FIT_CHAT_KEY, value: { messages: trimmed, updatedAt: ts } });
+    };
+    return box;
   });
-  return trimmed;
+  return res.messages;
 }
 
 export async function clearFitChat() {

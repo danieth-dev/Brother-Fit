@@ -117,7 +117,7 @@ export function saturationProgress(map, today = todayISO()) {
 
   // Días calendario desde el primer día hasta hoy
   const msPerDay = 86400000;
-  const diasTotales = Math.floor((parseISO(today) - parseISO(primerDia)) / msPerDay) + 1;
+  const diasTotales = Math.max(1, Math.round((parseISO(today) - parseISO(primerDia)) / msPerDay) + 1);
 
   // Días efectivos en los últimos 28 días
   const diasUltimos28 = countLastDays(map, 28, today);
@@ -129,7 +129,7 @@ export function saturationProgress(map, today = todayISO()) {
 
   // Determinar fase
   let fase;
-  if (diasTotales < 7) {
+  if (diasTotales < 7 || porcentajeSaturacion === 0) {
     fase = 'inicio';
   } else if (porcentajeSaturacion < 50) {
     fase = 'cargando';

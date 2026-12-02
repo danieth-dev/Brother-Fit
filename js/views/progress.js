@@ -420,17 +420,27 @@ function updateProgressView(el) {
 function setupBodyInputListener(root) {
   const input = root.querySelector('#body-peso-input');
   const btn = root.querySelector('#btn-save-body');
-  if (!input || !btn) return;
+  if (input && btn) {
+    const updateState = () => {
+      const val = num(input.value);
+      const valid = Number.isFinite(val) && val > 0 && val < 600;
+      btn.disabled = !valid;
+      btn.textContent = valid ? '+ Guardar peso corporal' : 'Escribe tu peso';
+    };
 
-  const updateState = () => {
-    const val = num(input.value);
-    const valid = Number.isFinite(val) && val > 0 && val < 600;
-    btn.disabled = !valid;
-    btn.textContent = valid ? '+ Guardar peso corporal' : 'Escribe tu peso';
-  };
+    input.addEventListener('input', updateState);
+    updateState();
+  }
 
-  input.addEventListener('input', updateState);
-  updateState();
+  const dateField = root.querySelector('#body-date-field');
+  const dateText = root.querySelector('#body-date-text');
+  if (dateField && dateText) {
+    dateField.addEventListener('change', () => {
+      const val = dateField.value || todayISO();
+      const fmt = formatShort(val);
+      dateText.textContent = val === todayISO() ? `Hoy · ${fmt}` : fmt;
+    });
+  }
 }
 
 export async function render(el, [idParam] = []) {
@@ -600,9 +610,11 @@ export async function render(el, [idParam] = []) {
     });
   });
 
-  el.addEventListener('exercise-created', async (e) => {
+  if (el._onExerciseCreated) el.removeEventListener('exercise-created', el._onExerciseCreated);
+  el._onExerciseCreated = async (e) => {
     const { id, nombre } = e.detail;
     await render(el, [String(id)]);
     toast(`Ejercicio creado: «${nombre}»`);
-  });
+  };
+  el.addEventListener('exercise-created', el._onExerciseCreated);
 }

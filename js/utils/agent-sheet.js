@@ -10,6 +10,9 @@ const CLOSE_FALLBACK_MS = 260;
 export function openAgentSheet({ title, subtitle, body }) {
   const sheet = document.createElement('div');
   sheet.className = 'agent-sheet';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-label', title);
   sheet.innerHTML = `
     <div class="agent-sheet-inner">
       <div class="agent-sheet-drag" aria-hidden="true"></div>
@@ -27,7 +30,17 @@ export function openAgentSheet({ title, subtitle, body }) {
   document.body.appendChild(sheet);
   requestAnimationFrame(() => sheet.classList.add('open'));
 
+  const onHashChange = () => close({ immediate: true });
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') close();
+  };
+
+  let closed = false;
   const close = ({ immediate = false } = {}) => {
+    if (closed) return;
+    closed = true;
+    window.removeEventListener('hashchange', onHashChange);
+    document.removeEventListener('keydown', onKeyDown);
     sheet.classList.remove('open');
     if (immediate) {
       sheet.remove();
@@ -36,6 +49,9 @@ export function openAgentSheet({ title, subtitle, body }) {
     sheet.addEventListener('transitionend', () => sheet.remove(), { once: true });
     setTimeout(() => sheet.remove(), CLOSE_FALLBACK_MS);
   };
+
+  window.addEventListener('hashchange', onHashChange);
+  document.addEventListener('keydown', onKeyDown);
 
   sheet.querySelector('.agent-sheet-close').addEventListener('click', () => close());
   sheet.addEventListener('click', (e) => {

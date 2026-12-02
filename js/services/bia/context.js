@@ -55,12 +55,12 @@ export async function queryWorkoutHistoryForFit(target) {
     let matchSummary = null;
     const t = String(target || '').toLowerCase().trim();
 
-    if (t.includes('ayer')) {
+    if (t.includes('anteayer')) {
+      matchSummary = summaries.find((s) => s.fecha === addDays(fechaHoy, -2));
+    } else if (t.includes('ayer')) {
       matchSummary = summaries.find((s) => s.fecha === fechaAyer);
     } else if (t.includes('hoy')) {
       matchSummary = summaries.find((s) => s.fecha === fechaHoy);
-    } else if (t.includes('anteayer')) {
-      matchSummary = summaries.find((s) => s.fecha === addDays(fechaHoy, -2));
     }
 
     if (!matchSummary && t) {
@@ -86,7 +86,7 @@ export async function queryWorkoutHistoryForFit(target) {
 
     const ejercicios = detail.groups.map((g) => {
       const corporal = isBodyweight(g.exercise);
-      const setsDesc = g.sets.map((s) => `${loadWords(s.peso, corporal)} × ${amountWords(s)}${s.segundos != null ? '' : ' reps'}${s.rir !== null ? ` (RIR ${s.rir})` : ''}`).join(', ');
+      const setsDesc = g.sets.map((s) => `${loadWords(s.peso, corporal)} × ${amountWords(s)}${s.segundos != null ? '' : ' reps'}${s.tipo !== 'calentamiento' && s.rpe != null && s.rpe !== '' ? ` (RIR ${Math.max(0, 10 - Number(s.rpe))})` : ''}`).join(', ');
       return `${g.exercise.nombre} (${g.sets.length} series: ${setsDesc})`;
     });
 

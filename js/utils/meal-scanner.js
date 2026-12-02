@@ -32,18 +32,17 @@ export function triggerPhotoPicker({ onSaved, defaultTipo } = {}) {
   input.hidden = true;
   document.body.appendChild(input);
 
-  let handled = false;
   const cleanup = () => {
     setTimeout(() => input.remove(), 500);
   };
 
+  input.addEventListener('cancel', cleanup, { once: true });
   input.addEventListener('change', async () => {
-    handled = true;
     const file = input.files?.[0];
     cleanup();
     if (!file) return;
     await openMealResultSheet({ file, onSaved, defaultTipo });
-  });
+  }, { once: true });
 
   input.click();
 }
@@ -58,7 +57,7 @@ export async function openMealResultSheet({
   onSaved = null,
 } = {}) {
   if (activeOverlay) {
-    activeOverlay.remove();
+    activeOverlay._close?.();
     activeOverlay = null;
   }
 
@@ -103,11 +102,25 @@ export async function openMealResultSheet({
   overlay.setAttribute('aria-label', 'Resultado de comida');
   activeOverlay = overlay;
 
+  let closed = false;
+  const onHashChange = () => closeSheet();
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') closeSheet();
+  };
+
   const closeSheet = () => {
+    if (closed) return;
+    closed = true;
+    window.removeEventListener('hashchange', onHashChange);
+    document.removeEventListener('keydown', onKeyDown);
     revokeIfNeeded(previewUrl);
+    previewUrl = null;
     overlay.remove();
     if (activeOverlay === overlay) activeOverlay = null;
   };
+  overlay._close = closeSheet;
+  window.addEventListener('hashchange', onHashChange);
+  document.addEventListener('keydown', onKeyDown);
 
   const renderHeroPlate = () => {
     if (previewUrl) {
@@ -320,6 +333,10 @@ export async function openMealResultSheet({
     try {
       if (!compressedData && currentFile) {
         const compressed = await compressImageFile(currentFile);
+        if (closed) {
+          revokeIfNeeded(compressed.previewUrl);
+          return;
+        }
         compressedData = { base64: compressed.base64, mimeType: compressed.mimeType };
         revokeIfNeeded(previewUrl);
         previewUrl = compressed.previewUrl;
@@ -333,12 +350,14 @@ export async function openMealResultSheet({
         mimeType: compressedData.mimeType,
         userHint: hintVal,
       });
+      if (closed) return;
       isAnalyzing = false;
       items = (result.items || []).map((i) => recalcItemGrams(i, i.gramos));
       customPlatoName = result.plato || '';
       if (heroSlot) heroSlot.innerHTML = renderHeroPlate();
       renderItemsAndTotals();
     } catch (err) {
+      if (closed) return;
       console.warn('Error al analizar imagen:', err);
       isAnalyzing = false;
       analysisErrorCode = err?.code || '';
@@ -369,7 +388,7 @@ export async function openMealResultSheet({
   const hintInputEl = overlay.querySelector('#meal-hint-input');
   if (hintInputEl) {
     hintInputEl.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter') {
+      if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) {
         ev.preventDefault();
         overlay.querySelector('#btn-recalc-hint')?.click();
       }
@@ -414,6 +433,7 @@ export async function openMealResultSheet({
           isAnalyzing = true;
           renderItemsAndTotals();
           const parsed = await analyzeMealText(hintVal);
+          if (closed) return;
           isAnalyzing = false;
           if (parsed?.items?.length) {
             items = parsed.items.map((it) => recalcItemGrams(it, it.gramos));
@@ -422,6 +442,12 @@ export async function openMealResultSheet({
             toast('No reconocí esos alimentos. Añádelos desde la lista o escribe nombre y gramos.');
           }
           renderItemsAndTotals();
+        }
+      } catch (err) {
+        if (!closed) {
+          isAnalyzing = false;
+          renderItemsAndTotals();
+          toast(err?.userMessage || err?.message || 'No se pudo analizar la descripción');
         }
       } finally {
         btn.disabled = false;
@@ -436,12 +462,13 @@ export async function openMealResultSheet({
       fileInput.accept = 'image/*';
       fileInput.hidden = true;
       document.body.appendChild(fileInput);
+      fileInput.addEventListener('cancel', () => fileInput.remove(), { once: true });
       fileInput.addEventListener('change', async () => {
         const nextFile = fileInput.files?.[0];
         fileInput.remove();
-        if (!nextFile) return;
+        if (!nextFile || closed) return;
         await runPhotoAnalysis(nextFile);
-      });
+      }, { once: true });
       fileInput.click();
       return;
     }
@@ -507,6 +534,7 @@ export async function openMealResultSheet({
       btn.textContent = '…';
       try {
         const parsed = await analyzeMealText(val);
+        if (closed) return;
         if (parsed?.items?.length) {
           for (const newIt of parsed.items) {
             items.push(recalcItemGrams(newIt, newIt.gramos));
@@ -517,6 +545,8 @@ export async function openMealResultSheet({
         } else {
           toast('No reconocí ese alimento. Prueba con otro nombre o elígelo de la lista.');
         }
+      } catch (err) {
+        if (!closed) toast(err?.userMessage || err?.message || 'No se pudo analizar ese alimento');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Añadir';

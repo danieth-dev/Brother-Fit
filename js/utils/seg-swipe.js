@@ -2,6 +2,14 @@
  * Un toque (también con un poco de temblor) sigue eligiendo la opción. */
 
 const BOUND = new WeakSet();
+const RESIZE_OBSERVER = typeof ResizeObserver === 'function'
+  ? new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const seg = entry.target;
+        if (seg.isConnected && !seg.classList.contains('seg--dragging')) syncSegThumb(seg);
+      }
+    })
+  : null;
 const AXIS_SLOP = 8;
 const DRAG_MIN = 18; /* por debajo = toque; el clic nativo elige */
 
@@ -264,6 +272,7 @@ function bindSeg(seg) {
     seg.addEventListener('touchcancel', finish);
   }
   seg.addEventListener('click', onClickCapture, true);
+  RESIZE_OBSERVER?.observe(seg);
 
   requestAnimationFrame(() => syncSegThumb(seg));
 }

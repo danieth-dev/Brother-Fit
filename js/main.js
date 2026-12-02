@@ -116,11 +116,15 @@ async function boot() {
   navigator.storage?.persist?.();
 
   if ('serviceWorker' in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloading = false;
     navigator.serviceWorker.register('./sw.js').then((reg) => {
       reg.update();
       resumeWaterReminders();
     }).catch((e) => console.warn('SW no registrado:', e));
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
       window.location.reload();
     });
   } else {

@@ -13,6 +13,17 @@ import { esc } from './utils/dom.js';
 
 const routes = { '': home, workout, history, progress, creatine, settings, appearance, agent, meals };
 const tabOf = { history: '', creatine: '', settings: '', appearance: '', meals: '', agent: 'workout' };
+const titleOf = {
+  '': 'Inicio',
+  workout: 'Entreno',
+  history: 'Historial',
+  progress: 'Progreso',
+  creatine: 'Creatina',
+  settings: 'Ajustes',
+  appearance: 'Aspecto',
+  agent: 'Bía',
+  meals: 'Comidas',
+};
 let token = 0;
 
 export async function renderRoute() {
@@ -32,6 +43,8 @@ export async function renderRoute() {
 
   document.getElementById('app').replaceChildren(section);
   window.scrollTo(0, 0);
+  const routeKey = routes[name] ? name : '';
+  document.title = routeKey === 'agent' ? 'Bía' : `${titleOf[routeKey]} · Bía`;
   document.body.classList.toggle('in-agent-view', name === 'agent');
   const active = routes[name] ? (tabOf[name] ?? name) : '';
   document.querySelectorAll('.tabbar a').forEach((a) => {

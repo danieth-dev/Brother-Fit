@@ -226,6 +226,7 @@ function closePicker({ immediate = false } = {}) {
   ui.list.hidden = false;
   if (!scrollStillLocked()) document.body.classList.remove('picker-open');
   const hide = () => {
+    if (sheet.classList.contains('open')) return;
     sheet.hidden = true;
     if (!scrollStillLocked()) document.body.classList.remove('picker-open');
   };

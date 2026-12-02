@@ -120,6 +120,7 @@ function close({ immediate = false } = {}) {
   current = null;
   sheet.classList.remove('open');
   const hide = () => {
+    if (sheet.classList.contains('open')) return;
     sheet.hidden = true;
     if (!document.querySelector('.picker-sheet.open')) document.body.classList.remove('picker-open');
   };

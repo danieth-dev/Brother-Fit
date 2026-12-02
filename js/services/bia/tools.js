@@ -9,14 +9,15 @@ import { addBodyWeight, latestWeight } from '../body.js';
 import { DOSE_G, clearIntakesOn, creatineForFit, intakesForDate, logIntake } from '../creatine.js';
 import { anotarRpe, registerSet } from '../effort.js';
 import { deleteMeal, getMealsHistoryForFit, listMealsByDate, saveMeal, todayMealsSummary } from '../meals.js';
-import { finishWorkout, finishWorkoutSummary, getActiveWorkout, lastSessionSetsFor, lastSetFor, listExercises, matchExercise, prByExercise, progressForExercise, saveActiveRest, shiftActiveRest, startWorkout } from '../workouts.js';
+import { clearActiveRest, finishWorkout, finishWorkoutSummary, getActiveWorkout, lastSessionSetsFor, lastSetFor, listExercises, matchExercise, prByExercise, progressForExercise, saveActiveRest, shiftActiveRest, startWorkout } from '../workouts.js';
+import { bodyweightProgress } from '../bodyweight-progress.js';
 import { restSeconds, effortBonus } from '../session-plan.js';
 import { now } from '../../utils/clock.js';
 import { todayISO } from '../../utils/dates.js';
 import { EVENTS, emit } from '../../utils/events.js';
 import { toKg } from '../../utils/units.js';
 import { isBodyweight, loadWords } from '../bodyweight.js';
-import { amountWords, isTimed, MAX_SEGUNDOS } from '../timed.js';
+import { amountWords, formatTime, isTimed, MAX_SEGUNDOS } from '../timed.js';
 
 /* El esfuerzo dicho en voz: un entero desde 0, o null si no lo dijo o no se entiende. */
 function spokenRir(value) {
@@ -40,7 +41,8 @@ async function resolveSpokenExercise(spoken) {
   return { ok: true, exercise: ex };
 }
 
-export async function executeToolCall(name, args) {
+export async function executeToolCall(name, rawArgs) {
+  const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {};
   if (name === 'registrar_serie') {
     let active = await getActiveWorkout();
     let autoStarted = false;
@@ -164,8 +166,8 @@ export async function executeToolCall(name, args) {
       gramos,
       ...status,
       mensaje: existing.length
-        ? `La toma de creatina de hoy (${gramos} g) ya estaba registrada. Racha: ${status.rachaDias} días.`
-        : `Creatina de hoy registrada (${gramos} g). Racha: ${status.rachaDias} días (${status.porcentajeSaturacion}% saturación).`,
+        ? `La toma de creatina de hoy (${gramos} g) ya estaba registrada. Racha: ${status.racha} días.`
+        : `Creatina de hoy registrada (${gramos} g). Racha: ${status.racha} días (${status.porcentajeSaturacion}% saturación).`,
     };
   }
   if (name === 'registrar_peso_corporal') {
@@ -204,6 +206,8 @@ export async function executeToolCall(name, args) {
       const summary = await finishWorkoutSummary(active.id);
       const duracionMin = Math.max(1, Math.round((now() - active.startedAt) / 60000));
       await finishWorkout(active.id);
+      await clearActiveRest();
+      state.activeExercise = null;
       const mealsToday = await todayMealsSummary();
       const protFalta = Math.max(0, mealsToday.targets.proteina - mealsToday.totals.proteina);
       return {
@@ -251,10 +255,12 @@ export async function executeToolCall(name, args) {
       return { ok: false, mensaje: `Hay varios ejercicios que coinciden: ${nombres}. ¿Cuál de ellos quieres consultar?` };
     }
     const ex = found.exercise;
-    const [pr, lastSess, prog] = await Promise.all([
+    const timed = isTimed(ex);
+    const [pr, lastSess, prog, bw] = await Promise.all([
       prByExercise(ex.id),
       lastSessionSetsFor(ex.id),
       progressForExercise(ex.id),
+      timed ? bodyweightProgress(ex) : null,
     ]);
     if (!prog.sessions.length) {
       return {
@@ -278,19 +284,25 @@ export async function executeToolCall(name, args) {
       volumenKg: Math.round(d.volumen),
       series: d.series,
     }));
+    const maxSegundos = timed ? (bw?.pr?.maxReps || 0) : 0;
+    const resumenPr = timed
+      ? `En ${ex.nombre}: mejor tiempo histórico de ${formatTime(maxSegundos)}${pr.maxPeso > 0 ? ` (lastre máx. +${pr.maxPeso} kg)` : ''}.`
+      : `En ${ex.nombre}: PR histórico de ${pr.maxPeso} kg (1RM est. ${Math.round(pr.e1rmMax)} kg).`;
     return {
       ok: true,
       ejercicio: ex.nombre,
       grupo: ex.grupo,
-      recordHistorico: {
-        pesoMaximoKg: pr.maxPeso,
-        repsMaximas: pr.maxReps,
-        e1rmEstimadoKg: Math.round(pr.e1rmMax * 10) / 10,
-      },
+      recordHistorico: timed
+        ? { tiempoMaximoSegundos: maxSegundos, pesoAnadidoMaxKg: pr.maxPeso }
+        : {
+            pesoMaximoKg: pr.maxPeso,
+            repsMaximas: pr.maxReps,
+            e1rmEstimadoKg: Math.round(pr.e1rmMax * 10) / 10,
+          },
       ultimaSesion,
       totalSesionesRegistradas: prog.sessions.length,
       ultimas5Sesiones: ultimasFechas,
-      mensaje: `En ${ex.nombre}: PR histórico de ${pr.maxPeso} kg (1RM est. ${Math.round(pr.e1rmMax)} kg). ${
+      mensaje: `${resumenPr} ${
         ultimaSesion ? `Última vez (${ultimaSesion.fecha}): ${ultimaSesion.series.join(', ')}.` : ''
       }`,
     };
@@ -378,8 +390,10 @@ export async function executeToolCall(name, args) {
     return { recuerdos: mems };
   }
   if (name === 'borrar_recuerdo') {
-    await deleteMemory(args.id);
-    return { ok: true, mensaje: `Recuerdo ${args.id} eliminado.` };
+    const id = Number(args.id);
+    if (!Number.isFinite(id)) return { ok: false, error: 'ID de recuerdo inválido.' };
+    await deleteMemory(id);
+    return { ok: true, mensaje: `Recuerdo ${id} eliminado.` };
   }
   return { error: 'Herramienta desconocida.' };
 }

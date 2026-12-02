@@ -31,7 +31,7 @@ function paint(el) {
 function startTicker(el) {
   clearInterval(el._stopwatchId);
   el._stopwatchId = setInterval(() => {
-    if (!paint(el)) clearInterval(el._stopwatchId);
+    if (!el.isConnected || !paint(el)) clearInterval(el._stopwatchId);
   }, TICK_MS);
 }
 
