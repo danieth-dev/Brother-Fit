@@ -424,11 +424,11 @@ function syncMuscleHint(select, trigger, nombre, grupo, foco) {
   }
   if (hasAnatomy) {
     hint.setAttribute('aria-label', `Ver mapa anatómico de ${nombre}`);
-    const chev = document.createElement('span');
-    chev.className = 'muscle-hint-chev';
-    chev.setAttribute('aria-hidden', 'true');
-    chev.innerHTML = icons.chevronRight({ size: 14 });
-    hint.replaceChildren(muscleNode(grupo, foco), chev);
+    const cta = document.createElement('span');
+    cta.className = 'muscle-hint-cta';
+    cta.setAttribute('aria-hidden', 'true');
+    cta.innerHTML = `Mapa ${icons.chevronRight({ size: 14 })}`;
+    hint.replaceChildren(muscleNode(grupo, foco), cta);
   } else {
     hint.replaceChildren(muscleNode(grupo, foco));
   }

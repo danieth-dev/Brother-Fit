@@ -100,19 +100,36 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   border-radius: var(--r-lg);
   width: 100%;
   box-sizing: border-box;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+  margin-bottom: 16px;
+}
+.progress-ex-card:hover {
+  border-color: var(--line-strong);
+}
+.progress-ex-card-main {
+  width: 100%;
+  box-sizing: border-box;
   padding: 14px 12px 14px 18px;
+  border: 0;
+  background: transparent;
   color: var(--text);
   text-align: left;
   font-family: inherit;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-  margin-bottom: 16px;
+  transition: background-color 0.15s ease;
 }
-.progress-ex-card:hover {
-  border-color: var(--line-strong);
+.progress-ex-card-main:hover,
+.progress-ex-card-main:active {
+  background: var(--surface-2);
+}
+.progress-ex-card-main:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
 }
 .progress-ex-card-tag {
   display: block;
@@ -247,25 +264,32 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   color: var(--muted);
   white-space: normal;
 }
-.progress-anatomy-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.progress-ex-card-footer {
+  width: 100%;
   min-height: 44px;
-  margin: 2px 0 10px;
-  padding: 0 6px;
+  box-sizing: border-box;
+  padding: 0 18px;
   border: 0;
-  border-radius: var(--r-sm);
+  border-top: 1px solid var(--line);
   background: transparent;
-  color: var(--primary);
+  color: var(--muted);
   font-family: var(--font);
   font-size: var(--fs-xs-plus);
   font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.progress-anatomy-btn:focus-visible {
+.progress-ex-card-footer:hover,
+.progress-ex-card-footer:active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.progress-ex-card-footer:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+  box-shadow: inset var(--focus-ring);
 }
 
 .progress-ex-card-icon {

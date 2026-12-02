@@ -26,7 +26,8 @@ test('grupo por nombre, con los casos compuestos primero', () => {
   assert.equal(inferMuscleGroup('Sentadilla búlgara'), 'Piernas');
   assert.equal(inferMuscleGroup('Elevación de piernas colgado'), 'Core');
   assert.equal(inferMuscleGroup('Peso muerto rumano'), 'Piernas');
-  assert.equal(inferMuscleGroup('Peso muerto'), 'Espalda');
+  assert.equal(inferMuscleGroup('Peso muerto'), 'Piernas');
+  assert.equal(inferMuscleGroup('Jalón a la cara con cuerda'), 'Hombros');
   assert.equal(inferMuscleGroup('Fondos de tríceps'), 'Tríceps');
   assert.equal(inferMuscleGroup('Curl martillo'), 'Bíceps');
 });

@@ -378,24 +378,26 @@ function updateProgressView(el) {
         ? `<span class="progress-ex-card-synergists">También trabajan: ${esc(anatomy.secundarios.join(', '))}</span>`
         : '';
       cardSlot.innerHTML = `
-        <button type="button" class="progress-ex-card" data-action="open-picker" aria-label="Cambiar ejercicio, actualmente ${esc(currentEx.nombre)}, ${esc(gName)}${fName ? `, ${esc(fName)}` : ''}">
-          <span class="progress-ex-card-body">
-            ${inEntreno
-              ? '<span class="progress-ex-card-tag progress-ex-card-tag--live"><span class="progress-ex-card-live" aria-hidden="true"></span>En Entreno ahora</span>'
-              : '<span class="progress-ex-card-tag">Ejercicio</span>'}
-            <span class="progress-ex-card-title">${esc(currentEx.nombre)}</span>
-            <span class="progress-ex-card-sub">${muscleLineHtml(gName, fName)}</span>
-            ${synergists}
-          </span>
-          <span class="progress-ex-card-icon">
-            ${icons.chevronsUpDown({ size: 22 })}
-          </span>
-        </button>
-        ${anatomy ? `
-          <button type="button" class="progress-anatomy-btn" data-action="open-anatomy">
-            <span>Ver mapa muscular</span>
-            ${icons.chevronRight({ size: 15 })}
-          </button>` : ''}
+        <div class="progress-ex-card">
+          <button type="button" class="progress-ex-card-main" data-action="open-picker" aria-label="Cambiar ejercicio, actualmente ${esc(currentEx.nombre)}, ${esc(gName)}${fName ? `, ${esc(fName)}` : ''}">
+            <span class="progress-ex-card-body">
+              ${inEntreno
+                ? '<span class="progress-ex-card-tag progress-ex-card-tag--live"><span class="progress-ex-card-live" aria-hidden="true"></span>En Entreno ahora</span>'
+                : '<span class="progress-ex-card-tag">Ejercicio</span>'}
+              <span class="progress-ex-card-title">${esc(currentEx.nombre)}</span>
+              <span class="progress-ex-card-sub">${muscleLineHtml(gName, fName)}</span>
+              ${synergists}
+            </span>
+            <span class="progress-ex-card-icon">
+              ${icons.chevronsUpDown({ size: 22 })}
+            </span>
+          </button>
+          ${anatomy ? `
+            <button type="button" class="progress-ex-card-footer" data-action="open-anatomy">
+              <span>Mapa muscular</span>
+              ${icons.chevronRight({ size: 16 })}
+            </button>` : ''}
+        </div>
       `;
     }
 
