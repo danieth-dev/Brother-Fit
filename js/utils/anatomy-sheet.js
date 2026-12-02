@@ -1,6 +1,6 @@
 /* Hoja de anatomía muscular: diagrama técnico frontal y posterior con silueta atlética
  * proporcionada y grupos musculares esculpidos. Ilumina énfasis, motor principal y secundarios. */
-import { muscleAnatomy, anatomyZones } from '../services/anatomy.js';
+import { muscleAnatomy, anatomyZones, joinSpanish } from '../services/anatomy.js';
 import { icons } from './icons.js';
 import { esc } from './dom.js';
 import { bindSheetDrag } from './sheet-drag.js';
@@ -52,13 +52,13 @@ const BODY_SILHOUETTE =
 
 /* Zonas anatómicas frontales (mitad derecha x >= 0, espejadas en ambos lados). */
 const FRONT_ZONES = [
-  // Pectoral mayor: abanico en 3 bandas anatómicas convergiendo hacia el húmero
+  // Pectoral mayor: abanico que converge hacia la cresta del húmero (x≈28, y≈79-83)
   ['pec-clavicular',
-    'M1.6,68.5 C9,68 18,69.2 24.8,71.8 L28.5,76.8 C22.5,78 13,77 1.6,75.5 Z'],
+    'M1.6,68.8 C8,68.4 15,69.2 21,70.6 L27.8,75.4 L28.3,79.2 C20,77.7 10,76.3 1.6,74.8 Z'],
   ['pec-esternocostal',
-    'M1.6,76.5 C12.5,77.5 22.5,78.5 28.4,77.8 C28.2,83.2 26.2,88.2 21.5,91.2 C15.2,93.5 8,93.2 1.6,91.2 Z'],
+    'M1.6,74.8 C10,76.3 20,77.7 28.3,79.2 L28,83 C27.2,85.6 25.2,88.2 22,89.8 C15.8,92.4 8.4,92.2 1.6,90.4 Z'],
   ['pec-abdominal',
-    'M2.6,92.4 C8.8,94.2 16.2,94.4 21.8,91.8 C24.4,90.2 26.2,87.4 27,84.5 C26.6,89.8 23.5,94.4 17.5,96.4 C11.8,97.6 6.2,96.4 2.6,94.4 Z'],
+    'M1.8,90.6 C8.4,92.4 15.8,92.6 22,90 C25.2,88.4 27.2,85.8 28,83.2 C27.6,88.4 24.4,93.4 18.4,95.8 C12.4,97 6.4,96.2 2.4,94.6 Z'],
   // Pectoral menor (profundo: costillas 3-5 a apófisis coracoides; solo visible si se activa)
   ['pec-menor',
     'M21.5,73.5 L13.5,88.5 L16.2,90 L23.2,76.2 Z M23.2,76.2 L18,91 L20.4,91.8 L24.6,78.5 Z', true],
@@ -115,11 +115,16 @@ const BACK_ZONES = [
     'M25,68.5 C29.5,69.5 32.8,73.5 33.2,80.5 C32.5,85 30,88.5 27.5,89.5 C26.5,84.5 26.8,77.5 24,72.5 Z'],
   ['deltoides-lateral',
     'M29.5,67.5 C35,69.5 38,75 38,83 C38,87.5 36.5,91.5 34.5,93.5 C33.2,89 33.8,82 33.2,76 C32.5,72 31,69.5 29.5,67.5 Z'],
+  // Supraespinoso (profundo en la fosa supraespinosa, bajo el trapecio; solo visible si se activa)
+  ['supraespinoso',
+    'M14.5,68.8 C18.5,68.2 22.5,69 25.5,70.8 L24.5,73.8 C21,73 17.5,72.8 14.2,72 Z', true],
   // Manguito posterior y redondo mayor
   ['infraespinoso',
-    'M16,74.5 C20.5,74.8 24.5,76.5 26,80 C25.5,84.5 22.8,88 18.5,89 C16.5,85 15.8,79.5 16,74.5 Z'],
+    'M16,74.5 C20.5,74.8 24.5,76.5 26,79.8 C25.5,82.8 22.8,85 18.2,85.2 C16.4,82.2 15.8,78.2 16,74.5 Z'],
+  ['redondo-menor',
+    'M18.4,85.8 C22,85.5 25,84 26.8,84.5 C26.6,86.8 25,88.6 21.8,89 C19.5,89.2 18.2,87.8 18.4,85.8 Z'],
   ['redondo-mayor',
-    'M18.5,89.5 C22.5,89 26,87.8 27.8,89.5 C27.2,93.5 24.8,96.5 20.5,97 C18.8,94.5 18.2,92 18.5,89.5 Z'],
+    'M18.5,89.8 C22.5,89.4 25.8,88.4 27.6,89.8 C27,93.6 24.6,96.5 20.5,97 C18.8,94.6 18.2,92.2 18.5,89.8 Z'],
   // Dorsal ancho (alas anatómicas en V convergiendo hacia la fascia lumbar)
   ['dorsal-ancho',
     'M14.5,91.5 C19.5,94.5 24.5,95.5 26.4,94 C26.8,103.5 24.4,114.5 20.4,124.5 C16.2,130.5 10.2,131.5 6.8,125 C8.4,114.5 11.6,102.5 14.5,91.5 Z'],
@@ -138,6 +143,10 @@ const BACK_ZONES = [
   ['isquiotibiales',
     'M7.5,174.5 C13,176.5 19.5,175.5 23.8,172.5 C25.2,184 24.2,199 21.8,212.5 C18.5,213 14.5,212.5 11.8,211.5 C10.2,199 8.8,186.5 7.5,174.5 Z'],
 ];
+
+const DEEP_ZONES = new Set(
+  [...FRONT_ZONES, ...BACK_ZONES].filter((z) => z[2]).map((z) => z[0])
+);
 
 /* Contornos anatómicos pasivos (clavículas, antebrazos, rodillas, gemelos, columna). */
 function passiveGuides(cx, isBack) {
@@ -180,6 +189,9 @@ const ANATOMY_SVG = `
     ${passiveGuides(BACK_CX, true)}
 
     ${FRONT_ZONES.map((z) => renderZoneGroup(z, FRONT_CX)).join('')}
+    <g class="anat-fibers" aria-hidden="true">
+      ${pair('M2,70.5 C10,70.4 19,72 27.4,76 M2,80 C11,80.4 20,80.8 27.9,81 M2,86 C10,87.4 19,86.6 27.7,83.4', FRONT_CX)}
+    </g>
     ${BACK_ZONES.map((z) => renderZoneGroup(z, BACK_CX)).join('')}
   </svg>`;
 
@@ -232,9 +244,14 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   const hasEnfasis = zones.enfasis.length > 0;
   const hasSec = info.secundarios.length > 0;
+  const hasDeep = [...zones.enfasis, ...zones.principal, ...zones.secundarios].some((z) => DEEP_ZONES.has(z));
+  const multiPrimary = info.principales.length > 1;
   const principalLine = info.enfasis
     ? `${cap(info.principal)} — énfasis en ${info.enfasis}`
-    : cap(info.principal);
+    : cap(joinSpanish(info.principales));
+  const svgSummary = hasSec
+    ? `Mapa anatómico de ${exerciseName}: principal ${principalLine}; también trabajan ${joinSpanish(info.secundarios)}.`
+    : `Mapa anatómico de ${exerciseName}: principal ${principalLine}.`;
 
   bodyEl.innerHTML = `
     <div class="anat-diagram-card">
@@ -243,11 +260,12 @@ export function openAnatomySheet(exerciseName, grupo = '') {
         ${hasEnfasis ? '<span class="anat-legend-item"><i class="anat-swatch anat-swatch--enfasis"></i>Énfasis</span>' : ''}
         <span class="anat-legend-item"><i class="anat-swatch ${hasEnfasis ? 'anat-swatch--principal' : 'anat-swatch--enfasis'}"></i>Principal</span>
         ${hasSec ? '<span class="anat-legend-item"><i class="anat-swatch anat-swatch--sec"></i>También trabajan</span>' : ''}
+        ${hasDeep ? '<span class="anat-legend-item"><i class="anat-swatch anat-swatch--deep"></i>Profundo</span>' : ''}
       </div>
     </div>
     <dl class="anat-details">
       <div class="anat-row">
-        <dt>Músculo principal</dt>
+        <dt>${multiPrimary ? 'Músculos principales' : 'Músculo principal'}</dt>
         <dd>${esc(principalLine)}${grupo ? ` <span class="anat-group-tag">${esc(grupo)}</span>` : ''}</dd>
       </div>
       ${hasSec ? `
@@ -259,6 +277,7 @@ export function openAnatomySheet(exerciseName, grupo = '') {
     </dl>`;
 
   const svg = bodyEl.querySelector('.anat-svg');
+  svg.setAttribute('aria-label', svgSummary);
   const mark = (ids, cls) => {
     for (const id of ids) {
       svg.querySelectorAll(`[data-zone="${id}"]`).forEach((node) => node.classList.add(cls));

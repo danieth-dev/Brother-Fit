@@ -1,214 +1,197 @@
 /* Anatomía muscular de referencia para el catálogo de ejercicios.
- * Módulo puro (sin DOM ni IndexedDB). Distingue motor principal, énfasis respaldado y sinergistas.
+ * Módulo puro (sin DOM ni IndexedDB). Una sola fuente de verdad para la línea compacta,
+ * la hoja de mapa anatómico y la asistente Bía: `principales` y `secundarios` nunca se contradicen.
  * Regla: solo nombres anatómicos reales (pectoral mayor, no «pecho alto»; pectoral menor como
  * estabilizador escapular); nunca mezclar mecánica de máquinas («aislamiento», «tensión constante»). */
 
-const SHORT_PORTION_EMPHASIS = new Map([
-  ['porción clavicular', 'énfasis clavicular'],
-  ['porción esternocostal', 'énfasis esternocostal'],
-  ['porción anterior', 'énfasis anterior'],
-  ['porción lateral', 'énfasis lateral'],
-  ['porción posterior', 'énfasis posterior'],
+const COMPACT_EMPHASIS = new Map([
+  ['porción clavicular', 'clavicular'],
+  ['porción esternocostal', 'esternocostal'],
+  ['porción abdominal', 'abdominal'],
+  ['porción anterior', 'anterior'],
+  ['porción lateral', 'lateral'],
+  ['porción posterior', 'posterior'],
+  ['porción media', 'porción media'],
+  ['porción superior', 'porción superior'],
+  ['porción inferior', 'porción inferior'],
+  ['recto femoral', 'recto femoral'],
+  ['cabeza larga', 'cabeza larga'],
+]);
+
+const COMPACT_PRIMARY = new Map([
+  ['trapecio (porción media)', 'trapecio medio'],
+  ['transverso del abdomen', 'transverso'],
 ]);
 
 export const ANATOMY = {
   // Pecho
   'Press banca': {
-    principal: 'pectoral mayor',
+    principales: ['pectoral mayor'],
     enfasis: 'porción esternocostal',
     secundarios: ['tríceps braquial', 'deltoides (porción anterior)'],
-    enLinea: 1,
   },
   'Press inclinado con mancuernas': {
-    principal: 'pectoral mayor',
+    principales: ['pectoral mayor'],
     enfasis: 'porción clavicular',
     secundarios: ['deltoides (porción anterior)', 'tríceps braquial'],
-    enLinea: 0,
   },
   'Aperturas': {
-    principal: 'pectoral mayor',
+    principales: ['pectoral mayor'],
     enfasis: 'porción esternocostal',
     secundarios: ['deltoides (porción anterior)'],
-    enLinea: 0,
   },
   'Press en poleas': {
-    principal: 'pectoral mayor',
+    principales: ['pectoral mayor'],
     enfasis: 'porción esternocostal',
     secundarios: ['deltoides (porción anterior)', 'tríceps braquial'],
-    enLinea: 0,
   },
   'Press Hammer': {
-    principal: 'pectoral mayor',
+    principales: ['pectoral mayor'],
     enfasis: 'porción esternocostal',
     secundarios: ['tríceps braquial', 'deltoides (porción anterior)'],
-    enLinea: 1,
   },
   'Flexiones': {
-    principal: 'pectoral mayor',
+    principales: ['pectoral mayor'],
     enfasis: 'porción esternocostal',
     secundarios: ['tríceps braquial', 'deltoides (porción anterior)', 'serrato anterior', 'recto abdominal'],
-    enLinea: 1,
   },
 
   // Espalda
   'Dominadas': {
-    principal: 'dorsal ancho',
+    principales: ['dorsal ancho'],
     enfasis: null,
     secundarios: ['bíceps braquial', 'redondo mayor', 'braquial', 'trapecio (porción inferior)'],
-    enLinea: 1,
   },
   'Remo con barra': {
-    principal: 'dorsal ancho',
+    principales: ['dorsal ancho', 'trapecio (porción media)'],
     enfasis: null,
-    secundarios: ['trapecio (porción media)', 'romboides', 'deltoides (porción posterior)', 'erector de la columna'],
-    enLinea: 2,
+    secundarios: ['romboides', 'deltoides (porción posterior)', 'erector de la columna'],
   },
   'Jalón al pecho': {
-    principal: 'dorsal ancho',
+    principales: ['dorsal ancho'],
     enfasis: null,
     secundarios: ['redondo mayor', 'bíceps braquial'],
-    enLinea: 0,
   },
   'Peso muerto': {
-    principal: 'glúteo mayor',
+    principales: ['glúteo mayor', 'isquiotibiales'],
     enfasis: null,
-    secundarios: ['isquiotibiales', 'erector de la columna', 'trapecio'],
-    enLinea: 2,
+    secundarios: ['erector de la columna', 'trapecio'],
+    nota: 'El erector de la columna trabaja de forma isométrica bajo carga alta para mantener la columna neutra mientras glúteo mayor e isquiotibiales extienden la cadera.',
   },
   'Remo unilateral': {
-    principal: 'dorsal ancho',
+    principales: ['dorsal ancho'],
     enfasis: null,
     secundarios: ['redondo mayor', 'deltoides (porción posterior)', 'trapecio (porción media)'],
-    enLinea: 0,
   },
   'Remo T': {
-    principal: 'trapecio',
+    principales: ['trapecio'],
     enfasis: 'porción media',
     secundarios: ['romboides', 'dorsal ancho', 'deltoides (porción posterior)'],
-    enLinea: 2,
   },
   'Jalón a la cara': {
-    principal: 'deltoides',
-    enfasis: 'porción posterior',
+    principales: ['deltoides (porción posterior)'],
+    enfasis: null,
     secundarios: ['trapecio (porción media)', 'infraespinoso', 'redondo menor'],
-    enLinea: 1,
   },
 
   // Piernas
   'Sentadilla': {
-    principal: 'cuádriceps',
+    principales: ['cuádriceps', 'glúteo mayor'],
     enfasis: null,
-    secundarios: ['glúteo mayor', 'aductores'],
-    enLinea: 1,
+    secundarios: ['aductores'],
   },
   'Prensa de piernas': {
-    principal: 'cuádriceps',
+    principales: ['cuádriceps', 'glúteo mayor'],
     enfasis: null,
-    secundarios: ['glúteo mayor', 'aductores'],
-    enLinea: 1,
+    secundarios: ['aductores'],
   },
   'Prensa de piernas vertical': {
-    principal: 'cuádriceps',
+    principales: ['cuádriceps', 'glúteo mayor'],
     enfasis: null,
-    secundarios: ['glúteo mayor', 'isquiotibiales'],
-    enLinea: 1,
+    secundarios: ['aductores'],
   },
   'Peso muerto rumano': {
-    principal: 'isquiotibiales',
+    principales: ['isquiotibiales', 'glúteo mayor'],
     enfasis: null,
-    secundarios: ['glúteo mayor', 'erector de la columna'],
-    enLinea: 1,
+    secundarios: ['erector de la columna'],
   },
   'Zancadas': {
-    principal: 'cuádriceps',
+    principales: ['cuádriceps', 'glúteo mayor'],
     enfasis: null,
-    secundarios: ['glúteo mayor', 'aductores'],
-    enLinea: 1,
+    secundarios: ['aductores'],
   },
   'Extensión de pierna': {
-    principal: 'cuádriceps',
+    principales: ['cuádriceps'],
     enfasis: 'recto femoral',
     secundarios: [],
-    enLinea: 0,
   },
   'Sentadilla péndulo': {
-    principal: 'cuádriceps',
+    principales: ['cuádriceps', 'glúteo mayor'],
     enfasis: null,
-    secundarios: ['glúteo mayor'],
-    enLinea: 1,
+    secundarios: [],
   },
 
   // Hombros
   'Press militar': {
-    principal: 'deltoides',
-    enfasis: 'porción anterior',
-    secundarios: ['tríceps braquial', 'trapecio (porción superior)'],
-    enLinea: 1,
+    principales: ['deltoides (porción anterior)'],
+    enfasis: null,
+    secundarios: ['deltoides (porción lateral)', 'tríceps braquial', 'trapecio (porción superior)'],
   },
   'Elevaciones laterales': {
-    principal: 'deltoides',
-    enfasis: 'porción lateral',
-    secundarios: ['supraespinoso', 'trapecio (porción superior)'],
-    enLinea: 0,
+    principales: ['deltoides (porción lateral)'],
+    enfasis: null,
+    secundarios: ['supraespinoso', 'deltoides (porción anterior)', 'trapecio (porción superior)'],
   },
   'Elevaciones frontales': {
-    principal: 'deltoides',
-    enfasis: 'porción anterior',
+    principales: ['deltoides (porción anterior)'],
+    enfasis: null,
     secundarios: ['pectoral mayor (porción clavicular)'],
-    enLinea: 0,
   },
 
   // Bíceps
   'Curl de bíceps': {
-    principal: 'bíceps braquial',
+    principales: ['bíceps braquial'],
     enfasis: null,
     secundarios: ['braquial', 'braquiorradial'],
-    enLinea: 0,
   },
   'Curl martillo': {
-    principal: 'braquiorradial',
+    principales: ['braquiorradial', 'braquial'],
     enfasis: null,
-    secundarios: ['braquial', 'bíceps braquial'],
-    enLinea: 1,
+    secundarios: ['bíceps braquial'],
   },
 
   // Tríceps
   'Fondos': {
-    principal: 'tríceps braquial',
+    principales: ['tríceps braquial'],
     enfasis: null,
     secundarios: [
-      'pectoral mayor (énfasis en porción abdominal)',
+      'pectoral mayor (porción abdominal)',
       'deltoides (porción anterior)',
       'pectoral menor (estabilizador escapular)',
     ],
-    enLinea: 1,
-    nota: 'El pectoral mayor trabaja sobre todo su porción abdominal por la línea descendente; el pectoral menor estabiliza y deprime la escápula.',
+    nota: 'Por la trayectoria descendente del empuje suele atribuirse mayor énfasis a las fibras inferiores (porción abdominal) del pectoral mayor; el pectoral menor estabiliza y deprime la escápula.',
   },
   'Extensión de tríceps': {
-    principal: 'tríceps braquial',
+    principales: ['tríceps braquial'],
     enfasis: null,
     secundarios: [],
-    enLinea: 0,
   },
   'Copa': {
-    principal: 'tríceps braquial',
+    principales: ['tríceps braquial'],
     enfasis: 'cabeza larga',
     secundarios: [],
-    enLinea: 0,
   },
 
   // Core
   'Plancha': {
-    principal: 'transverso del abdomen',
-    enfasis: null,
-    secundarios: ['recto abdominal', 'oblicuos'],
-    enLinea: 1,
-  },
-  'Crunch en polea': {
-    principal: 'recto abdominal',
+    principales: ['transverso del abdomen', 'recto abdominal'],
     enfasis: null,
     secundarios: ['oblicuos'],
-    enLinea: 0,
+  },
+  'Crunch en polea': {
+    principales: ['recto abdominal'],
+    enfasis: null,
+    secundarios: ['oblicuos'],
   },
 };
 
@@ -218,16 +201,32 @@ function foldKey(value) {
 
 const BY_FOLDED = new Map(Object.entries(ANATOMY).map(([k, v]) => [foldKey(k), v]));
 
-function formatEmphasis(principal, enfasis) {
-  if (!enfasis) return principal;
-  const short = SHORT_PORTION_EMPHASIS.get(enfasis);
-  return short ? `${principal} (${short})` : `${principal} (énfasis en ${enfasis})`;
+function spanishConj(next) {
+  return /^(?:h?i(?!e)|í)/i.test(String(next || '').trim()) ? 'e' : 'y';
 }
 
-function joinSpanish(parts) {
+export function joinSpanish(parts) {
   if (parts.length <= 1) return parts[0] || '';
-  if (parts.length === 2) return `${parts[0]} y ${parts[1]}`;
-  return `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}`;
+  const last = parts[parts.length - 1];
+  const conj = spanishConj(last);
+  if (parts.length === 2) return `${parts[0]} ${conj} ${last}`;
+  return `${parts.slice(0, -1).join(', ')} ${conj} ${last}`;
+}
+
+function formatCompactPrimary(principales, enfasis) {
+  const first = principales[0] || '';
+  if (enfasis) {
+    const short = COMPACT_EMPHASIS.get(enfasis) || enfasis;
+    return `${first} · ${short}`;
+  }
+  if (principales.length === 1) {
+    const match = first.match(/^([^(]+?)\s*\(([^)]+)\)$/);
+    if (match) {
+      const short = COMPACT_EMPHASIS.get(match[2].trim()) || match[2].trim();
+      return `${match[1].trim()} · ${short}`;
+    }
+  }
+  return joinSpanish(principales.map((p) => COMPACT_PRIMARY.get(p) || p));
 }
 
 /** Devuelve el registro anatómico estructurado de un ejercicio del catálogo, o null si es propio. */
@@ -237,29 +236,30 @@ export function muscleAnatomy(nombre) {
   const entry = ANATOMY[n] || BY_FOLDED.get(foldKey(n));
   if (!entry) return null;
   return {
-    principal: entry.principal,
+    principal: entry.principales[0],
+    principales: [...entry.principales],
     enfasis: entry.enfasis || null,
     secundarios: [...entry.secundarios],
     ...(entry.nota ? { nota: entry.nota } : {}),
   };
 }
 
-/** Formatea la línea corta de anatomía para las tarjetas, selector e historial. */
+/** Formatea la línea compacta de anatomía (solo motores principales + énfasis, nunca secundarios). */
 export function muscleFocus(nombre) {
   const n = String(nombre || '').trim();
   if (!n) return '';
   const entry = ANATOMY[n] || BY_FOLDED.get(foldKey(n));
   if (!entry) return '';
-  const head = formatEmphasis(entry.principal, entry.enfasis);
-  const extra = entry.enLinea > 0 ? entry.secundarios.slice(0, entry.enLinea) : [];
-  return joinSpanish([head, ...extra]);
+  return formatCompactPrimary(entry.principales, entry.enfasis);
 }
 
 /** Resumen estructurado breve para el contexto de Bía. */
 export function anatomySummaryForFit(nombre) {
   const info = muscleAnatomy(nombre);
   if (!info) return '';
-  const main = formatEmphasis(info.principal, info.enfasis);
+  const main = info.enfasis
+    ? `${info.principal} (énfasis en ${info.enfasis})`
+    : joinSpanish(info.principales);
   const parts = [`Principal: ${main}`];
   if (info.secundarios.length) parts.push(`También trabajan: ${info.secundarios.join(', ')}`);
   if (info.nota) parts.push(info.nota);
@@ -281,8 +281,8 @@ const MUSCLE_ZONES = {
   'romboides': ['romboides'],
   'erector de la columna': ['erector'],
   'infraespinoso': ['infraespinoso'],
-  'redondo menor': ['infraespinoso'],
-  'supraespinoso': ['trapecio-superior'],
+  'redondo menor': ['redondo-menor'],
+  'supraespinoso': ['supraespinoso'],
   'serrato anterior': ['serrato'],
   'cuádriceps': ['cuadriceps', 'recto-femoral'],
   'glúteo mayor': ['gluteo-mayor'],
@@ -307,7 +307,8 @@ const PORTION_ZONES = {
   'cuádriceps|recto femoral': ['recto-femoral'],
 };
 
-function zonesForLabel(label) {
+/** Resuelve las zonas SVG correspondientes a cualquier etiqueta anatómica. */
+export function zonesForLabel(label) {
   const clean = String(label || '').trim().toLowerCase();
   const match = clean.match(/^([^(]+?)(?:\s*\(([^)]+)\))?$/);
   if (!match) return [];
@@ -325,8 +326,16 @@ export function anatomyZones(nombre) {
   if (!info) return null;
   const enfasis = info.enfasis ? (PORTION_ZONES[`${info.principal}|${info.enfasis}`] || []) : [];
   const enfasisSet = new Set(enfasis);
-  const principal = (MUSCLE_ZONES[info.principal] || []).filter((z) => !enfasisSet.has(z));
-  const used = new Set([...enfasis, ...principal]);
+  const principal = [];
+  const used = new Set(enfasis);
+  for (const p of info.principales) {
+    for (const z of zonesForLabel(p)) {
+      if (!enfasisSet.has(z) && !used.has(z)) {
+        used.add(z);
+        principal.push(z);
+      }
+    }
+  }
   const secundarios = [];
   for (const sec of info.secundarios) {
     for (const z of zonesForLabel(sec)) {
