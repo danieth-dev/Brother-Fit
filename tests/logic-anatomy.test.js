@@ -24,6 +24,7 @@ test('todo ejercicio del catálogo BASE tiene ficha anatómica estructurada', ()
     assert.ok(info, `Falta ficha anatómica para "${nombre}"`);
     assert.ok(info.principales.length > 0, `Falta motor principal en "${nombre}"`);
     assert.ok(Array.isArray(info.secundarios), `secundarios debe ser lista en "${nombre}"`);
+    assert.ok(info.nota && info.nota.length > 20, `Falta nota explicativa en "${nombre}"`);
   }
 });
 
@@ -33,6 +34,7 @@ test('anatomía usa nombres anatómicos reales sin jerga ni mecánica mezclada',
       ...entry.principales,
       entry.enfasis || '',
       ...entry.secundarios,
+      entry.nota || '',
       muscleFocus(nombre),
       anatomySummaryForFit(nombre),
     ];

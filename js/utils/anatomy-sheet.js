@@ -142,7 +142,78 @@ const BACK_ZONES = [
     'M7.5,174.5 C13,176.5 19.5,175.5 23.8,172.5 C25.2,184 24.2,199 21.8,212.5 C18.5,213 14.5,212.5 11.8,211.5 C10.2,199 8.8,186.5 7.5,174.5 Z'],
 ];
 
+/* Silueta atlética de perfil (mirando a la derecha +x, misma altura y: 24..282). */
+const SIDE_SILHOUETTE =
+  'M-1,24 C5.5,24 9.5,28.5 9.8,35.5 C10,41 9.2,46.5 7.4,50 C6,52.2 4.4,52.8 4.2,55.5 L4.8,61.5 ' +
+  'C8.5,64 13.5,66.5 16.5,71.5 C19.5,77 19.8,85.5 17.8,92.5 ' +
+  'C16.2,97 14.2,99.5 14.8,106.5 C15.4,114.5 15.2,124.5 14.5,134 C14.2,140.5 15.2,147 15.5,155 ' +
+  'C16.5,168.5 16.2,185 13.8,201 C12.5,209.5 11.5,216.5 11.5,221.5 C11.5,225 10.2,229.5 9.5,236.5 ' +
+  'C8.5,246.5 7.5,256.5 7.2,265.5 C9.5,269.5 14.5,274 17.5,277.5 C19.2,279.5 18.2,282 14.5,282 ' +
+  'L-7.5,282 C-10,282 -10.5,279 -9.5,275 L-7.5,266.5 C-10.5,257.5 -13.8,246.5 -13.5,235 ' +
+  'C-13.2,228 -11,222 -10,217 C-12.5,204.5 -15,190 -15.2,174.5 C-18.8,167.5 -19.8,156.5 -17.5,146.5 ' +
+  'C-15.5,139.5 -12.2,134.5 -11.5,127.5 C-10.8,119.5 -13.2,110 -15,99.5 C-16.8,89.5 -16.5,78 -13.5,70 ' +
+  'C-11,64 -7.5,61 -6.2,55.5 L-6.4,51 C-9.2,48 -11,42 -10.8,35 C-10.5,28 -6.5,24 -1,24 Z';
+
+/* Contorno del brazo en vista lateral (superpuesto al torso para mostrar deltoides, bíceps y tríceps). */
+const SIDE_ARM_SILHOUETTE =
+  'M-1.5,66.5 C5.5,66.5 10.5,71.5 10.2,79.5 C9.8,86 8.2,91 7.2,96.5 C7.5,104 6.2,112.5 4.2,119.5 ' +
+  'C6.2,127.5 8.5,138.5 9.2,150.5 C10.8,155.5 11.8,162.5 10.5,169.5 C9.8,173.5 7.5,175 5.8,172.5 ' +
+  'L4.2,165 L2.5,152.5 C-0.5,142 -3.2,131.5 -5.2,122.5 C-8.2,114.5 -11,104.5 -11.2,94 ' +
+  'C-11.8,86.5 -12.2,78 -10.2,72.5 C-8.5,68 -5.5,66.5 -1.5,66.5 Z';
+
+/* Zonas anatómicas de perfil (no espejadas, single=true). */
+const SIDE_ZONES = [
+  // Torso en perfil (bajo el brazo)
+  ['pec-clavicular',
+    'M6.2,69 C10.5,69.5 14.5,71.2 16.8,74.8 L10.2,77.5 C8.8,74.2 7.2,71.5 6.2,69 Z', false, true],
+  ['pec-esternocostal',
+    'M10.2,77.5 L16.8,74.8 C19.2,79.5 19.2,86 17.4,90.8 C14.5,91.8 11.2,90.5 8.5,87.8 Z', false, true],
+  ['pec-abdominal',
+    'M8.5,87.8 C11.2,90.5 14.5,91.8 17.4,90.8 C16.6,93.8 14.8,95.8 11.8,95.8 C9.8,94.2 8.8,91.5 8.5,87.8 Z', false, true],
+  ['trapecio-superior',
+    'M-6.2,57.5 C-9.2,61.5 -12.2,65.5 -13.5,70.5 L-7.5,70.5 C-5.5,66.5 -4.2,62 -6.2,57.5 Z', false, true],
+  ['serrato',
+    'M7.8,96.5 L13.8,98 L13.2,102.2 L7.2,100.5 Z M7.2,102.5 L13.4,104.2 L12.8,108.2 L6.8,106.5 Z M6.6,108.5 L12.8,110.2 L12.2,114 L6.2,112.5 Z', false, true],
+  ['dorsal-ancho',
+    'M-14.2,86.5 C-11.2,89 -8.2,91.5 -4.2,93.5 C-3.8,104.5 -4.5,116.5 -7.2,126.5 C-10.5,125 -13,115.5 -14.5,103.5 C-15.2,96.5 -15,91 -14.2,86.5 Z', false, true],
+  ['erector',
+    'M-12.5,117.5 C-9.5,119 -8.2,124.5 -8.5,131.5 C-8.8,136.5 -10.2,140.5 -12.8,142 C-13.8,136.5 -13.5,126.5 -12.5,117.5 Z', false, true],
+  ['recto-abdominal',
+    'M9.8,98.5 C12.5,99.5 14.2,104 14.6,110.5 L9.8,110.5 Z ' +
+    'M9.8,112.2 L14.8,112.2 C15,117.5 14.8,122 14.4,125.5 L9.8,125.5 Z ' +
+    'M9.8,127.2 L14.4,127.2 C14.2,133.5 13.8,139.5 12.8,144.5 L9.5,143.5 Z', false, true],
+  ['oblicuos',
+    'M-3.2,106.5 C1.5,106 6,108.5 8.8,113.5 C9.2,122.5 9,132.5 8.5,143.5 C3.5,145.5 -2,144.5 -5.8,140.5 C-5.5,129.5 -4.5,117.5 -3.2,106.5 Z', false, true],
+  // Pierna y glúteo en perfil
+  ['gluteo-mayor',
+    'M-15.8,144 C-11.5,142.5 -6.5,145 -3.5,151.5 C-2.2,158.5 -3.2,167.5 -6.8,172.5 C-11.5,173.5 -15.8,171 -17.8,165 C-19.2,158 -18.5,149.5 -15.8,144 Z', false, true],
+  ['recto-femoral',
+    'M6.2,157.5 C10.5,159.5 14.2,166.5 15.2,178.5 C15.6,191.5 13.8,204.5 11.2,213 C8.8,212.5 7.2,205 6.8,194 C6.2,181 5.8,168 6.2,157.5 Z', false, true],
+  ['cuadriceps',
+    'M-1.5,161.5 C2.5,160.5 5.8,163.5 6.2,172 C6.6,184.5 7.2,199.5 8.2,212.5 C4.5,213.5 0.5,212 -1.8,208.5 C-2.5,194.5 -2.2,176.5 -1.5,161.5 Z', false, true],
+  ['isquiotibiales',
+    'M-14.2,173.5 C-10.5,174.5 -5.5,173.5 -2.2,171 C-1.8,184.5 -2.2,199.5 -3.2,212.5 C-6.8,212.5 -9.8,210.5 -11.2,205.5 C-13.2,195 -14.2,184 -14.2,173.5 Z', false, true],
+  // Brazo en perfil (deltoides 3 cabezas + bíceps + braquial + tríceps + braquiorradial)
+  ['deltoides-anterior',
+    'M2.8,68 C6.8,68.8 9.8,73.5 9.6,80.5 C9.2,85.2 7.5,88.8 5.2,90.5 C4.2,85 4.2,76.5 2.8,68 Z', false, true],
+  ['deltoides-lateral',
+    'M-4.5,67.5 C-1.2,66.8 1.5,67.2 3.2,68.5 C4.6,76.5 4.4,85 2.8,91.5 C0.5,93.2 -2.2,92.8 -4.2,90.5 C-5.2,83.5 -5.2,74.5 -4.5,67.5 Z', false, true],
+  ['deltoides-posterior',
+    'M-9.8,71.5 C-8.2,68.5 -6.2,67.5 -4.2,67.8 C-4.8,75 -4.8,83 -3.8,89.8 C-6.5,89.2 -9.2,86.5 -10.6,82.5 C-11.2,78.5 -10.8,74.5 -9.8,71.5 Z', false, true],
+  ['biceps',
+    'M2.2,92.5 C4.8,92.8 6.8,95.5 7,100.5 C7.2,107.5 5.8,114.5 3.6,119.5 C1.5,119 0.4,114.5 0.5,108 C0.6,101.5 1.2,96 2.2,92.5 Z', false, true],
+  ['braquial',
+    'M-2.2,101.5 C-0.5,101 0.8,103.5 0.8,108.5 C0.8,113.5 0.5,118 0.2,120.5 L-2.4,119.5 C-2.6,113.5 -2.5,107 -2.2,101.5 Z', false, true],
+  ['triceps-lateral',
+    'M-7.5,91.5 C-4.8,91.5 -2.5,93.8 -1.8,98.5 C-1.2,105.5 -1.6,113.5 -2.8,119.5 C-5.5,119 -7.2,114 -8.2,107 C-8.8,100.5 -8.5,95 -7.5,91.5 Z', false, true],
+  ['triceps-larga',
+    'M-10.5,90.5 C-9.2,90.5 -8.2,91.2 -7.4,92.5 C-8.4,98.5 -8.2,106.5 -6.8,114.5 L-8.6,115.5 C-10.5,108.5 -11.4,99.5 -10.5,90.5 Z', false, true],
+  ['braquiorradial',
+    'M-0.8,121.5 C1.8,121.5 4.2,125 6.2,132.5 C7.6,138.5 8.4,145 8.2,149.5 L4.2,149 C2.4,141.5 0.6,133 -1.2,124.5 Z', false, true],
+];
+
 const FRONT_IDS = new Set(FRONT_ZONES.map((z) => z[0]));
+const SIDE_IDS = new Set(SIDE_ZONES.map((z) => z[0]));
 const BACK_IDS = new Set(BACK_ZONES.map((z) => z[0]));
 const DEEP_ZONES = new Set(
   [...FRONT_ZONES, ...BACK_ZONES].filter((z) => z[2]).map((z) => z[0])
@@ -183,8 +254,8 @@ const ZONE_LABELS = {
 };
 
 /* Contornos anatómicos pasivos (clavículas, antebrazos, rodillas, gemelos, columna). */
-function passiveGuides(cx, isBack) {
-  if (!isBack) {
+function passiveGuides(cx, view) {
+  if (view === 'frontal') {
     return `
       <g class="anat-passive-muscles" aria-hidden="true">
         ${pair('M12.5,227 C15.2,225.5 19.2,226 21.8,228.5 C23.2,236.5 22,247.5 19.2,256.5 C17,257.5 14.5,256.5 13,251.5 C12,243.5 11.8,234.5 12.5,227 Z', cx)}
@@ -193,6 +264,15 @@ function passiveGuides(cx, isBack) {
       <g class="anat-guides" aria-hidden="true">
         ${pair('M2,65 C10,64.2 19,65.2 26.5,67', cx)}
         ${pair('M14,217.5 C16.5,216 19,217.5 18.8,222 C18,225 15,225 13.8,222 Z', cx)}
+      </g>`;
+  }
+  if (view === 'perfil') {
+    return `
+      <g class="anat-passive-muscles" aria-hidden="true">
+        <path d="${placePath('M-11.2,226 C-8.2,224.5 -4.5,225.5 -2.5,229.5 C-1.5,237.5 -2.5,247.5 -5.8,255.5 C-8.8,255.5 -11.5,251 -12.5,243.5 C-13,236.5 -12.5,230 -11.2,226 Z', cx, 1)}"/>
+      </g>
+      <g class="anat-guides" aria-hidden="true">
+        <path d="${placePath('M6.5,216 C9.5,216 11,218.5 10.5,222.5 C9.5,225 7,225 6,222 Z', cx, 1)}"/>
       </g>`;
   }
   return `
@@ -235,15 +315,22 @@ const ANATOMY_SVG = `
     </defs>
     <g class="anat-view" data-view="frontal">
       <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
-      ${passiveGuides(BODY_CX, false)}
+      ${passiveGuides(BODY_CX, 'frontal')}
       ${FRONT_ZONES.map((z) => renderZoneGroup(z, BODY_CX)).join('')}
       <g class="anat-fibers" aria-hidden="true">
         ${pair('M2,70.5 C10,70.4 19,72 27.4,76 M2,80 C11,80.4 20,80.8 27.9,81 M2,86 C10,87.4 19,86.6 27.7,83.4', BODY_CX)}
       </g>
     </g>
+    <g class="anat-view" data-view="perfil" hidden>
+      <path class="anat-silhouette" d="${placePath(SIDE_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
+      ${passiveGuides(BODY_CX, 'perfil')}
+      ${SIDE_ZONES.slice(0, 13).map((z) => renderZoneGroup(z, BODY_CX)).join('')}
+      <path class="anat-silhouette anat-arm-overlay" d="${placePath(SIDE_ARM_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
+      ${SIDE_ZONES.slice(13).map((z) => renderZoneGroup(z, BODY_CX)).join('')}
+    </g>
     <g class="anat-view" data-view="posterior" hidden>
       <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
-      ${passiveGuides(BODY_CX, true)}
+      ${passiveGuides(BODY_CX, 'posterior')}
       ${BACK_ZONES.map((z) => renderZoneGroup(z, BODY_CX)).join('')}
     </g>
   </svg>`;
@@ -287,7 +374,7 @@ function cap(str) {
 
 const BASE_VB = { x: 24, y: 18, w: 144, h: 270, cx: 96, cy: 153 };
 
-function bindNaturalZoom(frame, svg) {
+function bindNaturalZoom(frame, svg, { onSwipe } = {}) {
   const MIN = 1;
   const MAX = 3.0;
   const ptrs = new Map();
@@ -420,6 +507,7 @@ function bindNaturalZoom(frame, svg) {
 
   const endPtr = (e) => {
     const wasSingle = ptrs.size === 1;
+    const startSnap = dragStart;
     ptrs.delete(e.pointerId);
     if (ptrs.size < 2) { lastDist = 0; lastMid = null; }
     if (ptrs.size === 1) {
@@ -427,6 +515,15 @@ function bindNaturalZoom(frame, svg) {
       dragStart = { x: rem.x, y: rem.y, tx, ty };
     } else {
       dragStart = null;
+    }
+    if (wasSingle && scale <= 1.02 && startSnap && e.type === 'pointerup' && onSwipe) {
+      const dx = e.clientX - startSnap.x;
+      const dy = e.clientY - startSnap.y;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        didDrag = true;
+        onSwipe(dx < 0 ? 1 : -1);
+        return;
+      }
     }
     if (wasSingle && !didDrag && e.type === 'pointerup') {
       const now = Date.now();
@@ -483,6 +580,7 @@ export function openAnatomySheet(exerciseName, grupo = '') {
   const allActive = [...zones.enfasis, ...zones.principal, ...zones.secundarios];
   const hasDeep = allActive.some((z) => DEEP_ZONES.has(z));
   const hasFrontActive = allActive.some((z) => FRONT_IDS.has(z));
+  const hasSideActive = allActive.some((z) => SIDE_IDS.has(z));
   const hasBackActive = allActive.some((z) => BACK_IDS.has(z));
   const startView = initialView(zones);
   const multiPrimary = info.principales.length > 1;
@@ -499,6 +597,10 @@ export function openAnatomySheet(exerciseName, grupo = '') {
         <button type="button" class="anat-view-btn" role="tab" data-switch-view="frontal" aria-selected="${startView === 'frontal'}">
           <span>Frontal</span>
           ${hasFrontActive ? '<i class="anat-view-dot" aria-hidden="true"></i>' : ''}
+        </button>
+        <button type="button" class="anat-view-btn" role="tab" data-switch-view="perfil" aria-selected="false">
+          <span>Perfil</span>
+          ${hasSideActive ? '<i class="anat-view-dot" aria-hidden="true"></i>' : ''}
         </button>
         <button type="button" class="anat-view-btn" role="tab" data-switch-view="posterior" aria-selected="${startView === 'posterior'}">
           <span>Posterior</span>
@@ -531,11 +633,13 @@ export function openAnatomySheet(exerciseName, grupo = '') {
       ${info.nota ? `<p class="anat-note">${esc(info.nota)}</p>` : ''}
     </dl>`;
 
+  const VIEW_ORDER = ['frontal', 'perfil', 'posterior'];
+  let curView = startView;
   const frame = bodyEl.querySelector('.anat-svg-frame');
   const svg = bodyEl.querySelector('.anat-svg');
   const inspectEl = bodyEl.querySelector('.anat-inspect');
   svg.setAttribute('aria-label', svgSummary);
-  const zoom = bindNaturalZoom(frame, svg);
+  let zoom;
   const mark = (ids, cls) => {
     for (const id of ids) {
       svg.querySelectorAll(`[data-zone="${id}"]`).forEach((node) => node.classList.add(cls));
@@ -547,19 +651,26 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   const clearInspect = () => {
     svg.querySelectorAll('.is-inspected').forEach((n) => n.classList.remove('is-inspected'));
-    inspectEl.innerHTML = '<span class="anat-inspect-hint">Toca un músculo · doble toque para acercar</span>';
+    inspectEl.innerHTML = '<span class="anat-inspect-hint">Desliza para girar · doble toque para acercar</span>';
   };
 
   const setView = (view) => {
+    curView = view;
     svg.querySelectorAll('.anat-view').forEach((g) => {
       g.toggleAttribute('hidden', g.dataset.view !== view);
     });
     bodyEl.querySelectorAll('.anat-view-btn').forEach((btn) => {
       btn.setAttribute('aria-selected', String(btn.dataset.switchView === view));
     });
-    zoom.reset();
+    if (zoom) zoom.reset();
     clearInspect();
   };
+  zoom = bindNaturalZoom(frame, svg, {
+    onSwipe: (dir) => {
+      const next = (VIEW_ORDER.indexOf(curView) + dir + VIEW_ORDER.length) % VIEW_ORDER.length;
+      setView(VIEW_ORDER[next]);
+    },
+  });
   setView(startView);
 
   bodyEl.querySelector('.anat-view-switch').addEventListener('click', (e) => {
