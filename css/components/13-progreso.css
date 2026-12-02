@@ -239,6 +239,14 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   display: flex;
   min-width: 0;
 }
+.progress-ex-card-synergists {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--muted);
+  white-space: normal;
+}
 
 .progress-ex-card-icon {
   width: 44px;

@@ -9,7 +9,7 @@ import { addBodyWeight, latestWeight } from '../body.js';
 import { DOSE_G, clearIntakesOn, creatineForFit, intakesForDate, logIntake } from '../creatine.js';
 import { anotarRpe, registerSet } from '../effort.js';
 import { deleteMeal, getMealsHistoryForFit, listMealsByDate, saveMeal, todayMealsSummary } from '../meals.js';
-import { clearActiveRest, finishWorkout, finishWorkoutSummary, getActiveWorkout, lastSessionSetsFor, lastSetFor, listExercises, matchExercise, prByExercise, progressForExercise, saveActiveRest, shiftActiveRest, startWorkout } from '../workouts.js';
+import { clearActiveRest, finishWorkout, finishWorkoutSummary, getActiveWorkout, lastSessionSetsFor, lastSetFor, listExercises, matchExercise, muscleAnatomy, prByExercise, progressForExercise, saveActiveRest, shiftActiveRest, startWorkout } from '../workouts.js';
 import { bodyweightProgress } from '../bodyweight-progress.js';
 import { restSeconds, effortBonus } from '../session-plan.js';
 import { now } from '../../utils/clock.js';
@@ -121,11 +121,13 @@ export async function executeToolCall(name, rawArgs) {
     if (!spoken) return { ok: false, preguntar: false, mensaje: 'Falta el nombre. Pregunta cuál, una sola vez.' };
     const resolved = await resolveSpokenExercise(spoken);
     if (!resolved.ok) return resolved;
+    const anatomia = muscleAnatomy(resolved.exercise.nombre);
     return {
       ok: true,
       preguntar: false,
       ejercicio: resolved.exercise.nombre,
       exercise: resolved.exercise,
+      ...(anatomia ? { anatomia } : {}),
       mensaje: `Entreno quedó en ${resolved.exercise.nombre}. No lo confirmes otra vez. Espera la serie.`,
     };
   }
@@ -285,6 +287,7 @@ export async function executeToolCall(name, rawArgs) {
       series: d.series,
     }));
     const maxSegundos = timed ? (bw?.pr?.maxReps || 0) : 0;
+    const anatomia = muscleAnatomy(ex.nombre);
     const resumenPr = timed
       ? `En ${ex.nombre}: mejor tiempo histórico de ${formatTime(maxSegundos)}${pr.maxPeso > 0 ? ` (lastre máx. +${pr.maxPeso} kg)` : ''}.`
       : `En ${ex.nombre}: PR histórico de ${pr.maxPeso} kg (1RM est. ${Math.round(pr.e1rmMax)} kg).`;
@@ -292,6 +295,7 @@ export async function executeToolCall(name, rawArgs) {
       ok: true,
       ejercicio: ex.nombre,
       grupo: ex.grupo,
+      ...(anatomia ? { anatomia } : {}),
       recordHistorico: timed
         ? { tiempoMaximoSegundos: maxSegundos, pesoAnadidoMaxKg: pr.maxPeso }
         : {

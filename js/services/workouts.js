@@ -8,8 +8,9 @@ import { PENDING_KEY, effortPhrase } from './effort.js';
 import { bestWorkingSet, habitualFrom, isBelowHabitual, carriesMore } from './habitual.js';
 import { isBodyweight, loadWords } from './bodyweight.js';
 import { asMeasured, amountWords, holdPhrase } from './timed.js';
+import { muscleAnatomy, muscleFocus } from './anatomy.js';
 
-export { isCatalogExercise };
+export { isCatalogExercise, muscleAnatomy, muscleFocus };
 
 export const GRUPOS = ['Pecho', 'Espalda', 'Piernas', 'Hombros', 'Bíceps', 'Tríceps', 'Core', 'Cardio', 'Otro'];
 
@@ -44,68 +45,6 @@ export function cleanExerciseName(nombre) {
 export function muscleName(grupo) {
   const g = normalizeGrupo(grupo);
   return g && g !== 'Otro' ? g : '';
-}
-
-/* Músculo que trabaja cada ejercicio, con su nombre anatómico completo. «Pecho alto» o «espalda
- * media» no son músculos: el pectoral mayor, el deltoides, el trapecio y el tríceps son uno solo, y un
- * ejercicio solo pone más énfasis en una porción o cabeza. Por eso se escribe «énfasis», nunca la
- * porción como si fuera un músculo aparte. Solo se marca un énfasis con respaldo (crecimiento o
- * activación medidos, o la dirección de las fibras); si es solo una deducción, va el músculo a secas. */
-const FOCO = {
-  // Pecho
-  'Press banca': 'pectoral mayor y tríceps',
-  'Press inclinado con mancuernas': 'pectoral mayor (énfasis clavicular)',
-  'Aperturas': 'pectoral mayor (aislamiento)',
-  'Press en poleas': 'pectoral mayor (tensión constante)',
-  'Press Hammer': 'pectoral mayor y tríceps',
-  'Flexiones': 'pectoral mayor, tríceps y core',
-
-  // Espalda
-  'Dominadas': 'dorsal ancho y bíceps',
-  'Remo con barra': 'dorsal ancho, trapecio y romboides',
-  'Jalón al pecho': 'dorsal ancho',
-  'Peso muerto': 'glúteo, isquiotibiales y erector de la columna',
-  'Remo unilateral': 'dorsal ancho',
-  'Remo T': 'trapecio, romboides y dorsal ancho',
-  'Jalón a la cara': 'deltoides (énfasis posterior) y trapecio',
-
-  // Piernas
-  'Sentadilla': 'cuádriceps y glúteo mayor',
-  'Prensa de piernas': 'cuádriceps y glúteo mayor (inclinada)',
-  'Prensa de piernas vertical': 'cuádriceps y glúteo mayor (90°)',
-  'Peso muerto rumano': 'isquiotibiales y glúteo mayor',
-  'Zancadas': 'glúteo mayor y cuádriceps',
-  'Extensión de pierna': 'cuádriceps (énfasis en recto femoral)',
-  'Sentadilla péndulo': 'cuádriceps y glúteo mayor',
-
-  // Hombros
-  'Press militar': 'deltoides (énfasis anterior) y tríceps',
-  'Elevaciones laterales': 'deltoides (énfasis lateral)',
-  'Elevaciones frontales': 'deltoides (énfasis anterior)',
-
-  // Bíceps
-  'Curl de bíceps': 'bíceps braquial',
-  'Curl martillo': 'braquial y braquiorradial',
-
-  // Tríceps
-  'Fondos': 'tríceps y pectoral mayor (énfasis en fibras bajas)',
-  'Extensión de tríceps': 'tríceps',
-  'Copa': 'tríceps (énfasis en cabeza larga)',
-
-  // Core
-  'Plancha': 'transverso del abdomen y recto abdominal',
-  'Crunch en polea': 'recto abdominal',
-};
-
-export function muscleFocus(nombre) {
-  const n = String(nombre || '').trim();
-  if (!n) return '';
-  if (FOCO[n]) return FOCO[n];
-  const target = foldName(n);
-  for (const [key, val] of Object.entries(FOCO)) {
-    if (foldName(key) === target) return val;
-  }
-  return '';
 }
 
 function foldName(value) {

@@ -6,6 +6,7 @@ import { loadAllMemories, loadAthleteProfile, loadWeeklyRoutine } from './memory
 import { latestWeight } from '../body.js';
 import { getMealsContextForFit } from '../meals.js';
 import { getActiveWorkout } from '../workouts.js';
+import { anatomySummaryForFit } from '../anatomy.js';
 import { weightUnit } from '../../utils/units.js';
 
 export async function buildSystemInstruction() {
@@ -38,8 +39,9 @@ export async function buildSystemInstruction() {
       : '';
 
   const activeEx = state.activeExercise;
+  const activeAnatomy = activeEx ? anatomySummaryForFit(activeEx.nombre) : '';
   const currentCtx = activeEx
-    ? `\n\nSI NO NOMBRA EJERCICIO, EL DE ENTRENO ES: ${activeEx.nombre} (${activeEx.grupo}). No lo recites ni pidas confirmarlo.\n`
+    ? `\n\nSI NO NOMBRA EJERCICIO, EL DE ENTRENO ES: ${activeEx.nombre} (${activeEx.grupo}${activeAnatomy ? ` — ${activeAnatomy}` : ''}). No lo recites ni pidas confirmarlo.\n`
     : '';
 
   return (
@@ -76,7 +78,7 @@ export async function buildSystemInstruction() {
     '- Si menciona preferencias cualitativas (molestias, lesiones, técnica, objetivos o horarios), llama a guardar_recuerdo.\n' +
     '- COMIDAS Y NUTRICIÓN: Nunca guardes comidas como recuerdos sueltos. Usa registrar_comida para anotar lo que comió, corregir_comida si pide ajustar o borrar una comida de hoy (ej. "eso eran papas en air fryer") y consultar_comidas (con periodo: "hoy", "ayer" o "semana") si pregunta cuántas calorías o proteínas lleva hoy, cómo cerró ayer o cómo va en la semana. Confirma en una sola frase corta con las kcal y proteína restantes, sin culpas por comer de más y sin dar consejos médicos.\n' +
     '- Si el atleta pregunta qué hizo ayer, qué entrenó hoy, cuánto duró su entreno, cuándo fue su última sesión, qué ejercicios hizo o cómo va su volumen, consulta el HISTORIAL REAL o llama a consultar_entrenamientos. Responde de inmediato con los grupos, ejercicios, duración y series reales que hizo. NUNCA digas que no entrenó si en el historial aparece una sesión registrada ese día o recientemente.\n' +
-    '- ANATOMÍA: Nombra los músculos con su nombre anatómico. No existen «pecho alto», «medio» ni «bajo»: es un solo pectoral mayor; un ángulo solo pone más énfasis en una porción (la clavicular con el inclinado, las fibras bajas con fondos o declinado). Igual con deltoides, trapecio y tríceps: son un músculo cada uno y se habla de énfasis en una porción o cabeza. Di «más énfasis en», nunca que un ejercicio aísla una zona. Si el atleta usa esas palabras, entiéndelas sin corregirlo en cada frase.\n' +
+    '- ANATOMÍA: Nombra los músculos con su nombre anatómico exacto (pectoral mayor, pectoral menor, tríceps braquial, bíceps braquial, deltoides, dorsal ancho, trapecio, glúteo mayor, cuádriceps, isquiotibiales, recto abdominal). No existen «pecho alto», «medio» ni «bajo»: el pecho visible es un solo pectoral mayor, y el ángulo solo desplaza el énfasis entre sus porciones (clavicular en inclinado, esternocostal en plano, abdominal/inferior en fondos). El pectoral menor es un músculo profundo debajo del pectoral mayor que estabiliza y deprime la escápula (por ejemplo en fondos), no un objetivo de ángulo para hipertrofia en presses. Igual con deltoides, trapecio y tríceps braquial: son un músculo cada uno y se habla de énfasis en una porción o cabeza. Di «más énfasis en», nunca que un ejercicio aísla una zona. Si el atleta usa palabras de gimnasio, entiéndelas sin corregirlo en cada frase.\n' +
     '- Usa los recuerdos guardados de forma natural, sin recitarlos como un informe.\n' +
     '- Nunca escribas HTML, comentarios, inglés ni instrucciones internas. Si no hay nada que decir, no generes texto. Tu única salida es la frase hablada al atleta, en español, en 1 o 2 oraciones.' +
     currentCtx +
