@@ -1,7 +1,6 @@
 /* Hoja de anatomía muscular: diagrama técnico frontal y posterior con silueta atlética
  * proporcionada y grupos musculares esculpidos. Ilumina énfasis, motor principal y secundarios. */
 import { muscleAnatomy, anatomyZones, joinSpanish } from '../services/anatomy.js';
-import { icons } from './icons.js';
 import { esc } from './dom.js';
 import { bindSheetDrag } from './sheet-drag.js';
 
@@ -215,14 +214,24 @@ function renderZoneGroup([id, d, deep = false, single = false], cx) {
 const ANATOMY_SVG = `
   <svg class="anat-svg" viewBox="24 18 144 270" role="img" aria-label="Mapa anatómico">
     <defs>
-      <linearGradient id="anat-grad-hi" x1="0" y1="0" x2="0" y2="1">
+      <radialGradient id="anat-body-grad" cx="50%" cy="32%" r="64%" fx="50%" fy="26%">
+        <stop offset="0%" stop-color="var(--surface-2)" stop-opacity="0.96"/>
+        <stop offset="68%" stop-color="var(--bg)" stop-opacity="1"/>
+        <stop offset="100%" stop-color="var(--bg)" stop-opacity="1"/>
+      </radialGradient>
+      <linearGradient id="anat-passive-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--surface-elevated)" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="var(--surface-2)" stop-opacity="0.62"/>
+      </linearGradient>
+      <radialGradient id="anat-grad-hi" cx="46%" cy="28%" r="74%">
         <stop offset="0%" stop-color="var(--primary)" stop-opacity="1"/>
-        <stop offset="100%" stop-color="var(--primary-active)" stop-opacity="0.92"/>
-      </linearGradient>
-      <linearGradient id="anat-grad-mid" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.44"/>
-        <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.28"/>
-      </linearGradient>
+        <stop offset="65%" stop-color="var(--primary-hover)" stop-opacity="0.96"/>
+        <stop offset="100%" stop-color="var(--primary-active)" stop-opacity="0.86"/>
+      </radialGradient>
+      <radialGradient id="anat-grad-mid" cx="48%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.50"/>
+        <stop offset="100%" stop-color="var(--primary-active)" stop-opacity="0.28"/>
+      </radialGradient>
     </defs>
     <g class="anat-view" data-view="frontal">
       <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
@@ -246,11 +255,10 @@ function ensureSheet() {
   sheet.hidden = true;
   sheet.innerHTML = `
     <button type="button" class="picker-backdrop" aria-label="Cerrar"></button>
-    <div class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="anat-sheet-title">
+    <div class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="anat-sheet-title" tabindex="-1">
       <div class="rest-sheet-grabber" aria-hidden="true"><span></span></div>
       <div class="picker-head">
         <p class="picker-title" id="anat-sheet-title"></p>
-        <button type="button" class="picker-close" aria-label="Cerrar">${icons.x({ size: 18 })}</button>
       </div>
       <div class="anat-sheet-body"></div>
     </div>`;
@@ -260,7 +268,6 @@ function ensureSheet() {
   bodyEl = sheet.querySelector('.anat-sheet-body');
 
   sheet.querySelector('.picker-backdrop').addEventListener('click', () => closeAnatomySheet());
-  sheet.querySelector('.picker-close').addEventListener('click', () => closeAnatomySheet());
   sheet.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); closeAnatomySheet(); }
   });
@@ -276,6 +283,131 @@ function ensureSheet() {
 
 function cap(str) {
   return str ? str[0].toUpperCase() + str.slice(1) : '';
+}
+
+function bindNaturalZoom(frame, svg) {
+  const MIN = 1;
+  const MAX = 2.6;
+  const ptrs = new Map();
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  let lastDist = 0;
+  let lastMid = null;
+  let dragStart = null;
+  let didDrag = false;
+  let lastTapAt = 0;
+  let lastTapPt = null;
+
+  const clamp = () => {
+    scale = Math.max(MIN, Math.min(MAX, scale));
+    if (scale <= 1.02) { scale = 1; tx = 0; ty = 0; return; }
+    const maxX = frame.clientWidth * 0.42 * (scale - 1);
+    const maxY = frame.clientHeight * 0.48 * (scale - 1);
+    tx = Math.max(-maxX, Math.min(maxX, tx));
+    ty = Math.max(-maxY, Math.min(maxY, ty));
+  };
+
+  const apply = (animate = false) => {
+    clamp();
+    svg.classList.toggle('is-zoom-anim', animate);
+    frame.classList.toggle('is-zoomed', scale > 1.02);
+    svg.style.setProperty('--anat-s', scale.toFixed(3));
+    svg.style.setProperty('--anat-x', `${tx.toFixed(1)}px`);
+    svg.style.setProperty('--anat-y', `${ty.toFixed(1)}px`);
+  };
+
+  const zoomAt = (nextScale, clientX, clientY, animate = false) => {
+    const rect = frame.getBoundingClientRect();
+    const cx = clientX - (rect.left + rect.width / 2);
+    const cy = clientY - (rect.top + rect.height / 2);
+    if (nextScale <= 1.02) {
+      scale = 1; tx = 0; ty = 0;
+    } else {
+      const ratio = nextScale / scale;
+      tx = cx - (cx - tx) * ratio;
+      ty = cy - (cy - ty) * ratio;
+      scale = nextScale;
+    }
+    apply(animate);
+  };
+
+  frame.addEventListener('pointerdown', (e) => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    didDrag = false;
+    if (ptrs.size === 1) {
+      dragStart = { x: e.clientX, y: e.clientY, tx, ty };
+    } else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      lastDist = Math.hypot(b.x - a.x, b.y - a.y);
+      lastMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      didDrag = true;
+    }
+  });
+
+  frame.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (lastDist > 0 && lastMid) {
+        tx += mid.x - lastMid.x;
+        ty += mid.y - lastMid.y;
+        zoomAt(scale * (dist / lastDist), mid.x, mid.y, false);
+      }
+      lastDist = dist;
+      lastMid = mid;
+      didDrag = true;
+    } else if (ptrs.size === 1 && dragStart && scale > 1.02) {
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      if (Math.hypot(dx, dy) > 5) {
+        didDrag = true;
+        tx = dragStart.tx + dx;
+        ty = dragStart.ty + dy;
+        apply(false);
+      }
+    }
+  });
+
+  const endPtr = (e) => {
+    const wasSingle = ptrs.size === 1;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) { lastDist = 0; lastMid = null; }
+    if (ptrs.size === 1) {
+      const [rem] = [...ptrs.values()];
+      dragStart = { x: rem.x, y: rem.y, tx, ty };
+    } else {
+      dragStart = null;
+    }
+    if (wasSingle && !didDrag && e.type === 'pointerup') {
+      const now = Date.now();
+      if (lastTapPt && now - lastTapAt < 300 && Math.hypot(e.clientX - lastTapPt.x, e.clientY - lastTapPt.y) < 28) {
+        zoomAt(scale > 1.15 ? 1 : 2.0, e.clientX, e.clientY, true);
+        lastTapAt = 0;
+        lastTapPt = null;
+        didDrag = true;
+      } else {
+        lastTapAt = now;
+        lastTapPt = { x: e.clientX, y: e.clientY };
+      }
+    }
+  };
+  frame.addEventListener('pointerup', endPtr);
+  frame.addEventListener('pointercancel', endPtr);
+
+  frame.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.14 : 0.88;
+    zoomAt(scale * factor, e.clientX, e.clientY, false);
+  }, { passive: false });
+
+  return {
+    reset: () => { scale = 1; tx = 0; ty = 0; apply(true); },
+    wasDragged: () => didDrag,
+  };
 }
 
 function initialView(zones) {
@@ -327,9 +459,11 @@ export function openAnatomySheet(exerciseName, grupo = '') {
           ${hasBackActive ? '<i class="anat-view-dot" aria-hidden="true"></i>' : ''}
         </button>
       </div>
-      ${ANATOMY_SVG}
+      <div class="anat-svg-frame">
+        ${ANATOMY_SVG}
+      </div>
       <div class="anat-inspect" aria-live="polite">
-        <span class="anat-inspect-hint">Toca un músculo para ver su nombre</span>
+        <span class="anat-inspect-hint">Toca un músculo · doble toque para acercar</span>
       </div>
       <div class="anat-legend" aria-hidden="true">
         ${hasEnfasis ? '<span class="anat-legend-item"><i class="anat-swatch anat-swatch--enfasis"></i>Énfasis</span>' : ''}
@@ -351,9 +485,11 @@ export function openAnatomySheet(exerciseName, grupo = '') {
       ${info.nota ? `<p class="anat-note">${esc(info.nota)}</p>` : ''}
     </dl>`;
 
+  const frame = bodyEl.querySelector('.anat-svg-frame');
   const svg = bodyEl.querySelector('.anat-svg');
   const inspectEl = bodyEl.querySelector('.anat-inspect');
   svg.setAttribute('aria-label', svgSummary);
+  const zoom = bindNaturalZoom(frame, svg);
   const mark = (ids, cls) => {
     for (const id of ids) {
       svg.querySelectorAll(`[data-zone="${id}"]`).forEach((node) => node.classList.add(cls));
@@ -365,7 +501,7 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   const clearInspect = () => {
     svg.querySelectorAll('.is-inspected').forEach((n) => n.classList.remove('is-inspected'));
-    inspectEl.innerHTML = '<span class="anat-inspect-hint">Toca un músculo para ver su nombre</span>';
+    inspectEl.innerHTML = '<span class="anat-inspect-hint">Toca un músculo · doble toque para acercar</span>';
   };
 
   const setView = (view) => {
@@ -375,6 +511,7 @@ export function openAnatomySheet(exerciseName, grupo = '') {
     bodyEl.querySelectorAll('.anat-view-btn').forEach((btn) => {
       btn.setAttribute('aria-selected', String(btn.dataset.switchView === view));
     });
+    zoom.reset();
     clearInspect();
   };
   setView(startView);
@@ -385,6 +522,7 @@ export function openAnatomySheet(exerciseName, grupo = '') {
   });
 
   svg.addEventListener('click', (e) => {
+    if (zoom.wasDragged()) return;
     const zone = e.target.closest('.anat-zone');
     if (!zone) { clearInspect(); return; }
     const id = zone.dataset.zone;
@@ -398,7 +536,7 @@ export function openAnatomySheet(exerciseName, grupo = '') {
   sheet.hidden = false;
   document.body.classList.add('picker-open');
   requestAnimationFrame(() => sheet.classList.add('open'));
-  sheet.querySelector('.picker-close').focus();
+  panel.focus({ preventScroll: true });
   return true;
 }
 
