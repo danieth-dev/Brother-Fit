@@ -285,13 +285,16 @@ function cap(str) {
   return str ? str[0].toUpperCase() + str.slice(1) : '';
 }
 
+const BASE_VB = { x: 24, y: 18, w: 144, h: 270, cx: 96, cy: 153 };
+
 function bindNaturalZoom(frame, svg) {
   const MIN = 1;
-  const MAX = 2.6;
+  const MAX = 3.0;
   const ptrs = new Map();
   let scale = 1;
   let tx = 0;
   let ty = 0;
+  let animRaf = 0;
   let lastDist = 0;
   let lastMid = null;
   let dragStart = null;
@@ -299,40 +302,83 @@ function bindNaturalZoom(frame, svg) {
   let lastTapAt = 0;
   let lastTapPt = null;
 
-  const clamp = () => {
-    scale = Math.max(MIN, Math.min(MAX, scale));
-    if (scale <= 1.02) { scale = 1; tx = 0; ty = 0; return; }
-    const maxX = frame.clientWidth * 0.42 * (scale - 1);
-    const maxY = frame.clientHeight * 0.48 * (scale - 1);
-    tx = Math.max(-maxX, Math.min(maxX, tx));
-    ty = Math.max(-maxY, Math.min(maxY, ty));
+  const pxPerUnit = (s = scale) => {
+    const rect = frame.getBoundingClientRect();
+    const vw = BASE_VB.w / s;
+    const vh = BASE_VB.h / s;
+    return {
+      rect,
+      ppu: Math.min(rect.width / vw, rect.height / vh) || 1,
+      vw,
+      vh,
+    };
   };
 
-  const apply = (animate = false) => {
-    clamp();
-    svg.classList.toggle('is-zoom-anim', animate);
+  const clampVals = (s, x, y) => {
+    const cs = Math.max(MIN, Math.min(MAX, s));
+    if (cs <= 1.02) return { s: 1, x: 0, y: 0 };
+    const maxX = BASE_VB.w * 0.45 * (1 - 1 / cs);
+    const maxY = BASE_VB.h * 0.48 * (1 - 1 / cs);
+    return {
+      s: cs,
+      x: Math.max(-maxX, Math.min(maxX, x)),
+      y: Math.max(-maxY, Math.min(maxY, y)),
+    };
+  };
+
+  const renderVb = () => {
+    const vw = BASE_VB.w / scale;
+    const vh = BASE_VB.h / scale;
+    const vx = BASE_VB.cx - vw / 2 - tx;
+    const vy = BASE_VB.cy - vh / 2 - ty;
+    svg.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`);
     frame.classList.toggle('is-zoomed', scale > 1.02);
-    svg.style.setProperty('--anat-s', scale.toFixed(3));
-    svg.style.setProperty('--anat-x', `${tx.toFixed(1)}px`);
-    svg.style.setProperty('--anat-y', `${ty.toFixed(1)}px`);
+  };
+
+  const apply = (nextS, nextX, nextY, animate = false) => {
+    if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
+    const target = clampVals(nextS, nextX, nextY);
+    if (!animate) {
+      scale = target.s; tx = target.x; ty = target.y;
+      renderVb();
+      return;
+    }
+    const startS = scale;
+    const startX = tx;
+    const startY = ty;
+    const t0 = performance.now();
+    const dur = 190;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - (1 - p) ** 3;
+      scale = startS + (target.s - startS) * e;
+      tx = startX + (target.x - startX) * e;
+      ty = startY + (target.y - startY) * e;
+      renderVb();
+      if (p < 1) animRaf = requestAnimationFrame(step);
+      else animRaf = 0;
+    };
+    animRaf = requestAnimationFrame(step);
   };
 
   const zoomAt = (nextScale, clientX, clientY, animate = false) => {
-    const rect = frame.getBoundingClientRect();
-    const cx = clientX - (rect.left + rect.width / 2);
-    const cy = clientY - (rect.top + rect.height / 2);
-    if (nextScale <= 1.02) {
-      scale = 1; tx = 0; ty = 0;
-    } else {
-      const ratio = nextScale / scale;
-      tx = cx - (cx - tx) * ratio;
-      ty = cy - (cy - ty) * ratio;
-      scale = nextScale;
-    }
-    apply(animate);
+    const clampedS = Math.max(MIN, Math.min(MAX, nextScale));
+    if (clampedS <= 1.02) { apply(1, 0, 0, animate); return; }
+    const cur = pxPerUnit(scale);
+    const nxt = pxPerUnit(clampedS);
+    const curCx = BASE_VB.cx - tx;
+    const curCy = BASE_VB.cy - ty;
+    const dx = clientX - (cur.rect.left + cur.rect.width / 2);
+    const dy = clientY - (cur.rect.top + cur.rect.height / 2);
+    const svgX = curCx + dx / cur.ppu;
+    const svgY = curCy + dy / cur.ppu;
+    const nextCx = svgX - dx / nxt.ppu;
+    const nextCy = svgY - dy / nxt.ppu;
+    apply(clampedS, BASE_VB.cx - nextCx, BASE_VB.cy - nextCy, animate);
   };
 
   frame.addEventListener('pointerdown', (e) => {
+    if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     didDrag = false;
     if (ptrs.size === 1) {
@@ -353,8 +399,9 @@ function bindNaturalZoom(frame, svg) {
       const dist = Math.hypot(b.x - a.x, b.y - a.y);
       const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       if (lastDist > 0 && lastMid) {
-        tx += mid.x - lastMid.x;
-        ty += mid.y - lastMid.y;
+        const { ppu } = pxPerUnit(scale);
+        tx += (mid.x - lastMid.x) / ppu;
+        ty += (mid.y - lastMid.y) / ppu;
         zoomAt(scale * (dist / lastDist), mid.x, mid.y, false);
       }
       lastDist = dist;
@@ -365,9 +412,8 @@ function bindNaturalZoom(frame, svg) {
       const dy = e.clientY - dragStart.y;
       if (Math.hypot(dx, dy) > 5) {
         didDrag = true;
-        tx = dragStart.tx + dx;
-        ty = dragStart.ty + dy;
-        apply(false);
+        const { ppu } = pxPerUnit(scale);
+        apply(scale, dragStart.tx + dx / ppu, dragStart.ty + dy / ppu, false);
       }
     }
   });
@@ -385,7 +431,7 @@ function bindNaturalZoom(frame, svg) {
     if (wasSingle && !didDrag && e.type === 'pointerup') {
       const now = Date.now();
       if (lastTapPt && now - lastTapAt < 300 && Math.hypot(e.clientX - lastTapPt.x, e.clientY - lastTapPt.y) < 28) {
-        zoomAt(scale > 1.15 ? 1 : 2.0, e.clientX, e.clientY, true);
+        zoomAt(scale > 1.15 ? 1 : 2.1, e.clientX, e.clientY, true);
         lastTapAt = 0;
         lastTapPt = null;
         didDrag = true;
@@ -405,7 +451,7 @@ function bindNaturalZoom(frame, svg) {
   }, { passive: false });
 
   return {
-    reset: () => { scale = 1; tx = 0; ty = 0; apply(true); },
+    reset: () => apply(1, 0, 0, true),
     wasDragged: () => didDrag,
   };
 }
