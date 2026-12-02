@@ -155,18 +155,89 @@
   align-items: center;
   gap: 10px;
 }
+.anat-view-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 240px;
+  padding: 3px;
+  border-radius: var(--r-full);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.anat-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.anat-view-btn[aria-selected="true"] {
+  background: var(--seg-on);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.anat-view-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--primary);
+  opacity: 0.85;
+}
 .anat-svg {
   width: 100%;
-  max-width: 356px;
+  max-width: 196px;
   height: auto;
+  max-height: 316px;
   display: block;
 }
-.anat-view-lbl {
-  fill: var(--muted);
-  font-family: var(--font);
-  font-size: 9px;
+.anat-view[hidden] {
+  display: none;
+}
+.anat-view:not([hidden]) {
+  animation: anat-fade 0.16s ease;
+}
+@keyframes anat-fade {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+.anat-inspect {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+.anat-inspect-hint {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.anat-inspect-name {
+  font-size: var(--fs-xs-plus);
   font-weight: 700;
-  letter-spacing: 0.12em;
+  color: var(--text);
+}
+.anat-inspect-role {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--primary);
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  background: var(--accent-faint);
+  border: 1px solid var(--line-accent);
 }
 .anat-silhouette {
   fill: var(--bg);
@@ -203,13 +274,15 @@
   stroke: var(--line);
   stroke-width: 0.65;
   stroke-linejoin: round;
-  transition: fill 0.15s ease, fill-opacity 0.15s ease;
+  cursor: pointer;
+  transition: fill 0.15s ease, fill-opacity 0.15s ease, stroke 0.15s ease;
 }
 /* Músculos profundos (pectoral menor, romboides, supraespinoso, transverso): solo visibles cuando participan. */
 .anat-zone--deep {
   fill: transparent;
   stroke: transparent;
   stroke-dasharray: 2.6 1.8;
+  pointer-events: none;
 }
 .anat-zone.is-secundario {
   fill: var(--primary);
@@ -218,15 +291,15 @@
   stroke-width: 0.85;
 }
 .anat-zone.is-principal {
-  fill: var(--primary);
-  fill-opacity: 0.36;
+  fill: url(#anat-grad-mid);
+  fill-opacity: 1;
   stroke: var(--line-accent-strong);
   stroke-width: 0.75;
 }
 .anat-zone.is-principal-solo,
 .anat-zone.is-enfasis {
-  fill: var(--primary);
-  fill-opacity: 0.96;
+  fill: url(#anat-grad-hi);
+  fill-opacity: 1;
   stroke: var(--primary);
   stroke-width: 1.05;
 }
@@ -235,6 +308,11 @@
 .anat-zone--deep.is-principal-solo {
   stroke: var(--primary);
   stroke-width: 1.15;
+  pointer-events: auto;
+}
+.anat-zone.is-inspected {
+  stroke: var(--text);
+  stroke-width: 1.45;
 }
 html[data-modo="claro"] .anat-zone.is-secundario {
   fill-opacity: 0.34;

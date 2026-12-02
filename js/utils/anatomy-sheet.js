@@ -6,8 +6,7 @@ import { esc } from './dom.js';
 import { bindSheetDrag } from './sheet-drag.js';
 
 const CLOSE_MS = 280;
-const FRONT_CX = 96;
-const BACK_CX = 284;
+const BODY_CX = 96;
 
 let sheet;
 let panel;
@@ -144,9 +143,45 @@ const BACK_ZONES = [
     'M7.5,174.5 C13,176.5 19.5,175.5 23.8,172.5 C25.2,184 24.2,199 21.8,212.5 C18.5,213 14.5,212.5 11.8,211.5 C10.2,199 8.8,186.5 7.5,174.5 Z'],
 ];
 
+const FRONT_IDS = new Set(FRONT_ZONES.map((z) => z[0]));
+const BACK_IDS = new Set(BACK_ZONES.map((z) => z[0]));
 const DEEP_ZONES = new Set(
   [...FRONT_ZONES, ...BACK_ZONES].filter((z) => z[2]).map((z) => z[0])
 );
+
+const ZONE_LABELS = {
+  'pec-clavicular': 'Pectoral mayor · porción clavicular',
+  'pec-esternocostal': 'Pectoral mayor · porción esternocostal',
+  'pec-abdominal': 'Pectoral mayor · porción abdominal',
+  'pec-menor': 'Pectoral menor (profundo)',
+  'deltoides-anterior': 'Deltoides · porción anterior',
+  'deltoides-lateral': 'Deltoides · porción lateral',
+  'deltoides-posterior': 'Deltoides · porción posterior',
+  'biceps': 'Bíceps braquial',
+  'braquial': 'Braquial',
+  'braquiorradial': 'Braquiorradial',
+  'serrato': 'Serrato anterior',
+  'recto-abdominal': 'Recto abdominal',
+  'oblicuos': 'Oblicuos',
+  'transverso': 'Transverso del abdomen (profundo)',
+  'cuadriceps': 'Cuádriceps (vastos)',
+  'recto-femoral': 'Cuádriceps · recto femoral',
+  'aductores': 'Aductores',
+  'trapecio-superior': 'Trapecio · porción superior',
+  'trapecio-media': 'Trapecio · porción media',
+  'trapecio-inferior': 'Trapecio · porción inferior',
+  'romboides': 'Romboides (profundo)',
+  'supraespinoso': 'Supraespinoso (profundo)',
+  'infraespinoso': 'Infraespinoso',
+  'redondo-menor': 'Redondo menor',
+  'redondo-mayor': 'Redondo mayor',
+  'dorsal-ancho': 'Dorsal ancho',
+  'erector': 'Erector de la columna',
+  'triceps-larga': 'Tríceps braquial · cabeza larga',
+  'triceps-lateral': 'Tríceps braquial · cabeza lateral',
+  'gluteo-mayor': 'Glúteo mayor',
+  'isquiotibiales': 'Isquiotibiales',
+};
 
 /* Contornos anatómicos pasivos (clavículas, antebrazos, rodillas, gemelos, columna). */
 function passiveGuides(cx, isBack) {
@@ -178,21 +213,30 @@ function renderZoneGroup([id, d, deep = false, single = false], cx) {
 }
 
 const ANATOMY_SVG = `
-  <svg class="anat-svg" viewBox="0 0 380 296" role="img" aria-label="Mapa anatómico frontal y posterior">
-    <text class="anat-view-lbl" x="${FRONT_CX}" y="14" text-anchor="middle">FRONTAL</text>
-    <text class="anat-view-lbl" x="${BACK_CX}" y="14" text-anchor="middle">POSTERIOR</text>
-
-    <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, FRONT_CX, 1)}" aria-hidden="true"/>
-    <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, BACK_CX, 1)}" aria-hidden="true"/>
-
-    ${passiveGuides(FRONT_CX, false)}
-    ${passiveGuides(BACK_CX, true)}
-
-    ${FRONT_ZONES.map((z) => renderZoneGroup(z, FRONT_CX)).join('')}
-    <g class="anat-fibers" aria-hidden="true">
-      ${pair('M2,70.5 C10,70.4 19,72 27.4,76 M2,80 C11,80.4 20,80.8 27.9,81 M2,86 C10,87.4 19,86.6 27.7,83.4', FRONT_CX)}
+  <svg class="anat-svg" viewBox="24 18 144 270" role="img" aria-label="Mapa anatómico">
+    <defs>
+      <linearGradient id="anat-grad-hi" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--primary)" stop-opacity="1"/>
+        <stop offset="100%" stop-color="var(--primary-active)" stop-opacity="0.92"/>
+      </linearGradient>
+      <linearGradient id="anat-grad-mid" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.44"/>
+        <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.28"/>
+      </linearGradient>
+    </defs>
+    <g class="anat-view" data-view="frontal">
+      <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
+      ${passiveGuides(BODY_CX, false)}
+      ${FRONT_ZONES.map((z) => renderZoneGroup(z, BODY_CX)).join('')}
+      <g class="anat-fibers" aria-hidden="true">
+        ${pair('M2,70.5 C10,70.4 19,72 27.4,76 M2,80 C11,80.4 20,80.8 27.9,81 M2,86 C10,87.4 19,86.6 27.7,83.4', BODY_CX)}
+      </g>
     </g>
-    ${BACK_ZONES.map((z) => renderZoneGroup(z, BACK_CX)).join('')}
+    <g class="anat-view" data-view="posterior" hidden>
+      <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
+      ${passiveGuides(BODY_CX, true)}
+      ${BACK_ZONES.map((z) => renderZoneGroup(z, BODY_CX)).join('')}
+    </g>
   </svg>`;
 
 function ensureSheet() {
@@ -234,6 +278,20 @@ function cap(str) {
   return str ? str[0].toUpperCase() + str.slice(1) : '';
 }
 
+function initialView(zones) {
+  const primaries = zones.enfasis.length ? zones.enfasis : zones.principal;
+  const frontHits = primaries.filter((z) => FRONT_IDS.has(z)).length;
+  const backHits = primaries.filter((z) => BACK_IDS.has(z)).length;
+  return backHits > frontHits ? 'posterior' : 'frontal';
+}
+
+function zoneRole(id, zones) {
+  if (zones.enfasis.includes(id)) return 'Énfasis';
+  if (zones.principal.includes(id)) return 'Principal';
+  if (zones.secundarios.includes(id)) return 'También trabaja';
+  return 'En reposo';
+}
+
 export function openAnatomySheet(exerciseName, grupo = '') {
   const info = muscleAnatomy(exerciseName);
   const zones = anatomyZones(exerciseName);
@@ -244,7 +302,11 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   const hasEnfasis = zones.enfasis.length > 0;
   const hasSec = info.secundarios.length > 0;
-  const hasDeep = [...zones.enfasis, ...zones.principal, ...zones.secundarios].some((z) => DEEP_ZONES.has(z));
+  const allActive = [...zones.enfasis, ...zones.principal, ...zones.secundarios];
+  const hasDeep = allActive.some((z) => DEEP_ZONES.has(z));
+  const hasFrontActive = allActive.some((z) => FRONT_IDS.has(z));
+  const hasBackActive = allActive.some((z) => BACK_IDS.has(z));
+  const startView = initialView(zones);
   const multiPrimary = info.principales.length > 1;
   const principalLine = info.enfasis
     ? `${cap(info.principal)} — énfasis en ${info.enfasis}`
@@ -255,7 +317,20 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   bodyEl.innerHTML = `
     <div class="anat-diagram-card">
+      <div class="anat-view-switch" role="tablist" aria-label="Vista anatómica">
+        <button type="button" class="anat-view-btn" role="tab" data-switch-view="frontal" aria-selected="${startView === 'frontal'}">
+          <span>Frontal</span>
+          ${hasFrontActive ? '<i class="anat-view-dot" aria-hidden="true"></i>' : ''}
+        </button>
+        <button type="button" class="anat-view-btn" role="tab" data-switch-view="posterior" aria-selected="${startView === 'posterior'}">
+          <span>Posterior</span>
+          ${hasBackActive ? '<i class="anat-view-dot" aria-hidden="true"></i>' : ''}
+        </button>
+      </div>
       ${ANATOMY_SVG}
+      <div class="anat-inspect" aria-live="polite">
+        <span class="anat-inspect-hint">Toca un músculo para ver su nombre</span>
+      </div>
       <div class="anat-legend" aria-hidden="true">
         ${hasEnfasis ? '<span class="anat-legend-item"><i class="anat-swatch anat-swatch--enfasis"></i>Énfasis</span>' : ''}
         <span class="anat-legend-item"><i class="anat-swatch ${hasEnfasis ? 'anat-swatch--principal' : 'anat-swatch--enfasis'}"></i>Principal</span>
@@ -277,6 +352,7 @@ export function openAnatomySheet(exerciseName, grupo = '') {
     </dl>`;
 
   const svg = bodyEl.querySelector('.anat-svg');
+  const inspectEl = bodyEl.querySelector('.anat-inspect');
   svg.setAttribute('aria-label', svgSummary);
   const mark = (ids, cls) => {
     for (const id of ids) {
@@ -286,6 +362,38 @@ export function openAnatomySheet(exerciseName, grupo = '') {
   mark(zones.secundarios, 'is-secundario');
   mark(zones.principal, hasEnfasis ? 'is-principal' : 'is-principal-solo');
   mark(zones.enfasis, 'is-enfasis');
+
+  const clearInspect = () => {
+    svg.querySelectorAll('.is-inspected').forEach((n) => n.classList.remove('is-inspected'));
+    inspectEl.innerHTML = '<span class="anat-inspect-hint">Toca un músculo para ver su nombre</span>';
+  };
+
+  const setView = (view) => {
+    svg.querySelectorAll('.anat-view').forEach((g) => {
+      g.toggleAttribute('hidden', g.dataset.view !== view);
+    });
+    bodyEl.querySelectorAll('.anat-view-btn').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(btn.dataset.switchView === view));
+    });
+    clearInspect();
+  };
+  setView(startView);
+
+  bodyEl.querySelector('.anat-view-switch').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-switch-view]');
+    if (btn) setView(btn.dataset.switchView);
+  });
+
+  svg.addEventListener('click', (e) => {
+    const zone = e.target.closest('.anat-zone');
+    if (!zone) { clearInspect(); return; }
+    const id = zone.dataset.zone;
+    const label = ZONE_LABELS[id] || id;
+    const role = zoneRole(id, zones);
+    svg.querySelectorAll('.is-inspected').forEach((n) => n.classList.remove('is-inspected'));
+    svg.querySelectorAll(`[data-zone="${id}"]`).forEach((n) => n.classList.add('is-inspected'));
+    inspectEl.innerHTML = `<span class="anat-inspect-name">${esc(label)}</span><span class="anat-inspect-role">${esc(role)}</span>`;
+  });
 
   sheet.hidden = false;
   document.body.classList.add('picker-open');
