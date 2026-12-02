@@ -1,4 +1,4 @@
-import { listExercises, progressForExercise, lastTrainedExerciseId, prByExercise, isOwnExercise, muscleFocus, muscleName, habitualForExercise, getActiveWorkout } from '../services/workouts.js';
+import { listExercises, progressForExercise, lastTrainedExerciseId, prByExercise, isOwnExercise, muscleAnatomy, muscleFocus, muscleName, habitualForExercise, getActiveWorkout } from '../services/workouts.js';
 import { addBodyWeight, listBodyWeights, deleteBodyMetric } from '../services/body.js';
 import { saveSettings, state } from '../store.js';
 import { delegate, forms, toast, esc, num, fmtNum, go } from '../utils/dom.js';
@@ -372,6 +372,10 @@ function updateProgressView(el) {
     if (cardSlot && currentEx) {
       const gName = muscleName(currentEx.grupo) || currentEx.grupo;
       const fName = muscleFocus(currentEx.nombre);
+      const anatomy = muscleAnatomy(currentEx.nombre);
+      const synergists = anatomy?.secundarios?.length
+        ? `<span class="progress-ex-card-synergists">También trabajan: ${esc(anatomy.secundarios.join(', '))}</span>`
+        : '';
       cardSlot.innerHTML = `
         <button type="button" class="progress-ex-card" data-action="open-picker" aria-label="Cambiar ejercicio, actualmente ${esc(currentEx.nombre)}, ${esc(gName)}${fName ? `, ${esc(fName)}` : ''}">
           <span class="progress-ex-card-body">
@@ -380,6 +384,7 @@ function updateProgressView(el) {
               : '<span class="progress-ex-card-tag">Ejercicio</span>'}
             <span class="progress-ex-card-title">${esc(currentEx.nombre)}</span>
             <span class="progress-ex-card-sub">${muscleLineHtml(gName, fName)}</span>
+            ${synergists}
           </span>
           <span class="progress-ex-card-icon">
             ${icons.chevronsUpDown({ size: 22 })}

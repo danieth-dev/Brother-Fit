@@ -2,7 +2,7 @@
 
 Documento vivo del producto. Describe cómo está armado, dónde vive cada dato y qué no se puede romper. Cuando cambie el comportamiento, el esquema, una pantalla o la forma de publicar, este archivo se actualiza en el mismo cambio.
 
-Última revisión: 1 de diciembre de 2026. Base de datos versión 3. Caché de la app `v219`.
+Última revisión: 1 de diciembre de 2026. Base de datos versión 3. Caché de la app `v220`.
 
 ## Qué es
 
@@ -108,7 +108,7 @@ El día del peso corporal y el de una toma de creatina usan la misma hoja, con e
 | `#/settings` | Ajustes | Cinco grupos: Preferencias (Aspecto, descanso, recordatorios de agua), Asistente Bía (Recuerdos y Conexión), Datos y respaldo, Aplicación (instalar) y Zona de riesgo (borrar todo). |
 | `#/appearance` | Aspecto e inicio | Modo de pantalla (oscuro, claro o sistema), color de acento (amarillo, azul o rosado) y vista del disco de creatina en Inicio (completo o compacto al tomar). |
 
-Si el ejercicio tiene grupo muscular, el nombre lo lleva debajo, en letra pequeña y con un punto de color. También queda bajo el campo ya elegido y junto al nombre en las series registradas. El grupo `Otro` no se muestra: no nombra un músculo. Cuando el grupo se queda corto, la misma línea sigue con el músculo en minúscula, por ejemplo «PIERNAS · cuádriceps y glúteo mayor». Esa línea usa siempre el nombre anatómico completo (`FOCO` en `services/workouts.js`): pectoral mayor, deltoides, trapecio, tríceps, dorsal ancho, isquiotibiales, erector de la columna. «Pecho alto», «medio» o «bajo» y «espalda media» no son músculos, y una porción o cabeza tampoco: un ejercicio solo pone más énfasis en ella, y así se escribe: «pectoral mayor (énfasis clavicular)», «deltoides (énfasis lateral)», «tríceps (énfasis en cabeza larga)», «cuádriceps (énfasis en recto femoral)». Solo se marca un énfasis con respaldo científico; si es una deducción, va el músculo a secas. Es lo típico con buena técnica, no una promesa de resultado. Bía sigue la misma regla al hablar. Eso se ve al elegir y bajo el campo. En las series ya registradas sigue solo el grupo.
+Si el ejercicio tiene grupo muscular, el nombre lo lleva debajo, en letra pequeña y con un punto de color. También queda bajo el campo ya elegido y junto al nombre en las series registradas. El grupo `Otro` no se muestra: no nombra un músculo. Cuando el grupo se queda corto, la misma línea sigue con el músculo en minúscula, por ejemplo «PIERNAS · cuádriceps y glúteo mayor». Esa línea usa siempre el nombre anatómico completo (`ANATOMY` en `services/anatomy.js`, que distingue motor principal, énfasis respaldado y sinergistas): pectoral mayor, pectoral menor (solo como estabilizador escapular), deltoides, trapecio, tríceps braquial, bíceps braquial, dorsal ancho, isquiotibiales, glúteo mayor, erector de la columna. «Pecho alto», «medio» o «bajo» y «espalda media» no son músculos, y una porción o cabeza tampoco: un ejercicio solo pone más énfasis en ella, y así se escribe: «pectoral mayor (énfasis clavicular)», «pectoral mayor (énfasis esternocostal)», «deltoides (énfasis lateral)», «tríceps braquial (énfasis en cabeza larga)», «cuádriceps (énfasis en recto femoral)». Solo se marca un énfasis con respaldo científico y nunca se mezcla mecánica de máquinas («aislamiento», «tensión constante») con anatomía. Bía recibe la ficha anatómica estructurada y sigue la misma regla al hablar. En Progreso, la tarjeta del ejercicio muestra además los músculos secundarios («También trabajan: …») debajo de la línea principal. En las series ya registradas sigue solo el grupo.
 
 Un ejercicio es del atleta cuando su nombre no está en el catálogo. En la lista, esa fila lleva un lápiz justo antes del círculo y fuera de la cápsula amarilla. El nombre sigue eligiendo. El lápiz abre la ficha «Editar ejercicio» (nombre y grupo). Eliminar está en esa ficha, no en la fila: si hay series, la confirmación dice cuántas y se borran con el ejercicio en la misma operación. El catálogo no lleva lápiz. La ficha vive en `document.body`, como las otras hojas.
 
@@ -205,9 +205,9 @@ El 1RM ajustado es otra métrica, `peso * (1 + (reps + (10 - rpe)) / 30)`. Solo 
 El catálogo inicial, por grupo:
 
 - Pecho: Press banca, Press inclinado con mancuernas, Aperturas, Press en poleas, Press Hammer, Flexiones
-- Espalda: Dominadas, Remo con barra, Jalón al pecho, Peso muerto
-- Piernas: Sentadilla, Prensa de piernas, Peso muerto rumano, Zancadas, Extensión de pierna, Sentadilla péndulo
-- Hombros: Press militar, Elevaciones laterales
+- Espalda: Dominadas, Remo con barra, Jalón al pecho, Peso muerto, Remo unilateral, Remo T, Jalón a la cara
+- Piernas: Sentadilla, Prensa de piernas, Prensa de piernas vertical, Peso muerto rumano, Zancadas, Extensión de pierna, Sentadilla péndulo
+- Hombros: Press militar, Elevaciones laterales, Elevaciones frontales
 - Bíceps: Curl de bíceps, Curl martillo
 - Tríceps: Fondos, Extensión de tríceps, Copa
 - Core: Plancha, Crunch en polea
