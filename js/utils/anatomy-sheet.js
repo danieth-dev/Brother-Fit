@@ -1,0 +1,288 @@
+/* Hoja de anatomía muscular: diagrama técnico frontal y posterior con silueta atlética
+ * proporcionada y grupos musculares esculpidos. Ilumina énfasis, motor principal y secundarios. */
+import { muscleAnatomy, anatomyZones } from '../services/anatomy.js';
+import { icons } from './icons.js';
+import { esc } from './dom.js';
+import { bindSheetDrag } from './sheet-drag.js';
+
+const CLOSE_MS = 280;
+const FRONT_CX = 96;
+const BACK_CX = 284;
+
+let sheet;
+let panel;
+let titleEl;
+let bodyEl;
+
+/* Proyecta un trazado en coordenadas locales (x=0 eje central) al centro cx; flip=-1 espeja. */
+function placePath(d, cx, flip = 1) {
+  return d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (_, x, y) =>
+    `${(cx + flip * Number(x)).toFixed(1).replace(/\.0$/, '')},${y}`
+  );
+}
+
+/* Trazo bilateral simétrico (espejado a izquierda y derecha desde la mitad derecha x >= 0). */
+function pair(d, cx) {
+  return `<path d="${placePath(d, cx, 1)}"/><path d="${placePath(d, cx, -1)}"/>`;
+}
+
+/* Silueta atlética completa (proporción 8 cabezas, y: 24..282). */
+const BODY_SILHOUETTE =
+  'M0,24 C7.5,24 10.5,30 10,39 C9.5,46 6.5,51.5 5.5,53 L6.5,59 ' +
+  'C13,61.5 22,64.5 29.5,67 C35.5,69.5 38.5,75.5 38.5,83.5 C38.5,89 37,93.5 37.5,98 ' +
+  'C39.5,106 41.5,114.5 42.5,122.5 C45.5,132 48,144 49,157.5 ' +
+  'C51.5,162 53,167.5 52,174 C51.5,177.5 49,179 47.5,176.5 L45.5,170 L43.5,158.5 ' +
+  'C40.5,146 37.5,134 34,123.5 C31.5,113.5 29,103 26.5,93.5 ' +
+  'C27.5,103.5 25.5,116 22.5,127.5 C21.5,132.5 22,138 24,144 C26.5,151 27.5,158 28,167 ' +
+  'C28.5,182 26.5,198 23.5,213 C22.5,218.5 22,222.5 23,228.5 ' +
+  'C24.5,237.5 23.5,248.5 20,258.5 L17,269 L20.5,277.5 C21.5,280.5 19.5,282 16,282 ' +
+  'L11.5,281.5 C9.5,281 9,278.5 9.5,274 L10,268.5 C10.5,259 11.5,249.5 12,240 ' +
+  'C12.5,232.5 11.5,224.5 10.5,217.5 C9.5,204 8.5,188 6.5,173.5 C5,165 3.5,160 1.5,158.5 ' +
+  'L0,158.5 ' +
+  'L-1.5,158.5 C-3.5,160 -5,165 -6.5,173.5 C-8.5,188 -9.5,204 -10.5,217.5 ' +
+  'C-11.5,224.5 -12.5,232.5 -12,240 C-11.5,249.5 -10.5,259 -10,268.5 L-9.5,274 ' +
+  'C-9,278.5 -9.5,281 -11.5,281.5 L-16,282 C-19.5,282 -21.5,280.5 -20.5,277.5 L-17,269 ' +
+  'L-20,258.5 C-23.5,248.5 -24.5,237.5 -23,228.5 C-22,222.5 -22.5,218.5 -23.5,213 ' +
+  'C-26.5,198 -28.5,182 -28,167 C-27.5,158 -26.5,151 -24,144 C-22,138 -21.5,132.5 -22.5,127.5 ' +
+  'C-25.5,116 -27.5,103.5 -26.5,93.5 C-29,103 -31.5,113.5 -34,123.5 ' +
+  'C-37.5,134 -40.5,146 -43.5,158.5 L-45.5,170 L-47.5,176.5 C-49,179 -51.5,177.5 -52,174 ' +
+  'C-53,167.5 -51.5,162 -49,157.5 C-48,144 -45.5,132 -42.5,122.5 ' +
+  'C-41.5,114.5 -39.5,106 -37.5,98 C-37,93.5 -38.5,89 -38.5,83.5 C-38.5,75.5 -35.5,69.5 -29.5,67 ' +
+  'C-22,64.5 -13,61.5 -6.5,59 L-5.5,53 C-6.5,51.5 -9.5,46 -10,39 C-10.5,30 -7.5,24 0,24 Z';
+
+/* Zonas anatómicas frontales (mitad derecha x >= 0, espejadas en ambos lados). */
+const FRONT_ZONES = [
+  // Pectoral mayor: abanico en 3 bandas anatómicas convergiendo hacia el húmero
+  ['pec-clavicular',
+    'M1.6,68.5 C9,68 18,69.2 24.8,71.8 L28.5,76.8 C22.5,78 13,77 1.6,75.5 Z'],
+  ['pec-esternocostal',
+    'M1.6,76.5 C12.5,77.5 22.5,78.5 28.4,77.8 C28.2,83.2 26.2,88.2 21.5,91.2 C15.2,93.5 8,93.2 1.6,91.2 Z'],
+  ['pec-abdominal',
+    'M2.6,92.4 C8.8,94.2 16.2,94.4 21.8,91.8 C24.4,90.2 26.2,87.4 27,84.5 C26.6,89.8 23.5,94.4 17.5,96.4 C11.8,97.6 6.2,96.4 2.6,94.4 Z'],
+  // Pectoral menor (profundo: costillas 3-5 a apófisis coracoides; solo visible si se activa)
+  ['pec-menor',
+    'M21.5,73.5 L13.5,88.5 L16.2,90 L23.2,76.2 Z M23.2,76.2 L18,91 L20.4,91.8 L24.6,78.5 Z', true],
+  // Deltoides (anterior y lateral)
+  ['deltoides-anterior',
+    'M25,68.5 C29.5,69.5 32.5,73.5 33,80.5 C32.5,85 30.5,88.5 28.5,90.5 C27.5,85 28.5,78 24.5,72.5 Z'],
+  ['deltoides-lateral',
+    'M29.5,67.5 C35,69.5 38,75 38,83 C38,87.5 36.5,91.5 34.5,93.5 C33.2,89 33.8,82 33.2,76 C32.5,72 31,69.5 29.5,67.5 Z'],
+  // Brazos frontales
+  ['biceps',
+    'M28,93.5 C30.8,94 33.5,95.5 34.5,99 C36,105.5 37.5,113.5 38,120.5 C35.5,121.5 33.5,119.5 32,114.5 C30,107 28,100.5 28,93.5 Z'],
+  ['braquial',
+    'M35.2,96.5 C37.2,102.5 39.2,111.5 40.5,120.5 L38.5,121 C37.4,113 36,104.5 34.5,98.5 Z'],
+  ['braquiorradial',
+    'M40.5,122.5 C43.5,129 45.8,139.5 47.2,150.5 L43.2,151 C41.2,140.5 39,131 36.8,123.5 Z'],
+  // Serrato anterior (digitaciones laterales bajo el pectoral)
+  ['serrato',
+    'M24.5,95.5 L19.5,99.5 L20,103.5 L25.2,100.5 Z M24.8,102 L19.8,105.5 L20.2,109.5 L24.5,107 Z M24,108.5 L19.8,111.5 L20,115 L23.4,113 Z'],
+  // Core: recto abdominal en segmentos, oblicuos y transverso profundo
+  ['recto-abdominal',
+    'M1.4,97.5 L9.2,98.5 C9.8,102.5 9.6,106.5 9,109 L1.4,109 Z ' +
+    'M1.4,110.5 L9,110.5 C9.4,114.5 9.2,118.5 8.6,121.5 L1.4,121.5 Z ' +
+    'M1.4,123 L8.4,123 C8.6,127.5 8.2,131.5 7.4,135 L1.4,135 Z ' +
+    'M1.4,136.5 L7.2,136.5 C6.5,142.5 4.8,147.5 1.4,151 Z'],
+  ['oblicuos',
+    'M11.2,101.5 C15.8,104 19.5,109.5 21.8,116.5 C21.2,125 20.8,133.5 22.8,143.5 C18.2,147 13,147.5 9.4,143.5 C10.6,133 11.4,118 11.2,101.5 Z'],
+  ['transverso',
+    'M-18,121.5 C-10,120 10,120 18,121.5 C19.5,128 19.5,134.5 18,140 C10,141.5 -10,141.5 -18,140 C-19.5,134.5 -19.5,128 -18,121.5 Z', true, true],
+  // Piernas frontales: recto femoral (central), vasto lateral + medial (cuádriceps) y aductores
+  ['cuadriceps',
+    // Vasto lateral (curva externa) + vasto medial (lágrima interna sobre la rodilla)
+    'M20.5,160.5 C24.8,165 26.8,176.5 26.2,191 C25.4,202 23.2,210 20.5,213.5 C19.5,202 20.2,184 18.8,166.5 Z ' +
+    'M12.2,188.5 C14.5,193 15.2,202.5 14.5,212.5 C12.2,213 10.6,210 10.2,204.5 C9.8,197.5 10.6,192 12.2,188.5 Z'],
+  ['recto-femoral',
+    'M15.8,159.5 C18.5,165 19.5,179.5 19.2,196 C18.8,204.5 17.5,211 16,213.5 C14.5,211 13.4,204 13,195 C12.5,179 13.5,165 15.8,159.5 Z'],
+  ['aductores',
+    'M4.8,159 C8.5,160.5 11.8,165 12.6,173.5 C12.4,181.5 11.2,189 9.4,194 C7.8,185 6.4,174 4.8,159 Z'],
+];
+
+/* Zonas anatómicas posteriores. */
+const BACK_ZONES = [
+  // Trapecio (superior, medio e inferior en diamante real)
+  ['trapecio-superior',
+    'M0,55.5 C4.5,56 7.5,58.5 11.5,61 C18,64 24,66 28,67.5 C22.5,70.5 15,71.5 0,70 C-15,71.5 -22.5,70.5 -28,67.5 C-24,66 -18,64 -11.5,61 C-7.5,58.5 -4.5,56 0,55.5 Z', false, true],
+  ['trapecio-media',
+    'M0,71 C11,71.5 19,72.5 22.5,75.5 C21,80.5 18.5,84.5 14,87 C9.5,88 4.5,88 0,88 C-4.5,88 -9.5,88 -14,87 C-18.5,84.5 -21,80.5 -22.5,75.5 C-19,72.5 -11,71.5 0,71 Z', false, true],
+  ['trapecio-inferior',
+    'M0,89 C6.5,89 11.5,89.2 14.5,88.5 C10.5,98.5 5.5,107 0,113.5 C-5.5,107 -10.5,98.5 -14.5,88.5 C-11.5,89.2 -6.5,89 0,89 Z', false, true],
+  // Romboides (profundos entre escápulas; solo visibles si se activan)
+  ['romboides',
+    'M2.2,74.5 L14,77.5 L13.5,87.5 L2.2,85 Z', true],
+  // Deltoides posterior + lateral visible en espalda
+  ['deltoides-posterior',
+    'M25,68.5 C29.5,69.5 32.8,73.5 33.2,80.5 C32.5,85 30,88.5 27.5,89.5 C26.5,84.5 26.8,77.5 24,72.5 Z'],
+  ['deltoides-lateral',
+    'M29.5,67.5 C35,69.5 38,75 38,83 C38,87.5 36.5,91.5 34.5,93.5 C33.2,89 33.8,82 33.2,76 C32.5,72 31,69.5 29.5,67.5 Z'],
+  // Manguito posterior y redondo mayor
+  ['infraespinoso',
+    'M16,74.5 C20.5,74.8 24.5,76.5 26,80 C25.5,84.5 22.8,88 18.5,89 C16.5,85 15.8,79.5 16,74.5 Z'],
+  ['redondo-mayor',
+    'M18.5,89.5 C22.5,89 26,87.8 27.8,89.5 C27.2,93.5 24.8,96.5 20.5,97 C18.8,94.5 18.2,92 18.5,89.5 Z'],
+  // Dorsal ancho (alas anatómicas en V convergiendo hacia la fascia lumbar)
+  ['dorsal-ancho',
+    'M14.5,91.5 C19.5,94.5 24.5,95.5 26.4,94 C26.8,103.5 24.4,114.5 20.4,124.5 C16.2,130.5 10.2,131.5 6.8,125 C8.4,114.5 11.6,102.5 14.5,91.5 Z'],
+  // Erector de la columna
+  ['erector',
+    'M1.6,115 C4.6,116 7,119.5 7.4,125 C7.6,131.5 7.2,137.5 6,142.5 L1.6,142.5 Z'],
+  // Tríceps braquial en herradura: cabeza larga (medial) y lateral (externa)
+  ['triceps-larga',
+    'M28.2,92.5 C30.8,93 32.8,95 33.8,98.5 C35,105 36.2,112.5 36.6,119.5 C34.5,119.5 32.5,115.5 31,109.5 C29.2,102.5 27.8,97 28.2,92.5 Z'],
+  ['triceps-lateral',
+    'M34.2,94.5 C36.5,96 38.2,100.5 39.6,108.5 C40.5,114 41.2,118.5 40.8,121.5 C38.8,121.2 37.5,117 36.4,110 C35.5,103.5 34.4,98.5 34.2,94.5 Z'],
+  // Glúteo mayor (curvo y encajado dentro del contorno pélvico)
+  ['gluteo-mayor',
+    'M1.6,144 C9,142.8 17.5,144.2 22.2,148.5 C25.2,154.5 25.4,163.5 22.6,170 C17.2,173.8 9,173.8 1.6,169 Z'],
+  // Isquiotibiales (bíceps femoral + semitendinoso)
+  ['isquiotibiales',
+    'M7.5,174.5 C13,176.5 19.5,175.5 23.8,172.5 C25.2,184 24.2,199 21.8,212.5 C18.5,213 14.5,212.5 11.8,211.5 C10.2,199 8.8,186.5 7.5,174.5 Z'],
+];
+
+/* Contornos anatómicos pasivos (clavículas, antebrazos, rodillas, gemelos, columna). */
+function passiveGuides(cx, isBack) {
+  if (!isBack) {
+    return `
+      <g class="anat-passive-muscles" aria-hidden="true">
+        ${pair('M12.5,227 C15.2,225.5 19.2,226 21.8,228.5 C23.2,236.5 22,247.5 19.2,256.5 C17,257.5 14.5,256.5 13,251.5 C12,243.5 11.8,234.5 12.5,227 Z', cx)}
+        ${pair('M36.5,124.5 C39,131.5 41.5,141.5 43.2,152.5 L40.5,153.5 C38.2,143.5 36.2,134 34.5,125.5 Z', cx)}
+      </g>
+      <g class="anat-guides" aria-hidden="true">
+        ${pair('M2,65 C10,64.2 19,65.2 26.5,67', cx)}
+        ${pair('M14,217.5 C16.5,216 19,217.5 18.8,222 C18,225 15,225 13.8,222 Z', cx)}
+      </g>`;
+  }
+  return `
+    <g class="anat-passive-muscles" aria-hidden="true">
+      ${pair('M12.5,226 C15,224 19,224 21.5,226.5 C23,235 22,246 18.8,254.5 C16.5,255.5 14.5,254 13,249.5 C11.8,242 11.8,233.5 12.5,226 Z', cx)}
+      ${pair('M39.5,123.5 C42.8,131 45.2,141.5 46.8,153 L42.8,154 C40.5,143 38.2,133.5 35.8,125 Z', cx)}
+    </g>
+    <g class="anat-guides" aria-hidden="true">
+      <path d="M${cx},66 L${cx},143"/>
+    </g>`;
+}
+
+function renderZoneGroup([id, d, deep = false, single = false], cx) {
+  const cls = deep ? 'anat-zone anat-zone--deep' : 'anat-zone';
+  const paths = single ? `<path d="${placePath(d, cx, 1)}"/>` : pair(d, cx);
+  return `<g class="${cls}" data-zone="${id}">${paths}</g>`;
+}
+
+const ANATOMY_SVG = `
+  <svg class="anat-svg" viewBox="0 0 380 296" role="img" aria-label="Mapa anatómico frontal y posterior">
+    <text class="anat-view-lbl" x="${FRONT_CX}" y="14" text-anchor="middle">FRONTAL</text>
+    <text class="anat-view-lbl" x="${BACK_CX}" y="14" text-anchor="middle">POSTERIOR</text>
+
+    <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, FRONT_CX, 1)}" aria-hidden="true"/>
+    <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, BACK_CX, 1)}" aria-hidden="true"/>
+
+    ${passiveGuides(FRONT_CX, false)}
+    ${passiveGuides(BACK_CX, true)}
+
+    ${FRONT_ZONES.map((z) => renderZoneGroup(z, FRONT_CX)).join('')}
+    ${BACK_ZONES.map((z) => renderZoneGroup(z, BACK_CX)).join('')}
+  </svg>`;
+
+function ensureSheet() {
+  if (sheet) return;
+  sheet = document.createElement('div');
+  sheet.className = 'picker-sheet anatomy-sheet';
+  sheet.hidden = true;
+  sheet.innerHTML = `
+    <button type="button" class="picker-backdrop" aria-label="Cerrar"></button>
+    <div class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="anat-sheet-title">
+      <div class="rest-sheet-grabber" aria-hidden="true"><span></span></div>
+      <div class="picker-head">
+        <p class="picker-title" id="anat-sheet-title"></p>
+        <button type="button" class="picker-close" aria-label="Cerrar">${icons.x({ size: 18 })}</button>
+      </div>
+      <div class="anat-sheet-body"></div>
+    </div>`;
+  document.body.append(sheet);
+  panel = sheet.querySelector('.picker-panel');
+  titleEl = sheet.querySelector('#anat-sheet-title');
+  bodyEl = sheet.querySelector('.anat-sheet-body');
+
+  sheet.querySelector('.picker-backdrop').addEventListener('click', () => closeAnatomySheet());
+  sheet.querySelector('.picker-close').addEventListener('click', () => closeAnatomySheet());
+  sheet.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); closeAnatomySheet(); }
+  });
+  window.addEventListener('hashchange', () => closeAnatomySheet({ immediate: true }));
+  bindSheetDrag({
+    sheet,
+    panel,
+    backdrop: sheet.querySelector('.picker-backdrop'),
+    zones: [sheet.querySelector('.rest-sheet-grabber'), sheet.querySelector('.picker-head')],
+    onClose: () => closeAnatomySheet({ immediate: true }),
+  });
+}
+
+function cap(str) {
+  return str ? str[0].toUpperCase() + str.slice(1) : '';
+}
+
+export function openAnatomySheet(exerciseName, grupo = '') {
+  const info = muscleAnatomy(exerciseName);
+  const zones = anatomyZones(exerciseName);
+  if (!info || !zones) return false;
+
+  ensureSheet();
+  titleEl.textContent = exerciseName;
+
+  const hasEnfasis = zones.enfasis.length > 0;
+  const hasSec = info.secundarios.length > 0;
+  const principalLine = info.enfasis
+    ? `${cap(info.principal)} — énfasis en ${info.enfasis}`
+    : cap(info.principal);
+
+  bodyEl.innerHTML = `
+    <div class="anat-diagram-card">
+      ${ANATOMY_SVG}
+      <div class="anat-legend" aria-hidden="true">
+        ${hasEnfasis ? '<span class="anat-legend-item"><i class="anat-swatch anat-swatch--enfasis"></i>Énfasis</span>' : ''}
+        <span class="anat-legend-item"><i class="anat-swatch ${hasEnfasis ? 'anat-swatch--principal' : 'anat-swatch--enfasis'}"></i>Principal</span>
+        ${hasSec ? '<span class="anat-legend-item"><i class="anat-swatch anat-swatch--sec"></i>También trabajan</span>' : ''}
+      </div>
+    </div>
+    <dl class="anat-details">
+      <div class="anat-row">
+        <dt>Músculo principal</dt>
+        <dd>${esc(principalLine)}${grupo ? ` <span class="anat-group-tag">${esc(grupo)}</span>` : ''}</dd>
+      </div>
+      ${hasSec ? `
+        <div class="anat-row">
+          <dt>También trabajan</dt>
+          <dd>${esc(info.secundarios.map(cap).join(', '))}</dd>
+        </div>` : ''}
+      ${info.nota ? `<p class="anat-note">${esc(info.nota)}</p>` : ''}
+    </dl>`;
+
+  const svg = bodyEl.querySelector('.anat-svg');
+  const mark = (ids, cls) => {
+    for (const id of ids) {
+      svg.querySelectorAll(`[data-zone="${id}"]`).forEach((node) => node.classList.add(cls));
+    }
+  };
+  mark(zones.secundarios, 'is-secundario');
+  mark(zones.principal, hasEnfasis ? 'is-principal' : 'is-principal-solo');
+  mark(zones.enfasis, 'is-enfasis');
+
+  sheet.hidden = false;
+  document.body.classList.add('picker-open');
+  requestAnimationFrame(() => sheet.classList.add('open'));
+  sheet.querySelector('.picker-close').focus();
+  return true;
+}
+
+export function closeAnatomySheet({ immediate = false } = {}) {
+  if (!sheet || sheet.hidden) return;
+  sheet.classList.remove('open');
+  const hide = () => {
+    if (sheet.classList.contains('open')) return;
+    sheet.hidden = true;
+    if (!document.querySelector('.picker-sheet.open')) document.body.classList.remove('picker-open');
+  };
+  if (immediate || matchMedia('(prefers-reduced-motion: reduce)').matches) hide();
+  else setTimeout(hide, CLOSE_MS);
+}

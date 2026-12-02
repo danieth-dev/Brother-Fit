@@ -8,6 +8,7 @@ import { icons } from '../utils/icons.js';
 import { bindExerciseEdit, openExerciseEditor } from '../utils/exercise-editor.js';
 import { askConfirm } from '../utils/confirm-sheet.js';
 import { openPicker } from '../utils/picker.js';
+import { openAnatomySheet } from '../utils/anatomy-sheet.js';
 import { weightUnit, toKg, fromKg, fmtWeight, fmtVolume } from '../utils/units.js';
 import { syncSegThumb } from '../utils/seg-swipe.js';
 import { muscleLineHtml } from '../utils/components.js';
@@ -390,6 +391,11 @@ function updateProgressView(el) {
             ${icons.chevronsUpDown({ size: 22 })}
           </span>
         </button>
+        ${anatomy ? `
+          <button type="button" class="progress-anatomy-btn" data-action="open-anatomy">
+            <span>Ver mapa muscular</span>
+            ${icons.chevronRight({ size: 15 })}
+          </button>` : ''}
       `;
     }
 
@@ -529,6 +535,10 @@ export async function render(el, [idParam] = []) {
       const select = el.querySelector('#progress-native-select');
       if (!select) return;
       openPicker(select, 'Ejercicio', t);
+    },
+    'open-anatomy': () => {
+      if (!view?.currentEx) return;
+      openAnatomySheet(view.currentEx.nombre, muscleName(view.currentEx.grupo) || view.currentEx.grupo);
     },
     'unit-toggle': async (t) => {
       const next = t.dataset.unit === 'lb' ? 'lb' : 'kg';
