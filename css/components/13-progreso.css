@@ -247,6 +247,26 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   color: var(--muted);
   white-space: normal;
 }
+.progress-anatomy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: 2px 0 10px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: var(--fs-xs-plus);
+  font-weight: 600;
+  cursor: pointer;
+}
+.progress-anatomy-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
 
 .progress-ex-card-icon {
   width: 44px;

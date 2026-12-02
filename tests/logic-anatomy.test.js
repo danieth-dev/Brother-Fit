@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ANATOMY, muscleAnatomy, muscleFocus, anatomySummaryForFit } from '../js/services/anatomy.js';
+import { ANATOMY, muscleAnatomy, muscleFocus, anatomySummaryForFit, anatomyZones } from '../js/services/anatomy.js';
 import { BASE } from '../js/services/seed.js';
 
 const BANNED = [
@@ -64,4 +64,16 @@ test('muscleFocus y muscleAnatomy resuelven sin tildes ni mayúsculas y omiten p
   assert.equal(muscleFocus('extension de pierna'), 'cuádriceps (énfasis en recto femoral)');
   assert.equal(muscleAnatomy('Remo en maquina propio'), null);
   assert.equal(muscleFocus('Remo en maquina propio'), '');
+});
+
+test('todo ejercicio del catálogo BASE ilumina al menos una zona del mapa anatómico', () => {
+  for (const [nombre] of BASE) {
+    const z = anatomyZones(nombre);
+    assert.ok(z, `Sin zonas para "${nombre}"`);
+    assert.ok(z.enfasis.length + z.principal.length > 0, `Sin zona principal/énfasis en "${nombre}"`);
+  }
+  const inclinado = anatomyZones('Press inclinado con mancuernas');
+  assert.deepEqual(inclinado.enfasis, ['pec-clavicular']);
+  assert.ok(inclinado.principal.includes('pec-esternocostal'));
+  assert.ok(inclinado.secundarios.includes('deltoides-anterior'));
 });

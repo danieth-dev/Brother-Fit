@@ -265,3 +265,76 @@ export function anatomySummaryForFit(nombre) {
   if (info.nota) parts.push(info.nota);
   return parts.join(' · ');
 }
+
+/* Mapeo puro de nombres anatómicos a zonas del diagrama SVG (frontal y posterior). */
+const MUSCLE_ZONES = {
+  'pectoral mayor': ['pec-clavicular', 'pec-esternocostal', 'pec-abdominal'],
+  'pectoral menor': ['pec-menor'],
+  'deltoides': ['deltoides-anterior', 'deltoides-lateral', 'deltoides-posterior'],
+  'tríceps braquial': ['triceps-larga', 'triceps-lateral'],
+  'bíceps braquial': ['biceps'],
+  'braquial': ['braquial'],
+  'braquiorradial': ['braquiorradial'],
+  'dorsal ancho': ['dorsal-ancho'],
+  'redondo mayor': ['redondo-mayor'],
+  'trapecio': ['trapecio-superior', 'trapecio-media', 'trapecio-inferior'],
+  'romboides': ['romboides'],
+  'erector de la columna': ['erector'],
+  'infraespinoso': ['infraespinoso'],
+  'redondo menor': ['infraespinoso'],
+  'supraespinoso': ['trapecio-superior'],
+  'serrato anterior': ['serrato'],
+  'cuádriceps': ['cuadriceps', 'recto-femoral'],
+  'glúteo mayor': ['gluteo-mayor'],
+  'isquiotibiales': ['isquiotibiales'],
+  'aductores': ['aductores'],
+  'recto abdominal': ['recto-abdominal'],
+  'transverso del abdomen': ['transverso'],
+  'oblicuos': ['oblicuos'],
+};
+
+const PORTION_ZONES = {
+  'pectoral mayor|porción clavicular': ['pec-clavicular'],
+  'pectoral mayor|porción esternocostal': ['pec-esternocostal'],
+  'pectoral mayor|porción abdominal': ['pec-abdominal'],
+  'deltoides|porción anterior': ['deltoides-anterior'],
+  'deltoides|porción lateral': ['deltoides-lateral'],
+  'deltoides|porción posterior': ['deltoides-posterior'],
+  'trapecio|porción superior': ['trapecio-superior'],
+  'trapecio|porción media': ['trapecio-media'],
+  'trapecio|porción inferior': ['trapecio-inferior'],
+  'tríceps braquial|cabeza larga': ['triceps-larga'],
+  'cuádriceps|recto femoral': ['recto-femoral'],
+};
+
+function zonesForLabel(label) {
+  const clean = String(label || '').trim().toLowerCase();
+  const match = clean.match(/^([^(]+?)(?:\s*\(([^)]+)\))?$/);
+  if (!match) return [];
+  const base = match[1].trim();
+  const detail = (match[2] || '').replace(/^énfasis en\s+/, '').trim();
+  if (detail && PORTION_ZONES[`${base}|${detail}`]) {
+    return PORTION_ZONES[`${base}|${detail}`];
+  }
+  return MUSCLE_ZONES[base] || [];
+}
+
+/** Devuelve las zonas SVG para resaltar: { enfasis, principal, secundarios }. */
+export function anatomyZones(nombre) {
+  const info = muscleAnatomy(nombre);
+  if (!info) return null;
+  const enfasis = info.enfasis ? (PORTION_ZONES[`${info.principal}|${info.enfasis}`] || []) : [];
+  const enfasisSet = new Set(enfasis);
+  const principal = (MUSCLE_ZONES[info.principal] || []).filter((z) => !enfasisSet.has(z));
+  const used = new Set([...enfasis, ...principal]);
+  const secundarios = [];
+  for (const sec of info.secundarios) {
+    for (const z of zonesForLabel(sec)) {
+      if (!used.has(z)) {
+        used.add(z);
+        secundarios.push(z);
+      }
+    }
+  }
+  return { enfasis, principal, secundarios };
+}

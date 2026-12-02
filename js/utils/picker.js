@@ -4,6 +4,8 @@
 import { icons } from './icons.js';
 import { toast } from './dom.js';
 import { muscleLineHtml } from './components.js';
+import { muscleAnatomy } from '../services/anatomy.js';
+import { openAnatomySheet } from './anatomy-sheet.js';
 import { fold } from './text-match.js';
 import { bindSheetDrag } from './sheet-drag.js';
 import { normalizeGrupo } from '../services/workouts.js';
@@ -390,22 +392,46 @@ function showFullFocus(e) {
   toast(`${e.currentTarget.querySelector('strong').textContent} · ${spec.textContent}`);
 }
 
-/* Debajo del control, el grupo y el foco del ejercicio elegido. */
-function syncMuscleHint(select, trigger, grupo, foco) {
+/* Debajo del control, el grupo y el foco del ejercicio elegido.
+ * Si el ejercicio tiene ficha anatómica, tocar la línea abre el mapa muscular. */
+function syncMuscleHint(select, trigger, nombre, grupo, foco) {
   const field = select.closest('label.field');
-  let hint = field?.querySelector(':scope > .muscle-hint');
+  const prev = field?.querySelector(':scope > .muscle-hint');
   if (!grupo || !field) {
-    hint?.remove();
+    prev?.remove();
     return;
   }
-  if (!hint) {
-    hint = document.createElement('p');
-    hint.className = 'muscle-hint';
-    hint.setAttribute('aria-hidden', 'true');
-    hint.addEventListener('click', showFullFocus);
+  const hasAnatomy = Boolean(muscleAnatomy(nombre));
+  const wantTag = hasAnatomy ? 'BUTTON' : 'P';
+  let hint = prev;
+  if (!hint || hint.tagName !== wantTag) {
+    prev?.remove();
+    hint = document.createElement(hasAnatomy ? 'button' : 'p');
+    if (hasAnatomy) {
+      hint.type = 'button';
+      hint.className = 'muscle-hint muscle-hint-btn';
+      hint.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = select.selectedOptions[0];
+        openAnatomySheet(cur?.textContent.trim() || '', muscleOf(cur));
+      });
+    } else {
+      hint.className = 'muscle-hint';
+      hint.setAttribute('aria-hidden', 'true');
+      hint.addEventListener('click', showFullFocus);
+    }
     trigger.after(hint);
   }
-  hint.replaceChildren(muscleNode(grupo, foco));
+  if (hasAnatomy) {
+    hint.setAttribute('aria-label', `Ver mapa anatómico de ${nombre}`);
+    const chev = document.createElement('span');
+    chev.className = 'muscle-hint-chev';
+    chev.setAttribute('aria-hidden', 'true');
+    chev.innerHTML = icons.chevronRight({ size: 14 });
+    hint.replaceChildren(muscleNode(grupo, foco), chev);
+  } else {
+    hint.replaceChildren(muscleNode(grupo, foco));
+  }
 }
 
 function enhance(select) {
@@ -434,7 +460,7 @@ function enhance(select) {
     const foco = focusOf(opt);
     value.textContent = text;
     trigger.setAttribute('aria-label', `${labelOf(select)}: ${text}${grupo ? `, ${grupo}` : ''}${foco ? `, ${foco}` : ''}`);
-    syncMuscleHint(select, trigger, grupo, foco);
+    syncMuscleHint(select, trigger, text, grupo, foco);
   };
   sync();
   select.addEventListener('change', sync);
