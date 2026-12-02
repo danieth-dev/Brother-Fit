@@ -214,16 +214,8 @@
 }
 .anat-svg {
   width: 100%;
-  max-width: 192px;
-  height: auto;
-  max-height: 300px;
+  height: 100%;
   display: block;
-  transform-origin: center center;
-  transform: translate(var(--anat-x, 0px), var(--anat-y, 0px)) scale(var(--anat-s, 1));
-  will-change: transform;
-}
-.anat-svg.is-zoom-anim {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .anat-view[hidden] {
   display: none;
