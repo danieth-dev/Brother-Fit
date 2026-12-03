@@ -394,7 +394,7 @@ function updateProgressView(el) {
           </button>
           ${anatomy ? `
             <button type="button" class="progress-ex-card-footer" data-action="open-anatomy">
-              <span>Mapa muscular</span>
+              <span>¿Qué trabajas aquí?</span>
               ${icons.chevronRight({ size: 16 })}
             </button>` : ''}
         </div>

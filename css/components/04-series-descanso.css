@@ -138,22 +138,26 @@
 .anatomy-sheet .picker-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  max-height: min(82dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 96px));
 }
 .anat-sheet-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .anat-diagram-card {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  padding: 14px 10px 12px;
+  padding: 10px 10px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .anat-view-switch {
   display: grid;
@@ -167,7 +171,7 @@
 }
 .anat-svg-frame {
   width: 100%;
-  height: 304px;
+  height: clamp(190px, 30dvh, 250px);
   overflow: hidden;
   border-radius: var(--r-md);
   display: flex;
@@ -422,13 +426,15 @@ html[data-modo="claro"] .anat-swatch--sec {
   color: var(--muted);
   font-size: var(--fs-xs);
 }
-.anat-note {
-  margin: 2px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  font-size: var(--fs-xs-plus);
-  line-height: 1.45;
-  color: var(--muted);
+.anat-row--purpose {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.anat-row--purpose dd.anat-purpose {
+  font-size: var(--fs-sm);
+  line-height: 1.48;
+  color: var(--text);
+  text-wrap: pretty;
 }
 
 /* ---------- Grupos de Series del Entrenamiento ---------- */
