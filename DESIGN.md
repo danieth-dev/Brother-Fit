@@ -127,7 +127,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 3 de diciembre de 2026 (caché `v232`).
+Última revisión: 3 de diciembre de 2026 (caché `v233`).
 
 ## 1. Idea
 
@@ -349,7 +349,7 @@ Los archivos se cargan en orden numérico y **ese orden es la cascada**: una reg
 | Cápsula del descanso | `.rest-pill` (`js/utils/rest-pill.js`) | Píldora `--primary` de 44 px que flota sobre la isla, encima de Entreno, en todas las pantallas: reloj y cuenta atrás `--fs-lg` en cifras tabulares, sin borde ni barra: la barra que se vacía está en la hoja. En una rutina repetida y estando en Entreno, `.rest-pill--action` la mete en una píldora `--surface-elevated` con «Siguiente · ejercicio ›» o «✓ Terminar sesión»; el nombre largo se corta con puntos suspensivos. Con ella visible, `body.has-rest-pill` sube `--tabbar-h`. |
 | Hoja del descanso | `.rest-sheet` (`js/utils/rest-sheet.js`) | Se abre al tocar el reloj en Entreno: cuenta atrás `--fs-hero` en `--primary`, zona en `--muted`, barra de 6 px, «−15 s» y «+30 s», la acción de la rutina y «Saltar descanso» primario. |
 | Punto muscular | `.dot`, `.muscle-dot` | 8–9 px con el color del grupo. |
-| Grupo y músculos | `.muscle`, `.muscle-focus` (`muscleLineHtml()` en `utils/components.js`, la única que la escribe) | Punto, grupo en negrita y «· músculos». Siempre en una sola línea: formato compacto («pectoral mayor · clavicular») para que el énfasis no se corte en 360 px. En Entreno, la fila táctil de 44 px (`.muscle-hint-btn` con `Mapa ›`) abre la hoja de anatomía si el ejercicio está en el catálogo (`picker.js`). En Progreso, la tarjeta del ejercicio incluye «También trabajan» y el pie integrado `.progress-ex-card-footer` («Mapa muscular ›», 44 px). |
+| Grupo y músculos | `.muscle`, `.muscle-focus` (`muscleLineHtml()` en `utils/components.js`, la única que la escribe) | Punto, grupo en negrita y «· músculos» en la lista de ejercicios y en Progreso. En Entreno, si el ejercicio tiene ficha anatómica, la fila táctil de 44 px (`.muscle-hint-btn`) muestra «● Grupo · ¿Qué trabajas aquí? ›» (`picker.js`) para abrir la hoja anatómica sin jerga en la pantalla principal. En Progreso, la tarjeta del ejercicio incluye «También trabajan» y el pie integrado `.progress-ex-card-footer` («¿Qué trabajas aquí? ›», 44 px). |
 | Hoja de anatomía | `.anatomy-sheet`, `.anat-*` (`js/utils/anatomy-sheet.js`, `04-series-descanso.css`) | Hoja inferior con SVG técnico frontal y posterior (silueta en `--bg`/`--line-strong`, musculatura base en `--surface-2`/`--line` y zonas activas en `--primary` por opacidad: Énfasis, Principal y También trabajan). |
 | Anillo de calorías | `.meal-ring-svg`, `.home-food-ring` | SVG con trazo verde sobre `--line`; cifra central en `--text`. |
 | Estado vacío | `.empty` y variantes | Texto `--muted` centrado y una sola acción primaria. |

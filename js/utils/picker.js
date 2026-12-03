@@ -423,12 +423,12 @@ function syncMuscleHint(select, trigger, nombre, grupo, foco) {
     trigger.after(hint);
   }
   if (hasAnatomy) {
-    hint.setAttribute('aria-label', `Ver mapa anatómico de ${nombre}`);
+    hint.setAttribute('aria-label', `¿Qué trabajas en ${nombre}? Abrir mapa muscular`);
     const cta = document.createElement('span');
     cta.className = 'muscle-hint-cta';
     cta.setAttribute('aria-hidden', 'true');
-    cta.innerHTML = `Mapa ${icons.chevronRight({ size: 14 })}`;
-    hint.replaceChildren(muscleNode(grupo, foco), cta);
+    cta.innerHTML = icons.chevronRight({ size: 15 });
+    hint.replaceChildren(muscleNode(grupo, '¿Qué trabajas aquí?'), cta);
   } else {
     hint.replaceChildren(muscleNode(grupo, foco));
   }

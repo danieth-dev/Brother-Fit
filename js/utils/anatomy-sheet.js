@@ -676,7 +676,6 @@ export function openAnatomySheet(exerciseName, grupo = '') {
   const hasSideActive = allActive.some((z) => SIDE_IDS.has(z));
   const hasBackActive = allActive.some((z) => BACK_IDS.has(z));
   const startView = initialView(zones);
-  const multiPrimary = info.principales.length > 1;
   const principalLine = info.enfasis
     ? `${cap(info.principal)} — énfasis en ${info.enfasis}`
     : cap(joinSpanish(info.principales));
@@ -709,8 +708,13 @@ export function openAnatomySheet(exerciseName, grupo = '') {
       <div class="anat-legend" aria-hidden="true"></div>
     </div>
     <dl class="anat-details">
+      ${info.nota ? `
+        <div class="anat-row anat-row--purpose">
+          <dt>¿Para qué sirve?</dt>
+          <dd class="anat-purpose">${esc(info.nota)}</dd>
+        </div>` : ''}
       <div class="anat-row">
-        <dt>${multiPrimary ? 'Músculos principales' : 'Músculo principal'}</dt>
+        <dt>¿Qué estás trabajando?</dt>
         <dd>${esc(principalLine)}${grupo ? ` <span class="anat-group-tag">${esc(grupo)}</span>` : ''}</dd>
       </div>
       ${hasSec ? `
@@ -718,7 +722,6 @@ export function openAnatomySheet(exerciseName, grupo = '') {
           <dt>También trabajan</dt>
           <dd>${esc(info.secundarios.map(cap).join(', '))}</dd>
         </div>` : ''}
-      ${info.nota ? `<p class="anat-note">${esc(info.nota)}</p>` : ''}
     </dl>`;
 
   const VIEW_ORDER = ['frontal', 'perfil', 'posterior'];
