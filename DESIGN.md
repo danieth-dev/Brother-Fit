@@ -127,7 +127,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 3 de diciembre de 2026 (caché `v233`).
+Última revisión: 3 de diciembre de 2026 (caché `v234`).
 
 ## 1. Idea
 
@@ -190,7 +190,7 @@ Colores que no son del acento ni de estado, pero que se repiten o necesitan vers
 | `--on-color` | `#ffffff` en los dos | Texto sobre un fondo de color fijo: botón rojo, foto de comida, micrófono en vivo. |
 | `--swatch-ink` | `#07080a` en los dos | Marca de elegido sobre las muestras de acento de Aspecto. |
 | `--seg-on` | `#3a3a3a` / `#ffffff` | Pastilla de la opción elegida en segmentos neutros (pestañas de Progreso, métricas, tipo de serie del editor). El texto encima es `--text`. |
-| `--editor-bg` | `#232323` / `#f1f5f9` | Editor de serie abierto dentro de Detalle de entreno. |
+| `--editor-bg` | `#232323` / `#f1f5f9` | Editor de serie abierto dentro de Entreno («Series de hoy») y Detalle de entreno. |
 | `--warn-bg`, `--warn-text` | `#3a2f12` y `#ffb020` / `#fef3c7` y `#b45309` | Aviso «Estimado» de una comida analizada. |
 | `--plate-bg`, `--plate-groove` | Degradado oscuro / degradado claro | Disco de creatina de Inicio. |
 | `--meal-scene-bg`, `--meal-plate`, `--meal-rice`, `--meal-rice-edge`, `--meal-protein`, `--meal-veg` | Iguales en los dos | Plato de ejemplo de la hoja de comida, antes de la foto. |

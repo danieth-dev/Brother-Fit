@@ -528,8 +528,10 @@ function bindActive(el, d) {
       await rerender();
     },
     'set-tipo': async (t) => {
-      await setTipo(Number(t.dataset.id), t.dataset.tipo);
-      session.openEffortId = null;
+      const id = Number(t.dataset.id);
+      const nextTipo = t.dataset.tipo;
+      await setTipo(id, nextTipo);
+      session.openEffortId = nextTipo === 'trabajo' ? id : null;
       await rerender();
     },
     finish: () => finishFlow(w),

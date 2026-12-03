@@ -232,6 +232,33 @@ html[data-modo="claro"] .seg.metric-seg:not(:has(.seg-thumb)) button[aria-presse
   color: var(--text);
 }
 
+/* Segmento neutro deslizable del editor de serie («Series de hoy»): pastilla --seg-on sin amarillo */
+.seg.set-tipo-seg {
+  padding: 3px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.seg.set-tipo-seg .seg-thumb {
+  background: var(--seg-on);
+  border-radius: var(--r-xs);
+  box-shadow: var(--shadow-sm);
+}
+.seg.set-tipo-seg button {
+  min-height: 40px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.seg.set-tipo-seg button[aria-pressed="true"],
+.seg.set-tipo-seg.seg--swipeable button[aria-pressed="true"] {
+  color: var(--text);
+}
+.seg.set-tipo-seg:not(.seg--swipeable) button[aria-pressed="true"] {
+  background: var(--seg-on);
+}
+
 /* ---------- Gráfico SVG de Progresión ---------- */
 .chart {
   display: block;
