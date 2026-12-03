@@ -166,7 +166,6 @@
   border: 1px solid var(--line);
 }
 .anat-svg-frame {
-  position: relative;
   width: 100%;
   height: 304px;
   overflow: hidden;
@@ -176,40 +175,6 @@
   justify-content: center;
   touch-action: none;
   user-select: none;
-}
-.anat-zoom-controls {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  z-index: 2;
-}
-.anat-zoom-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--r-full);
-  border: 1px solid var(--line-strong);
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: var(--fs-md);
-  font-weight: 700;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  opacity: 0.88;
-  transition: opacity 0.14s ease, background 0.14s ease;
-}
-.anat-zoom-btn:active {
-  background: var(--surface-2);
-}
-.anat-zoom-btn:disabled {
-  opacity: 0.34;
-  cursor: default;
 }
 .anat-svg-frame.is-zoomed {
   cursor: grab;

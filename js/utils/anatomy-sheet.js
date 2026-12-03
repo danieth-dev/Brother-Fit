@@ -443,13 +443,14 @@ function cap(str) {
 const BASE_VB = { x: 24, y: 18, w: 144, h: 270, cx: 96, cy: 153 };
 const SWIPE_EDGE_GUARD = 24;
 
-function bindNaturalZoom(frame, svg, { onSwipe, onZoomChange } = {}) {
+function bindNaturalZoom(frame, svg, { onSwipe } = {}) {
   const MIN = 1;
   const MAX = 3.0;
   const ptrs = new Map();
   let scale = 1;
   let tx = 0;
   let ty = 0;
+  let userZoomed = false;
   let animRaf = 0;
   let renderRaf = 0;
   let lastDist = 0;
@@ -490,8 +491,7 @@ function bindNaturalZoom(frame, svg, { onSwipe, onZoomChange } = {}) {
     const vx = BASE_VB.cx - vw / 2 - tx;
     const vy = BASE_VB.cy - vh / 2 - ty;
     svg.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`);
-    frame.classList.toggle('is-zoomed', scale > 1.02);
-    if (onZoomChange) onZoomChange(scale);
+    frame.classList.toggle('is-zoomed', userZoomed && scale > 1.02);
   };
 
   const scheduleVb = (immediate = false) => {
@@ -506,6 +506,7 @@ function bindNaturalZoom(frame, svg, { onSwipe, onZoomChange } = {}) {
   const apply = (nextS, nextX, nextY, animate = false, immediate = false) => {
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     const target = clampVals(nextS, nextX, nextY);
+    if (target.s <= 1.02) userZoomed = false;
     if (!animate) {
       scale = target.s; tx = target.x; ty = target.y;
       scheduleVb(immediate);
@@ -531,7 +532,8 @@ function bindNaturalZoom(frame, svg, { onSwipe, onZoomChange } = {}) {
 
   const zoomAt = (nextScale, clientX, clientY, animate = false) => {
     const clampedS = Math.max(MIN, Math.min(MAX, nextScale));
-    if (clampedS <= 1.02) { apply(1, 0, 0, animate); return; }
+    if (clampedS <= 1.02) { userZoomed = false; apply(1, 0, 0, animate); return; }
+    userZoomed = true;
     const cur = pxPerUnit(scale);
     const nxt = pxPerUnit(clampedS);
     const curCx = BASE_VB.cx - tx;
@@ -546,13 +548,12 @@ function bindNaturalZoom(frame, svg, { onSwipe, onZoomChange } = {}) {
   };
 
   frame.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.anat-zoom-controls')) return;
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     didDrag = false;
     if (ptrs.size === 1) {
       const fromEdge = e.clientX < SWIPE_EDGE_GUARD || e.clientX > window.innerWidth - SWIPE_EDGE_GUARD;
-      dragStart = { x: e.clientX, y: e.clientY, tx, ty, fromEdge };
+      dragStart = { x: e.clientX, y: e.clientY, tx, ty, fromEdge, t: performance.now() };
     } else if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()];
       lastDist = Math.hypot(b.x - a.x, b.y - a.y);
@@ -577,7 +578,7 @@ function bindNaturalZoom(frame, svg, { onSwipe, onZoomChange } = {}) {
       lastDist = dist;
       lastMid = mid;
       didDrag = true;
-    } else if (ptrs.size === 1 && dragStart && scale > 1.02) {
+    } else if (ptrs.size === 1 && dragStart && userZoomed && scale > 1.02) {
       const dx = e.clientX - dragStart.x;
       const dy = e.clientY - dragStart.y;
       if (Math.hypot(dx, dy) > 5) {
@@ -596,14 +597,18 @@ function bindNaturalZoom(frame, svg, { onSwipe, onZoomChange } = {}) {
     if (ptrs.size < 2) { lastDist = 0; lastMid = null; }
     if (ptrs.size === 1) {
       const [rem] = [...ptrs.values()];
-      dragStart = { x: rem.x, y: rem.y, tx, ty, fromEdge: false };
+      dragStart = { x: rem.x, y: rem.y, tx, ty, fromEdge: false, t: performance.now() };
     } else {
       dragStart = null;
     }
-    if (wasSingle && scale <= 1.02 && startSnap && !startSnap.fromEdge && e.type === 'pointerup' && onSwipe) {
+    if (wasSingle && startSnap && !startSnap.fromEdge && e.type === 'pointerup' && onSwipe) {
       const dx = e.clientX - startSnap.x;
       const dy = e.clientY - startSnap.y;
-      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      const dt = performance.now() - startSnap.t;
+      const swipeIdle = !userZoomed && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.3;
+      const flickZoomed = userZoomed && dt < 260 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.8;
+      if (swipeIdle || flickZoomed) {
+        if (flickZoomed) apply(scale, startSnap.tx, startSnap.ty, false, true);
         didDrag = true;
         onSwipe(dx < 0 ? 1 : -1);
         return;
@@ -632,21 +637,10 @@ function bindNaturalZoom(frame, svg, { onSwipe, onZoomChange } = {}) {
   }, { passive: false });
 
   return {
-    reset: (animate = true) => apply(1, 0, 0, animate, !animate),
-    focusBox: (box, animate = false) => {
-      if (!box) { apply(1, 0, 0, animate, !animate); return; }
-      const padX = 24;
-      const padY = 26;
-      const bw = Math.max(40, box.width + padX * 2);
-      const bh = Math.max(60, box.height + padY * 2);
-      const s = Math.max(1.18, Math.min(2.05, Math.min(BASE_VB.w / bw, BASE_VB.h / bh)));
-      const bx = box.x + box.width / 2;
-      const by = box.y + box.height / 2;
-      apply(s, BASE_VB.cx - bx, BASE_VB.cy - by, animate, !animate);
-    },
-    stepZoom: (delta) => {
-      const next = delta > 0 ? scale * 1.38 : scale / 1.38;
-      apply(next <= 1.08 ? 1 : next, tx, ty, true);
+    setFrame: (framePose, animate = false) => {
+      userZoomed = false;
+      if (!framePose) { apply(1, 0, 0, animate, !animate); return; }
+      apply(framePose.s, framePose.tx, framePose.ty, animate, !animate);
     },
     wasDragged: () => didDrag,
   };
@@ -708,13 +702,9 @@ export function openAnatomySheet(exerciseName, grupo = '') {
       </div>
       <div class="anat-svg-frame">
         ${ANATOMY_SVG}
-        <div class="anat-zoom-controls" aria-label="Zoom del mapa">
-          <button type="button" class="anat-zoom-btn" data-zoom="in" aria-label="Acercar mapa">+</button>
-          <button type="button" class="anat-zoom-btn" data-zoom="out" aria-label="Alejar mapa">−</button>
-        </div>
       </div>
       <div class="anat-inspect" aria-live="polite">
-        <span class="anat-inspect-hint">Toca un músculo · doble toque para vista completa</span>
+        <span class="anat-inspect-hint">Desliza para girar · doble toque para vista completa</span>
       </div>
       <div class="anat-legend" aria-hidden="true"></div>
     </div>
@@ -737,8 +727,6 @@ export function openAnatomySheet(exerciseName, grupo = '') {
   const svg = bodyEl.querySelector('.anat-svg');
   const inspectEl = bodyEl.querySelector('.anat-inspect');
   const legendEl = bodyEl.querySelector('.anat-legend');
-  const zoomOutBtn = bodyEl.querySelector('[data-zoom="out"]');
-  const zoomInBtn = bodyEl.querySelector('[data-zoom="in"]');
   svg.setAttribute('aria-label', svgSummary);
   let zoom;
   const mark = (ids, cls) => {
@@ -752,7 +740,7 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   const clearInspect = () => {
     svg.querySelectorAll('.is-inspected').forEach((n) => n.classList.remove('is-inspected'));
-    inspectEl.innerHTML = '<span class="anat-inspect-hint">Toca un músculo · doble toque para vista completa</span>';
+    inspectEl.innerHTML = '<span class="anat-inspect-hint">Desliza para girar · doble toque para vista completa</span>';
   };
 
   const updateLegend = (viewG) => {
@@ -770,25 +758,30 @@ export function openAnatomySheet(exerciseName, grupo = '') {
       : '<span class="anat-legend-item">Sin músculos activos en esta vista</span>';
   };
 
-  const activeBoxFor = (viewG) => {
-    const active = viewG.querySelectorAll('.is-enfasis, .is-principal, .is-principal-solo, .is-secundario');
-    if (!active.length) return null;
-    let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
-    for (const el of active) {
+  const computeUnifiedFrame = () => {
+    const views = [...svg.querySelectorAll('.anat-view')];
+    views.forEach((g) => g.removeAttribute('hidden'));
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const el of svg.querySelectorAll('.is-enfasis, .is-principal, .is-principal-solo, .is-secundario')) {
       try {
         const b = el.getBBox();
         if (!b || (!b.width && !b.height)) continue;
-        if (b.x < minX) minX = b.x;
         if (b.y < minY) minY = b.y;
-        if (b.x + b.width > maxX) maxX = b.x + b.width;
         if (b.y + b.height > maxY) maxY = b.y + b.height;
       } catch {}
     }
-    if (!Number.isFinite(minX)) return null;
-    return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+    if (!Number.isFinite(minY)) return null;
+    const padY = 48;
+    const bh = Math.max(120, (maxY - minY) + padY * 2);
+    const s = Math.max(1.15, Math.min(1.58, BASE_VB.h / bh));
+    const cy = (minY + maxY) / 2;
+    return { s, tx: 0, ty: BASE_VB.cy - cy };
   };
 
-  const setView = (view, animate = false) => {
+  let baseFrame = null;
+
+  const setView = (view) => {
     curView = view;
     let activeG = null;
     svg.querySelectorAll('.anat-view').forEach((g) => {
@@ -800,33 +793,18 @@ export function openAnatomySheet(exerciseName, grupo = '') {
       btn.setAttribute('aria-selected', String(btn.dataset.switchView === view));
     });
     if (activeG) updateLegend(activeG);
-    if (zoom) {
-      const box = activeG ? activeBoxFor(activeG) : null;
-      zoom.focusBox(box, animate);
-    }
     clearInspect();
   };
   zoom = bindNaturalZoom(frame, svg, {
     onSwipe: (dir) => {
       const next = (VIEW_ORDER.indexOf(curView) + dir + VIEW_ORDER.length) % VIEW_ORDER.length;
-      setView(VIEW_ORDER[next], true);
+      setView(VIEW_ORDER[next]);
     },
-    onZoomChange: (s) => {
-      if (zoomOutBtn) zoomOutBtn.disabled = s <= 1.02;
-      if (zoomInBtn) zoomInBtn.disabled = s >= 2.95;
-    },
-  });
-
-  bodyEl.querySelector('.anat-zoom-controls').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-zoom]');
-    if (!btn) return;
-    e.stopPropagation();
-    zoom.stepZoom(btn.dataset.zoom === 'in' ? 1 : -1);
   });
 
   bodyEl.querySelector('.anat-view-switch').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-switch-view]');
-    if (btn) setView(btn.dataset.switchView, true);
+    if (btn) setView(btn.dataset.switchView);
   });
 
   svg.addEventListener('click', (e) => {
@@ -843,7 +821,9 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   sheet.hidden = false;
   document.body.classList.add('picker-open');
-  setView(startView, false);
+  baseFrame = computeUnifiedFrame();
+  setView(startView);
+  zoom.setFrame(baseFrame, false);
   requestAnimationFrame(() => sheet.classList.add('open'));
   panel.focus({ preventScroll: true });
   return true;
