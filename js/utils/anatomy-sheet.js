@@ -50,11 +50,11 @@ const BODY_SILHOUETTE =
 
 /* Zonas anatómicas frontales (mitad derecha x >= 0, espejadas en ambos lados). */
 const FRONT_ZONES = [
-  // Pectoral mayor: abanico que converge hacia la cresta del húmero (x≈28, y≈79-83)
+  // Pectoral mayor: abanico que converge hacia la cresta del húmero (x≈28, y≈78-83)
   ['pec-clavicular',
-    'M1.6,68.8 C8,68.4 15,69.2 21,70.6 L27.8,75.4 L28.3,79.2 C20,77.7 10,76.3 1.6,74.8 Z'],
+    'M3.2,69 C9,68.8 15.5,69.6 21,71.2 L27.8,75.8 L28.1,78.2 C20.5,76.2 11.5,74.2 3.2,72.8 Z'],
   ['pec-esternocostal',
-    'M1.6,74.8 C10,76.3 20,77.7 28.3,79.2 L28,83 C27.2,85.6 25.2,88.2 22,89.8 C15.8,92.4 8.4,92.2 1.6,90.4 Z'],
+    'M1.6,73 C10.5,74.4 20.5,76.2 28.1,78.2 L28,83.2 C27.2,86 25.2,88.6 22,90.2 C15.8,92.8 8.4,92.4 1.6,90.6 Z'],
   ['pec-abdominal',
     'M1.8,90.6 C8.4,92.4 15.8,92.6 22,90 C25.2,88.4 27.2,85.8 28,83.2 C27.6,88.4 24.4,93.4 18.4,95.8 C12.4,97 6.4,96.2 2.4,94.6 Z'],
   // Pectoral menor (profundo: costillas 3-5 a apófisis coracoides; solo visible si se activa)
@@ -373,8 +373,9 @@ function cap(str) {
 }
 
 const BASE_VB = { x: 24, y: 18, w: 144, h: 270, cx: 96, cy: 153 };
+const SWIPE_EDGE_GUARD = 24;
 
-function bindNaturalZoom(frame, svg, { onSwipe } = {}) {
+function bindNaturalZoom(frame, svg, { onSwipe, onZoomChange } = {}) {
   const MIN = 1;
   const MAX = 3.0;
   const ptrs = new Map();
@@ -382,6 +383,7 @@ function bindNaturalZoom(frame, svg, { onSwipe } = {}) {
   let tx = 0;
   let ty = 0;
   let animRaf = 0;
+  let renderRaf = 0;
   let lastDist = 0;
   let lastMid = null;
   let dragStart = null;
@@ -413,21 +415,32 @@ function bindNaturalZoom(frame, svg, { onSwipe } = {}) {
     };
   };
 
-  const renderVb = () => {
+  const flushVb = () => {
+    renderRaf = 0;
     const vw = BASE_VB.w / scale;
     const vh = BASE_VB.h / scale;
     const vx = BASE_VB.cx - vw / 2 - tx;
     const vy = BASE_VB.cy - vh / 2 - ty;
     svg.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`);
     frame.classList.toggle('is-zoomed', scale > 1.02);
+    if (onZoomChange) onZoomChange(scale);
   };
 
-  const apply = (nextS, nextX, nextY, animate = false) => {
+  const scheduleVb = (immediate = false) => {
+    if (immediate) {
+      if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+      flushVb();
+      return;
+    }
+    if (!renderRaf) renderRaf = requestAnimationFrame(flushVb);
+  };
+
+  const apply = (nextS, nextX, nextY, animate = false, immediate = false) => {
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     const target = clampVals(nextS, nextX, nextY);
     if (!animate) {
       scale = target.s; tx = target.x; ty = target.y;
-      renderVb();
+      scheduleVb(immediate);
       return;
     }
     const startS = scale;
@@ -441,7 +454,7 @@ function bindNaturalZoom(frame, svg, { onSwipe } = {}) {
       scale = startS + (target.s - startS) * e;
       tx = startX + (target.x - startX) * e;
       ty = startY + (target.y - startY) * e;
-      renderVb();
+      flushVb();
       if (p < 1) animRaf = requestAnimationFrame(step);
       else animRaf = 0;
     };
@@ -465,11 +478,13 @@ function bindNaturalZoom(frame, svg, { onSwipe } = {}) {
   };
 
   frame.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.anat-zoom-controls')) return;
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     didDrag = false;
     if (ptrs.size === 1) {
-      dragStart = { x: e.clientX, y: e.clientY, tx, ty };
+      const fromEdge = e.clientX < SWIPE_EDGE_GUARD || e.clientX > window.innerWidth - SWIPE_EDGE_GUARD;
+      dragStart = { x: e.clientX, y: e.clientY, tx, ty, fromEdge };
     } else if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()];
       lastDist = Math.hypot(b.x - a.x, b.y - a.y);
@@ -506,17 +521,18 @@ function bindNaturalZoom(frame, svg, { onSwipe } = {}) {
   });
 
   const endPtr = (e) => {
+    if (!ptrs.has(e.pointerId)) return;
     const wasSingle = ptrs.size === 1;
     const startSnap = dragStart;
     ptrs.delete(e.pointerId);
     if (ptrs.size < 2) { lastDist = 0; lastMid = null; }
     if (ptrs.size === 1) {
       const [rem] = [...ptrs.values()];
-      dragStart = { x: rem.x, y: rem.y, tx, ty };
+      dragStart = { x: rem.x, y: rem.y, tx, ty, fromEdge: false };
     } else {
       dragStart = null;
     }
-    if (wasSingle && scale <= 1.02 && startSnap && e.type === 'pointerup' && onSwipe) {
+    if (wasSingle && scale <= 1.02 && startSnap && !startSnap.fromEdge && e.type === 'pointerup' && onSwipe) {
       const dx = e.clientX - startSnap.x;
       const dy = e.clientY - startSnap.y;
       if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
@@ -548,7 +564,22 @@ function bindNaturalZoom(frame, svg, { onSwipe } = {}) {
   }, { passive: false });
 
   return {
-    reset: () => apply(1, 0, 0, true),
+    reset: (animate = true) => apply(1, 0, 0, animate, !animate),
+    focusBox: (box, animate = false) => {
+      if (!box) { apply(1, 0, 0, animate, !animate); return; }
+      const padX = 24;
+      const padY = 26;
+      const bw = Math.max(40, box.width + padX * 2);
+      const bh = Math.max(60, box.height + padY * 2);
+      const s = Math.max(1.18, Math.min(2.05, Math.min(BASE_VB.w / bw, BASE_VB.h / bh)));
+      const bx = box.x + box.width / 2;
+      const by = box.y + box.height / 2;
+      apply(s, BASE_VB.cx - bx, BASE_VB.cy - by, animate, !animate);
+    },
+    stepZoom: (delta) => {
+      const next = delta > 0 ? scale * 1.38 : scale / 1.38;
+      apply(next <= 1.08 ? 1 : next, tx, ty, true);
+    },
     wasDragged: () => didDrag,
   };
 }
@@ -609,16 +640,15 @@ export function openAnatomySheet(exerciseName, grupo = '') {
       </div>
       <div class="anat-svg-frame">
         ${ANATOMY_SVG}
+        <div class="anat-zoom-controls" aria-label="Zoom del mapa">
+          <button type="button" class="anat-zoom-btn" data-zoom="in" aria-label="Acercar mapa">+</button>
+          <button type="button" class="anat-zoom-btn" data-zoom="out" aria-label="Alejar mapa">−</button>
+        </div>
       </div>
       <div class="anat-inspect" aria-live="polite">
-        <span class="anat-inspect-hint">Toca un músculo · doble toque para acercar</span>
+        <span class="anat-inspect-hint">Toca un músculo · doble toque para vista completa</span>
       </div>
-      <div class="anat-legend" aria-hidden="true">
-        ${hasEnfasis ? '<span class="anat-legend-item"><i class="anat-swatch anat-swatch--enfasis"></i>Énfasis</span>' : ''}
-        <span class="anat-legend-item"><i class="anat-swatch ${hasEnfasis ? 'anat-swatch--principal' : 'anat-swatch--enfasis'}"></i>Principal</span>
-        ${hasSec ? '<span class="anat-legend-item"><i class="anat-swatch anat-swatch--sec"></i>También trabajan</span>' : ''}
-        ${hasDeep ? '<span class="anat-legend-item"><i class="anat-swatch anat-swatch--deep"></i>Profundo</span>' : ''}
-      </div>
+      <div class="anat-legend" aria-hidden="true"></div>
     </div>
     <dl class="anat-details">
       <div class="anat-row">
@@ -638,6 +668,9 @@ export function openAnatomySheet(exerciseName, grupo = '') {
   const frame = bodyEl.querySelector('.anat-svg-frame');
   const svg = bodyEl.querySelector('.anat-svg');
   const inspectEl = bodyEl.querySelector('.anat-inspect');
+  const legendEl = bodyEl.querySelector('.anat-legend');
+  const zoomOutBtn = bodyEl.querySelector('[data-zoom="out"]');
+  const zoomInBtn = bodyEl.querySelector('[data-zoom="in"]');
   svg.setAttribute('aria-label', svgSummary);
   let zoom;
   const mark = (ids, cls) => {
@@ -651,31 +684,81 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   const clearInspect = () => {
     svg.querySelectorAll('.is-inspected').forEach((n) => n.classList.remove('is-inspected'));
-    inspectEl.innerHTML = '<span class="anat-inspect-hint">Desliza para girar · doble toque para acercar</span>';
+    inspectEl.innerHTML = '<span class="anat-inspect-hint">Toca un músculo · doble toque para vista completa</span>';
   };
 
-  const setView = (view) => {
+  const updateLegend = (viewG) => {
+    const vEnf = !!viewG.querySelector('.is-enfasis');
+    const vPri = !!viewG.querySelector('.is-principal, .is-principal-solo');
+    const vSec = !!viewG.querySelector('.is-secundario');
+    const vDeep = !!viewG.querySelector('.anat-zone--deep.is-enfasis, .anat-zone--deep.is-principal, .anat-zone--deep.is-principal-solo, .anat-zone--deep.is-secundario');
+    const items = [];
+    if (vEnf) items.push('<span class="anat-legend-item"><i class="anat-swatch anat-swatch--enfasis"></i>Énfasis</span>');
+    if (vPri) items.push(`<span class="anat-legend-item"><i class="anat-swatch ${hasEnfasis ? 'anat-swatch--principal' : 'anat-swatch--enfasis'}"></i>Principal</span>`);
+    if (vSec) items.push('<span class="anat-legend-item"><i class="anat-swatch anat-swatch--sec"></i>También trabajan</span>');
+    if (vDeep) items.push('<span class="anat-legend-item"><i class="anat-swatch anat-swatch--deep"></i>Profundo</span>');
+    legendEl.innerHTML = items.length
+      ? items.join('')
+      : '<span class="anat-legend-item">Sin músculos activos en esta vista</span>';
+  };
+
+  const activeBoxFor = (viewG) => {
+    const active = viewG.querySelectorAll('.is-enfasis, .is-principal, .is-principal-solo, .is-secundario');
+    if (!active.length) return null;
+    let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
+    for (const el of active) {
+      try {
+        const b = el.getBBox();
+        if (!b || (!b.width && !b.height)) continue;
+        if (b.x < minX) minX = b.x;
+        if (b.y < minY) minY = b.y;
+        if (b.x + b.width > maxX) maxX = b.x + b.width;
+        if (b.y + b.height > maxY) maxY = b.y + b.height;
+      } catch {}
+    }
+    if (!Number.isFinite(minX)) return null;
+    return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  };
+
+  const setView = (view, animate = false) => {
     curView = view;
+    let activeG = null;
     svg.querySelectorAll('.anat-view').forEach((g) => {
-      g.toggleAttribute('hidden', g.dataset.view !== view);
+      const match = g.dataset.view === view;
+      g.toggleAttribute('hidden', !match);
+      if (match) activeG = g;
     });
     bodyEl.querySelectorAll('.anat-view-btn').forEach((btn) => {
       btn.setAttribute('aria-selected', String(btn.dataset.switchView === view));
     });
-    if (zoom) zoom.reset();
+    if (activeG) updateLegend(activeG);
+    if (zoom) {
+      const box = activeG ? activeBoxFor(activeG) : null;
+      zoom.focusBox(box, animate);
+    }
     clearInspect();
   };
   zoom = bindNaturalZoom(frame, svg, {
     onSwipe: (dir) => {
       const next = (VIEW_ORDER.indexOf(curView) + dir + VIEW_ORDER.length) % VIEW_ORDER.length;
-      setView(VIEW_ORDER[next]);
+      setView(VIEW_ORDER[next], true);
+    },
+    onZoomChange: (s) => {
+      if (zoomOutBtn) zoomOutBtn.disabled = s <= 1.02;
+      if (zoomInBtn) zoomInBtn.disabled = s >= 2.95;
     },
   });
-  setView(startView);
+
+  bodyEl.querySelector('.anat-zoom-controls').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-zoom]');
+    if (!btn) return;
+    e.stopPropagation();
+    zoom.stepZoom(btn.dataset.zoom === 'in' ? 1 : -1);
+  });
 
   bodyEl.querySelector('.anat-view-switch').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-switch-view]');
-    if (btn) setView(btn.dataset.switchView);
+    if (btn) setView(btn.dataset.switchView, true);
   });
 
   svg.addEventListener('click', (e) => {
@@ -692,6 +775,7 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   sheet.hidden = false;
   document.body.classList.add('picker-open');
+  setView(startView, false);
   requestAnimationFrame(() => sheet.classList.add('open'));
   panel.focus({ preventScroll: true });
   return true;
