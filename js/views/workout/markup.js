@@ -7,9 +7,9 @@ import { workoutTitle } from '../../services/session-plan.js';
 import { esc } from '../../utils/dom.js';
 import { formatShort, formatWeekdayShort } from '../../utils/dates.js';
 import { icons } from '../../utils/icons.js';
-import { effortTag, effortExtra, rirButtons } from '../../utils/set-line.js';
+import { setEffortPill, effortExtra, rirButtons } from '../../utils/set-line.js';
 import { fmtWeight, fmtVolume } from '../../utils/units.js';
-import { unitSegHtml, muscleLineHtml } from '../../utils/components.js';
+import { unitSegHtml } from '../../utils/components.js';
 
 export const weightStep = (unidad) => (unidad === 'lb' ? '5' : '2,5');
 
@@ -115,11 +115,17 @@ export function setRefMarkup(prev, curSets, unidad, corporal = false) {
   </div>`;
 }
 
-function exerciseHeading(ex) {
+function exerciseHeading(ex, count) {
   const grupo = muscleName(ex.grupo);
-  const foco = muscleFocus(ex.nombre);
-  const muscle = grupo ? muscleLineHtml(grupo, foco, { dot: false, bold: false }) : '';
-  return `<h3><i class="dot" data-g="${esc(grupo || ex.grupo)}"></i>${esc(ex.nombre)}${muscle}</h3>`;
+  return `
+    <div class="group-head">
+      <div class="group-head-main">
+        <i class="dot" data-g="${esc(grupo || ex.grupo)}" aria-hidden="true"></i>
+        <h3>${esc(ex.nombre)}</h3>
+        ${grupo ? `<span class="group-muscle">${esc(grupo)}</span>` : ''}
+      </div>
+      <span class="group-count num">${count} ${count === 1 ? 'serie' : 'series'}</span>
+    </div>`;
 }
 
 export function todayLogMarkup(groups, unidad, { open, openEffortId }) {
@@ -132,17 +138,25 @@ export function todayLogMarkup(groups, unidad, { open, openEffortId }) {
     </summary>
     ${groups.map((g) => { const corporal = isBodyweight(g.exercise); return `
       <div class="group" data-ex-id="${g.exercise.id}">
-        ${exerciseHeading(g.exercise)}
+        ${exerciseHeading(g.exercise, g.sets.length)}
         <ul class="sets">
-          ${g.sets.map((s, i) => `
-            <li>
-              <span class="n">Serie ${i + 1}</span>
-              <span class="v">${loadShort(s.peso, unidad, corporal)} × ${amount(s)}${effortTag(s)}</span>
-              <button class="btn-x" data-action="del-set" data-id="${s.id}" type="button" aria-label="Borrar serie ${i + 1} de ${esc(g.exercise.nombre)}">
-                ${icons.trash({ size: 15 })}
-              </button>
+          ${g.sets.map((s, i) => {
+            const canEdit = s.tipo === 'trabajo' || s.tipo === 'calentamiento';
+            const isOpen = canEdit && openEffortId === s.id;
+            return `
+            <li class="${isOpen ? 'is-editing' : ''}">
+              <span class="n num">S${i + 1}</span>
+              <div class="set-row-main">
+                <span class="v">${loadShort(s.peso, unidad, corporal)} × ${amount(s)}</span>
+                ${setEffortPill(s, openEffortId)}
+              </div>
+              <span class="set-row-actions">
+                ${canEdit ? `<button class="btn-x set-edit-btn ${isOpen ? 'is-open' : ''}" data-action="effort-open" data-id="${s.id}" type="button" aria-expanded="${isOpen}" aria-label="Editar serie ${i + 1} de ${esc(g.exercise.nombre)}">${icons.pencil({ size: 15 })}</button>` : ''}
+                <button class="btn-x set-del-btn" data-action="del-set" data-id="${s.id}" type="button" aria-label="Borrar serie ${i + 1} de ${esc(g.exercise.nombre)}">${icons.trash({ size: 15 })}</button>
+              </span>
               ${effortExtra(s, openEffortId)}
-            </li>`).join('')}
+            </li>`;
+          }).join('')}
         </ul>
       </div>`; }).join('')}
   </details>`;

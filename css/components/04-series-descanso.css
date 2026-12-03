@@ -639,23 +639,44 @@ html[data-modo="claro"] .anat-swatch--sec {
 }
 
 .group {
-  margin-top: 20px;
+  margin-top: 16px;
   background: var(--surface);
-  border: none;
+  border: 1px solid var(--line);
   border-radius: var(--r-xl);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
+  padding: 16px 16px 10px;
   box-shadow: var(--shadow-sm);
 }
-.group h3 {
+.group-head {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.group-head-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
+  flex-wrap: wrap;
+}
+.group h3 {
+  margin: 0;
   color: var(--text);
-  font-size: var(--fs-base);
-  margin-bottom: 12px;
+  font-size: var(--fs-md);
+  line-height: 1.2;
+}
+.group-muscle {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.group-count {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .sets {
   margin: 0;
@@ -666,48 +687,116 @@ html[data-modo="claro"] .anat-swatch--sec {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 10px 4px;
+  gap: 8px;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
 }
 .sets li:first-child {
   border-top: 0;
 }
 .sets .n {
-  width: 5rem;
+  width: 2rem;
+  flex-shrink: 0;
   color: var(--muted);
   font-size: var(--fs-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.set-row-main {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
 }
 .sets .v {
-  flex: 1;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-base);
   color: var(--text);
+  white-space: nowrap;
+}
+.set-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-right: -6px;
+}
+.set-edit-btn,
+.set-del-btn {
+  width: 40px;
+  height: 44px;
+  min-width: 40px;
+  min-height: 44px;
+  color: var(--muted);
+}
+.set-edit-btn.is-open {
+  color: var(--primary);
+  background: var(--accent-faint);
+}
+.set-del-btn:hover {
+  color: var(--red);
+  background: var(--red-dim);
 }
 /* Chip de esfuerzo: compartido (series, sesión anterior, historial). No vivir solo bajo .sets. */
 .rpe-tag {
-  display: inline-block;
-  padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
   background: var(--surface-2);
   border: 1px solid var(--line);
-  border-radius: var(--r-xs);
+  border-radius: var(--r-full);
   font-size: var(--fs-2xs);
   color: var(--muted);
   font-weight: 700;
-  margin-left: 6px;
-  vertical-align: 0.05em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.rpe-tag--btn {
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+  touch-action: manipulation;
+}
+.rpe-tag--btn:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.rpe-tag--miss {
+  cursor: pointer;
+  background: var(--yellow-dim);
+  border-color: var(--line-accent-strong);
+  color: var(--primary);
+  touch-action: manipulation;
 }
 
-.set-extra {
+/* Editor desplegable por serie (neutro, sin amarillo permanente) */
+.set-editor {
   flex: 1 0 100%;
   display: flex;
   flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 4px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--editor-bg);
+  border: 1px solid var(--line);
+}
+.set-editor-effort {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  padding: 2px 0 8px;
+}
+.set-editor-lbl {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.set-editor-note {
+  margin: 0;
+  font-size: var(--fs-xs-plus);
+  color: var(--muted);
 }
 .effort-label,
 .effort-note {
@@ -759,14 +848,6 @@ html[data-modo="claro"] .anat-swatch--sec {
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1.4;
-}
-.effort-miss {
-  width: 100%;
-  border-color: var(--line-accent-strong);
-  color: var(--primary);
-}
-.effort-change {
-  width: 100%;
 }
 .rir-pick {
   display: grid;
