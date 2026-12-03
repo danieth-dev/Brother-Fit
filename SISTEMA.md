@@ -2,7 +2,7 @@
 
 Documento vivo del producto. Describe cómo está armado, dónde vive cada dato y qué no se puede romper. Cuando cambie el comportamiento, el esquema, una pantalla o la forma de publicar, este archivo se actualiza en el mismo cambio.
 
-Última revisión: 3 de diciembre de 2026. Base de datos versión 3. Caché de la app `v230`.
+Última revisión: 3 de diciembre de 2026. Base de datos versión 3. Caché de la app `v231`.
 
 ## Qué es
 
@@ -103,7 +103,7 @@ El día del peso corporal y el de una toma de creatina usan la misma hoja, con e
 | `#/history` y `#/history/:id` | Historial | Lista por semanas con filtro por grupo muscular, y detalle. En el detalle se edita una serie (peso, reps, tipo, esfuerzo) y se enlaza al progreso del ejercicio. Borrar un entreno borra también sus series. |
 | `#/progress` y `#/progress/:id` | Progreso | Dos pestañas. Ejercicio: lo habitual (y hoy, si hay entreno), PR, comparativa, gráfica (1RM estimado, ajustado, peso máximo, volumen) y tabla. Peso corporal: registro, gráfica y lista. |
 | `#/meals` | Comidas | Anillo de calorías y barras de proteína, carbos y grasa del día frente a la meta; objetivo (ganar, mantener, definir) que recalcula la meta con el último peso corporal; lista de comidas del día con su tipo y proteína (tocar una la edita); escanear foto, añadir a mano o pedir a Bía. |
-| `#/creatine` | Creatina | Disco + racha, calendario, progreso/ciencia en pliegue, últimas 5 tomas (+ pliegue «Ver todas»). |
+| `#/creatine` | Creatina | Chip rápido de hoy en cabecera (registrar/quitar), tarjeta unificada de saturación muscular y métricas (racha, 7 y 30 días), calendario mensual interactivo como registro de tomas (tocar un día añade o quita con detalle de dosis/hora, resumen del mes y total, más ficha «Añadir toma pasada») y guía científica. El disco principal vive en Inicio (`#/`). |
 | `#/agent` | Bía | Voz en directo y caja de texto, con botón de cámara para escanear comida. Sin clave, solo pide la clave. Panel «Recuerdos»: perfil (nombre, peso, estatura, creatina), rutina semanal, notas y entrenos. Panel «Conexión y clave»: proveedor (Gemini u OpenAI), claves y estado. La charla se guarda en el teléfono; Nuevo chat la borra tras confirmar. |
 | `#/settings` | Ajustes | Cinco grupos: Preferencias (Aspecto, descanso, recordatorios de agua), Asistente Bía (Recuerdos y Conexión), Datos y respaldo, Aplicación (instalar) y Zona de riesgo (borrar todo). |
 | `#/appearance` | Aspecto e inicio | Modo de pantalla (oscuro, claro o sistema), color de acento (amarillo, azul o rosado) y vista del disco de creatina en Inicio (completo o compacto al tomar). |
@@ -161,7 +161,7 @@ El respaldo es un JSON `{ app: "brother-ft", schema: 1, exportedAt, data }`. Al 
 
 Aviso de respaldo (`js/utils/backup-nudge.js`): al abrir Inicio o al terminar un entreno, si hay al menos un entreno cerrado y nunca respaldó, o el último respaldo tiene ≥7 días, o hay ≥5 entrenos cerrados desde entonces. Copy: «Asegura tus PRs». No más de una vez al día (`backupNudgeDay`).
 
-Toasts (`#toast`): píldora elevada con borde amarillo completo (look clásico Bía). `toast(msg, { tone: 'danger' })` cambia el borde a rojo; `ok`/`warn` comparten el mismo look.
+Toasts (`#toast`): píldora flotante adaptativa centrada sobre la isla (`--surface-elevated`, borde neutro `--line-strong`, desenfoque 12 px) con icono por tono (`ok` verde, `warn` acento, `danger` rojo con borde `--red`). Tocarla la cierra al instante; los avisos cortos duran 2,6 s y los largos o con botón de acción, 4,2–4,8 s.
 
 ## Entrenamiento
 
@@ -220,7 +220,7 @@ Corregir un ejercicio del atleta cambia el nombre y el grupo del mismo id: el hi
 
 ## Creatina
 
-Cada toma es una fila de `supplements` con `tipo: "creatina"`. Registrar hoy es un toque. Quitar la toma de hoy (Inicio o Creatina) pide confirmación fuerte («Sí, quitar hoy») porque rompe racha y cancela el agua; borrar una toma vieja en la lista es confirmación más suave. En `#/creatine` el disco muestra `% sat` como señal secundaria bajo «5 g hoy» (el CTA sigue siendo Registrar/Tomada); el above-the-fold es disco + racha + calendario; stats/saturación/ciencia van en «Progreso y ciencia». Un día solo cuenta una toma; la ficha retroactiva no deja añadir otra si ese día ya tiene. La saturación es un modelo simple, no un análisis de laboratorio: 28 días con toma cuentan como saturación, un día saltado no vacía el depósito, y por encima de eso la fase pasa a mantenimiento. La racha no se rompe el mismo día si todavía no se tomó: cuenta desde ayer.
+Cada toma es una fila de `supplements` con `tipo: "creatina"`. Registrar hoy es un toque desde el disco de Inicio (`#/`) o desde el chip de cabecera de `#/creatine`. Quitar la toma de hoy (desde Inicio, el chip o el día de hoy en el calendario) pide confirmación fuerte («Sí, quitar hoy») con el detalle de dosis y hora porque rompe racha y cancela el agua; quitar una toma pasada desde el calendario muestra su fecha, dosis y hora y pide confirmación suave. `#/creatine` agrupa la saturación muscular (fase, porcentaje, días efectivos de 28 y barra) junto a la tira de racha, 7 y 30 días en una sola tarjeta, seguida del calendario mensual interactivo como único registro visual de tomas (resumen del mes y total, tocar un día vacío añade 5 g, tocar uno tomado confirma para quitarlo, más el pliegue «Añadir toma pasada» para dosis personalizadas o fechas antiguas) y la guía científica. Un día solo cuenta una toma; la ficha retroactiva no deja añadir otra si ese día ya tiene. La saturación es un modelo simple, no un análisis de laboratorio: 28 días con toma en la ventana de 28 días cuentan como saturación (`<7` días efectivos = inicio, `7–13` = cargando, `14–27` = saturando, `28` = mantenimiento), un día saltado no vacía el depósito, y por encima de eso la fase pasa a mantenimiento. La racha no se rompe el mismo día si todavía no se tomó: cuenta desde ayer.
 
 La ciencia que la pantalla explica, y que no hay que contradecir en los textos: sin carga, 3–5 g al día saturan en unas cuatro semanas; con carga, unos 20 g al día durante 5–7 días y luego mantenimiento. La forma de referencia es el monohidrato.
 

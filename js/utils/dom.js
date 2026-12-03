@@ -1,3 +1,5 @@
+import { icons } from './icons.js';
+
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
@@ -44,23 +46,55 @@ export function changes(root, handlers) {
 }
 
 let toastTimer;
-/** @param {'ok'|'warn'|'danger'} [opts.tone] warn se ve como el toast clásico; danger usa borde rojo. */
-export function toast(msg, { actionLabel, onAction, ms = 4000, tone = 'ok' } = {}) {
+const TOAST_SHORT_MS = 2600;
+const TOAST_LONG_MS = 4200;
+const TOAST_ACTION_MS = 4800;
+const TOAST_WIDE_CHARS = 44;
+
+/** @param {'ok'|'warn'|'danger'} [opts.tone] ok = check verde, warn = aviso acento, danger = alerta roja. */
+export function toast(msg, { actionLabel, onAction, ms, tone = 'ok' } = {}) {
   const el = document.getElementById('toast');
-  const hide = () => { el.hidden = true; };
-  el.className = tone === 'danger' ? 'toast toast--danger' : 'toast';
+  if (!el) return;
+  const text = String(msg ?? '');
+  const wide = Boolean(actionLabel) || text.length > TOAST_WIDE_CHARS;
+  const duration = ms ?? (actionLabel ? TOAST_ACTION_MS : text.length > TOAST_WIDE_CHARS ? TOAST_LONG_MS : TOAST_SHORT_MS);
+  const hide = () => {
+    clearTimeout(toastTimer);
+    el.hidden = true;
+  };
+
+  el.setAttribute('role', tone === 'danger' ? 'alert' : 'status');
+  el.className = [
+    'toast',
+    tone === 'warn' ? 'toast--warn' : tone === 'danger' ? 'toast--danger' : 'toast--ok',
+    wide ? 'toast--wide' : '',
+  ].filter(Boolean).join(' ');
   el.replaceChildren();
+
+  const iconWrap = document.createElement('span');
+  iconWrap.className = 'toast-icon';
+  iconWrap.setAttribute('aria-hidden', 'true');
+  iconWrap.innerHTML = tone === 'ok' ? icons.check({ size: 14 }) : icons.alert({ size: 14 });
+  el.append(iconWrap);
+
   const span = document.createElement('span');
-  span.textContent = msg;
+  span.className = 'toast-msg';
+  span.textContent = text;
   el.append(span);
+
   if (actionLabel) {
     const b = document.createElement('button');
     b.type = 'button';
+    b.className = 'toast-action';
     b.textContent = actionLabel;
-    b.addEventListener('click', () => { hide(); onAction?.(); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); hide(); onAction?.(); });
     el.append(b);
   }
+
+  el.onclick = hide;
+  el.hidden = true;
+  void el.offsetWidth;
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(hide, ms);
+  toastTimer = setTimeout(hide, duration);
 }

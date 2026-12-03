@@ -1,7 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, startOfWeekISO, parseISO, toISO } from '../js/utils/dates.js';
+import { addDays, startOfWeekISO, parseISO, toISO, formatTime12 } from '../js/utils/dates.js';
 import { toKg, fromKg, LB_PER_KG } from '../js/utils/units.js';
+
+test('formatTime12 convierte 24 h a 12 h en español', () => {
+  assert.equal(formatTime12('00:05'), '12:05 a. m.');
+  assert.equal(formatTime12('01:15'), '1:15 a. m.');
+  assert.equal(formatTime12('12:00'), '12:00 p. m.');
+  assert.equal(formatTime12('13:30'), '1:30 p. m.');
+  assert.equal(formatTime12('15:41'), '3:41 p. m.');
+  assert.equal(formatTime12(''), '');
+});
 
 test('addDays cruza meses y años en fecha local', () => {
   assert.equal(addDays('2026-01-31', 1), '2026-02-01');
