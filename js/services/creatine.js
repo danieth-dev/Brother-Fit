@@ -127,9 +127,10 @@ export function saturationProgress(map, today = todayISO()) {
   const diasEfectivos = Math.min(diasUltimos28, 28);
   const porcentajeSaturacion = Math.min(100, Math.round((diasEfectivos / SATURATION_DAYS) * 100));
 
-  // Determinar fase
+  // Determinar fase según días efectivos en la ventana de 28 días
+  // (<7 días = <25% inicio; 7–13 = 25–49% cargando; 14–27 = 50–99% saturando; 28 = mantenimiento)
   let fase;
-  if (diasTotales < 7 || porcentajeSaturacion === 0) {
+  if (diasEfectivos < 7 || porcentajeSaturacion === 0) {
     fase = 'inicio';
   } else if (porcentajeSaturacion < 50) {
     fase = 'cargando';

@@ -5,6 +5,18 @@ export const toISO = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() 
 export const todayISO = () => toISO(new Date());
 export const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 
+/** Convierte «HH:MM» (24 h) a «3:41 p. m.» (12 h). */
+export function formatTime12(hm) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '').trim());
+  if (!m) return hm ? String(hm) : '';
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h > 23 || min > 59) return String(hm);
+  const period = h >= 12 ? 'p. m.' : 'a. m.';
+  const h12 = h % 12 || 12;
+  return `${h12}:${pad(min)} ${period}`;
+}
+
 export const parseISO = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 export const addDays = (iso, n) => { const d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d); };
 

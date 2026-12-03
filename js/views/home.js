@@ -6,7 +6,7 @@ import { scheduleAfterCreatine, cancelWaterReminders } from '../services/water-r
 import { delegate, toast, esc, fmtNum, go } from '../utils/dom.js';
 import { formatLong, formatMedium, todayISO, startOfWeekISO, addDays, formatDuration } from '../utils/dates.js';
 import { icons } from '../utils/icons.js';
-import { creatinePlate } from '../utils/components.js';
+import { creatinePlate, creatineConfirmHtml } from '../utils/components.js';
 import { weightUnit, fmtVolume } from '../utils/units.js';
 import { maybePromptBackup } from '../utils/backup-nudge.js';
 import { askConfirm } from '../utils/confirm-sheet.js';
@@ -80,21 +80,15 @@ export async function render(el) {
   const unidad = weightUnit();
   const totalTrabajo = (week.efectivas || 0) + (week.faciles || 0) + (week.sinEsfuerzo || 0);
 
-  const estadoCreatina = cr.tomadaHoy
-    ? `${cr.hoy.count} toma${cr.hoy.count > 1 ? 's' : ''} (${fmtNum(cr.hoy.gramos)} g)`
-    : 'toca el disco para registrar';
+  const today = todayISO();
+  const todayIntake = cr.intakes.find((i) => i.fecha === today);
+  const takenTime = todayIntake?.hora || '';
 
   const rachaStr = cr.racha === 0
-    ? 'Sin racha activa'
+    ? 'Sin racha'
     : cr.racha === 1
     ? '1 día de racha'
     : `${cr.racha} días de racha`;
-
-  const satMsg = cr.saturacion.fase === 'mantenimiento'
-    ? 'Saturación completa'
-    : cr.saturacion.porcentajeSaturacion === 0
-    ? 'Inicia el protocolo'
-    : `${cr.saturacion.porcentajeSaturacion}% saturado`;
 
   el.innerHTML = `
     <header class="page-head">
@@ -109,20 +103,12 @@ export async function render(el) {
 
     <!-- ═══ DISCO OLÍMPICO HERO: CREATINA DIARIA ═══ -->
     ${creatinePlate(cr, g, 'creatine', `
-      <div class="home-creatine-status">
-        <span class="home-creatine-dot ${cr.tomadaHoy ? 'is-taken' : ''}" aria-hidden="true"></span>
-        <span class="home-creatine-state">${cr.tomadaHoy ? 'Tomada hoy' : 'Pendiente hoy'}</span>
-        <span class="home-creatine-hint">· ${esc(estadoCreatina)}</span>
-      </div>
-      <div class="home-creatine-chips">
-        <span class="home-chip">${esc(rachaStr)}</span>
-        <span class="home-chip">${esc(satMsg)}</span>
-        <span class="home-chip">${cr.dias7}/7 últimos 7 días</span>
-      </div>
-    `)}
-    <p class="home-creatine-more">
-      <a href="#/creatine">Ver creatina ${icons.chevronRight({ size: 16 })}</a>
-    </p>
+      <a class="home-creatine-link" href="#/creatine">
+        <span class="home-creatine-streak ${cr.racha > 0 ? 'is-active' : ''} num">${esc(rachaStr)}</span>
+        <span class="home-creatine-sep" aria-hidden="true">·</span>
+        <span class="home-creatine-cta">Ver creatina ${icons.chevronRight({ size: 15 })}</span>
+      </a>
+    `, { showSat: true, takenTime })}
 
     <!-- ═══ TARJETA DE ENTRENAMIENTO DE HOY ═══ -->
     <div class="home-workout-card">
@@ -218,7 +204,7 @@ export async function render(el) {
       if (cr.tomadaHoy) {
         const ok = await askConfirm({
           title: '¿Quitar la toma de hoy?',
-          body: 'Vas a romper la racha y cancelar el aviso de agua.',
+          bodyHtml: creatineConfirmHtml(cr.intakes, todayISO(), 'Si la quitas, se rompe la racha y se cancela el aviso de agua.'),
           confirmLabel: 'Sí, quitar hoy',
         });
         if (!ok) return;

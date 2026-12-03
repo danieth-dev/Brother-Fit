@@ -46,6 +46,18 @@ test('tomas muy viejas con 0 % en 28 días vuelven a fase inicio y fechas futura
   assert.equal(vieja.porcentajeSaturacion, 0);
   assert.equal(vieja.fase, 'inicio');
 
+  const reinicio = saturationProgress(daysMap([
+    { fecha: addDays(HOY, -60), cantidad: 5 },
+    { fecha: HOY, cantidad: 5 },
+  ]), HOY);
+  assert.equal(reinicio.diasEfectivos, 1);
+  assert.equal(reinicio.porcentajeSaturacion, 4);
+  assert.equal(reinicio.fase, 'inicio');
+
+  const cargando = saturationProgress(daysMap(dias(7)), HOY);
+  assert.equal(cargando.porcentajeSaturacion, 25);
+  assert.equal(cargando.fase, 'cargando');
+
   const futura = saturationProgress(daysMap([{ fecha: addDays(HOY, 2), cantidad: 5 }]), HOY);
   assert.equal(Number.isNaN(futura.consistencia28), false);
   assert.equal(futura.diasTotales >= 1, true);

@@ -117,8 +117,8 @@ components:
   toast:
     backgroundColor: "{colors.surface-elevated}"
     textColor: "{colors.text}"
-    rounded: "{rounded.md}"
-    padding: "15px 18px"
+    rounded: "{rounded.full}"
+    padding: "10px 16px 10px 12px"
 ---
 
 # Bía — sistema visual
@@ -127,7 +127,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 3 de diciembre de 2026 (caché `v230`).
+Última revisión: 3 de diciembre de 2026 (caché `v231`).
 
 ## 1. Idea
 
@@ -162,7 +162,7 @@ Todo color sale de un token de `css/tokens.css`. Un componente nunca escribe un 
 | `--primary-hover` / `--primary-active` | `#f5dc00` / `#d6c000` | Respuesta al tocar. |
 | `--primary-ink` / `--yellow-ink` | `#07080a` | Texto e iconos **sobre** el acento. |
 | `--yellow-dim` | acento al 12 % | Chips de aviso, halos de foco. |
-| `--primary-glow` | `0 0 24px` acento al 22 % | Solo en el aviso (toast). |
+| `--primary-glow` | `0 0 24px` acento al 22 % | Reservado en tokens (los avisos usan sombra neutra `--shadow-lg`). |
 | `--accent-faint` | acento al 6 % (`color-mix`) | Fondos muy suaves: hover de botones discontinuos, tarjeta objetivo. |
 | `--line-accent-strong` | acento al 45 % (`color-mix`) | Borde del primario y bordes de aviso marcados. |
 | `--focus-ring` | `0 0 0 3px` acento al 22 % | Halo de foco de campos y botones de hoja. |
@@ -287,7 +287,7 @@ Todo `font-size` de `css/components/` usa un token de la escala; el único valor
 
 La isla de navegación usa 28 px por fuera y 22 px en cada pestaña.
 
-Profundidad con sombras neutras de contacto, nunca de color: `--shadow-sm` (filas y tarjetas), `--shadow-md` (hover del primario), `--shadow-lg` (isla, cápsula del descanso, hojas, avisos). La única luz de color es `--primary-glow`, y solo en el aviso.
+Profundidad con sombras neutras de contacto, nunca de color: `--shadow-sm` (filas y tarjetas), `--shadow-md` (hover del primario), `--shadow-lg` (isla, cápsula del descanso, hojas, avisos).
 
 ## 6. Movimiento
 
@@ -337,10 +337,10 @@ Los archivos se cargan en orden numérico y **ese orden es la cascada**: una reg
 | Hoja inferior | `.picker-sheet` y similares | Panel `--surface` de hasta 560 px, esquinas superiores `--r-xl`, barrita de 44×5 px, vive en `document.body`. Confirmaciones con `js/utils/confirm-sheet.js`. |
 | Segmento | `.seg` + `.seg-thumb` | Fondo `--surface`, padding 4 px, `--r-md`; la opción activa es una pastilla `--primary` que se arrastra. |
 | Isla de navegación | `.tabbar` | Flotante abajo, `--surface-elevated`, borde `--line-strong`, desenfoque 12 px. Pestaña activa en `--primary`. Se oculta dentro de la pantalla de la asistente. |
-| Aviso | `#toast` | Píldora `--surface-elevated` con borde `--primary` completo y `--primary-glow`. `tone: 'danger'` cambia el borde a `--red`. |
+| Aviso | `#toast` | Píldora flotante adaptativa (`width: max-content`, `--r-full`, o `--r-lg` en textos largos/con acción) de la misma familia que la isla: `--surface-elevated`, borde neutro `--line-strong`, desenfoque 12 px y `--shadow-lg` (sin brillo de color). Lleva icono semántico a la izquierda (`ok` verde, `warn` acento, `danger` rojo con borde `--red`), cierra al tocar y dura ~2,6 s en avisos cortos (4,2–4,8 s en largos o con acción). |
 | Fila y tarjeta | `.row`, `.form-card`, `.recent-workout-card` | `--surface`, `--r-xl` (16 px en recientes), `--shadow-sm`, sin borde salvo en recientes. |
 | Chip | `.chip`, `.chip-ok`, `.chip-warn` | Píldora de 12 px; verde para hecho, acento para aviso. |
-| Disco de creatina | `.plate` | Disco olímpico: aros concéntricos del acento (`--c`) sobre ranuras oscuras, hasta 248 px. `.plate.done` cambia `--c` a `--green`. Versión compacta en Inicio según ajuste. |
+| Disco de creatina | `.plate` | Disco olímpico en Inicio: aros concéntricos del acento (`--c`) sobre ranuras oscuras, hasta 248 px. Integra estado (`Registrar`/`✓ Tomada`), dosis y hora en 12 h (`5 g · 3:41 p. m.`) y `% saturado`; `.plate.done` cambia `--c` a `--green`. Debajo lleva una sola píldora táctil `.home-creatine-link` con la racha y el acceso «Ver creatina ›». |
 | Serie por tiempo | `.workout-input-card` (Tiempo), `[data-action="stopwatch"]` | La tarjeta de Repeticiones con «Tiempo», cifra «0:45» y pasos de 5 s; debajo, «Cronometrar» como `btn btn-outline btn-block` (el mismo de «Terminar sesión») con el reloj, que pasa a «Detener · 0:32» con el icono `stop`. Los botones de esfuerzo dicen 0 · 5 s · 10 s · 15 s · 20 s+. Sin componentes nuevos. |
 | Récords de peso corporal | `.pr-grid`, `.pr-grid--2`, `.pr-note` | Las mismas tarjetas de récord con otros datos: reps en una serie, reps en una sesión o peso añadido, y carga estimada. Sin lastre ni carga estimable quedan dos tarjetas (`.pr-grid--2`). Debajo, `.pr-note` en `--muted` explica cómo se estima la carga. Entreno no cambia de diseño en peso corporal: solo el texto («Peso corporal», «+10 kg»). |
 | Lo habitual | `.habitual-card` (`13-progreso.css`) | Franja de Progreso entre la tarjeta del ejercicio y los récords: `--surface` con borde `--line-accent-strong`, `--r-lg`. Etiquetas `--fs-2xs` en mayúsculas («Hoy» en `--primary`, «Tu habitual» en `--muted`), cifras `--fs-2xl` tabulares. Con hoy, dos columnas separadas por `--line`. El aviso de bajada va debajo tras una línea `--line`: frase en `--text` y consuelo en `--muted`, sin rojo ni icono de alarma. |
@@ -354,7 +354,7 @@ Los archivos se cargan en orden numérico y **ese orden es la cascada**: una reg
 | Anillo de calorías | `.meal-ring-svg`, `.home-food-ring` | SVG con trazo verde sobre `--line`; cifra central en `--text`. |
 | Estado vacío | `.empty` y variantes | Texto `--muted` centrado y una sola acción primaria. |
 | Reportar respuesta | `.agent-bubble-actions`, `.agent-bubble-report`, `.agent-bubble-bot.is-reported` | Al tocar una burbuja de Bía aparece una píldora de 44 px con bandera; una burbuja reportada queda con borde discontinuo y texto `--muted`. La hoja usa las clases `.picker-*`. |
-| Barra de progreso | `.creatine-sat-fill`, `.home-food-protein-fill`, `.meals-macro-fill--*` | Ancho con `style="--pct: N%"`; color por token (`--green`, `--macro-proteina`, `--macro-carbos`, `--macro-grasa`). |
+| Barra de progreso | `.creatine-sat-fill`, `.home-food-protein-fill`, `.meals-macro-fill--*` | Ancho con `style="--pct: N%"`; color por token (`--primary` en saturación en curso y `--green` en `.is-full`/mantenimiento; `--green`, `--macro-proteina`, `--macro-carbos`, `--macro-grasa` en Comidas). |
 | Dato sin definir | `.agent-rec-value.is-empty`, `.agent-rec-day-text.is-empty` | «Sin definir» o «Descanso» en `--text-dim`, peso 500: el atleta ve que falta y nada se inventa. |
 
 ## 9. Accesibilidad
