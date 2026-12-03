@@ -26,7 +26,7 @@ function pair(d, cx) {
 
 /* Silueta atlética completa (proporción 8 cabezas, y: 24..282). */
 const BODY_SILHOUETTE =
-  'M0,24 C7.5,24 10.5,30 10,39 C9.5,46 6.5,51.5 5.5,53 L6.5,59 ' +
+  'M0,24 C7.5,24 10.4,29.5 10,38.5 C9.8,43.5 9,47.5 7.2,50.5 C6.2,52 5.4,53 5.5,54 L6.5,59 ' +
   'C13,61.5 22,64.5 29.5,67 C35.5,69.5 38.5,75.5 38.5,83.5 C38.5,89 37,93.5 37.5,98 ' +
   'C39.5,106 41.5,114.5 42.5,122.5 C45.5,132 48,144 49,157.5 ' +
   'C51.5,162 53,167.5 52,174 C51.5,177.5 49,179 47.5,176.5 L45.5,170 L43.5,158.5 ' +
@@ -46,7 +46,7 @@ const BODY_SILHOUETTE =
   'C-37.5,134 -40.5,146 -43.5,158.5 L-45.5,170 L-47.5,176.5 C-49,179 -51.5,177.5 -52,174 ' +
   'C-53,167.5 -51.5,162 -49,157.5 C-48,144 -45.5,132 -42.5,122.5 ' +
   'C-41.5,114.5 -39.5,106 -37.5,98 C-37,93.5 -38.5,89 -38.5,83.5 C-38.5,75.5 -35.5,69.5 -29.5,67 ' +
-  'C-22,64.5 -13,61.5 -6.5,59 L-5.5,53 C-6.5,51.5 -9.5,46 -10,39 C-10.5,30 -7.5,24 0,24 Z';
+  'C-22,64.5 -13,61.5 -6.5,59 L-5.5,54 C-5.4,53 -6.2,52 -7.2,50.5 C-9,47.5 -9.8,43.5 -10,38.5 C-10.4,29.5 -7.5,24 0,24 Z';
 
 /* Zonas anatómicas frontales (mitad derecha x >= 0, espejadas en ambos lados). */
 const FRONT_ZONES = [
@@ -71,7 +71,9 @@ const FRONT_ZONES = [
   ['braquial',
     'M35.2,96.5 C37.2,102.5 39.2,111.5 40.5,120.5 L38.5,121 C37.4,113 36,104.5 34.5,98.5 Z'],
   ['braquiorradial',
-    'M40.5,122.5 C43.5,129 45.8,139.5 47.2,150.5 L43.2,151 C41.2,140.5 39,131 36.8,123.5 Z'],
+    'M42.2,123.5 C44.5,130.5 46.5,140 47.6,151 L45.2,151.4 C43.6,141 41.8,131.5 39.2,124 Z'],
+  ['flexores-antebrazo',
+    'M38.6,124.5 C41.2,131.5 43.2,141 44.6,151.4 L42.5,151.8 C40.6,141.5 38.4,132.5 35.6,125 Z'],
   // Serrato anterior (digitaciones laterales bajo el pectoral)
   ['serrato',
     'M24.5,95.5 L19.5,99.5 L20,103.5 L25.2,100.5 Z M24.8,102 L19.8,105.5 L20.2,109.5 L24.5,107 Z M24,108.5 L19.8,111.5 L20,115 L23.4,113 Z'],
@@ -94,13 +96,15 @@ const FRONT_ZONES = [
     'M15.8,159.5 C18.5,165 19.5,179.5 19.2,196 C18.8,204.5 17.5,211 16,213.5 C14.5,211 13.4,204 13,195 C12.5,179 13.5,165 15.8,159.5 Z'],
   ['aductores',
     'M4.8,159 C8.5,160.5 11.8,165 12.6,173.5 C12.4,181.5 11.2,189 9.4,194 C7.8,185 6.4,174 4.8,159 Z'],
+  ['tibial-anterior',
+    'M13,227.5 C15.6,226.2 19,226.8 21.2,229.2 C22.4,236.8 21.4,247 18.8,255.8 C16.8,256.6 14.6,255.6 13.4,251 C12.4,243.2 12.3,234.5 13,227.5 Z'],
 ];
 
 /* Zonas anatómicas posteriores. */
 const BACK_ZONES = [
   // Trapecio (superior, medio e inferior en diamante real)
   ['trapecio-superior',
-    'M0,55.5 C4.5,56 7.5,58.5 11.5,61 C18,64 24,66 28,67.5 C22.5,70.5 15,71.5 0,70 C-15,71.5 -22.5,70.5 -28,67.5 C-24,66 -18,64 -11.5,61 C-7.5,58.5 -4.5,56 0,55.5 Z', false, true],
+    'M0,56.5 C3.4,56.8 5,58.5 6.8,60.5 C12.5,62.8 20.5,65.2 26.5,67.5 C21.5,70.2 14.5,71.2 0,70 C-14.5,71.2 -21.5,70.2 -26.5,67.5 C-20.5,65.2 -12.5,62.8 -6.8,60.5 C-5,58.5 -3.4,56.8 0,56.5 Z', false, true],
   ['trapecio-media',
     'M0,71 C11,71.5 19,72.5 22.5,75.5 C21,80.5 18.5,84.5 14,87 C9.5,88 4.5,88 0,88 C-4.5,88 -9.5,88 -14,87 C-18.5,84.5 -21,80.5 -22.5,75.5 C-19,72.5 -11,71.5 0,71 Z', false, true],
   ['trapecio-inferior',
@@ -134,17 +138,23 @@ const BACK_ZONES = [
     'M28.2,92.5 C30.8,93 32.8,95 33.8,98.5 C35,105 36.2,112.5 36.6,119.5 C34.5,119.5 32.5,115.5 31,109.5 C29.2,102.5 27.8,97 28.2,92.5 Z'],
   ['triceps-lateral',
     'M34.2,94.5 C36.5,96 38.2,100.5 39.6,108.5 C40.5,114 41.2,118.5 40.8,121.5 C38.8,121.2 37.5,117 36.4,110 C35.5,103.5 34.4,98.5 34.2,94.5 Z'],
-  // Glúteo mayor (curvo y encajado dentro del contorno pélvico)
+  ['extensores-antebrazo',
+    'M42.2,123.5 C44.6,130.5 46.6,140 47.6,151.2 L42.8,151.8 C40.8,141.5 38.5,132 35.8,124.8 Z'],
+  // Glúteo mayor (curvo y encajado dentro del contorno pélvico y pliegue glúteo)
   ['gluteo-mayor',
-    'M1.6,144 C9,142.8 17.5,144.2 22.2,148.5 C25.2,154.5 25.4,163.5 22.6,170 C17.2,173.8 9,173.8 1.6,169 Z'],
+    'M1.6,144 C9,142.8 17.5,144.2 22.2,148.5 C25.2,154.5 25.4,163.5 22.6,170 C17.5,173.4 11,173.2 7.2,169.5 C5.4,163.5 3.6,158.8 1.6,157.5 Z'],
   // Isquiotibiales (bíceps femoral + semitendinoso)
   ['isquiotibiales',
     'M7.5,174.5 C13,176.5 19.5,175.5 23.8,172.5 C25.2,184 24.2,199 21.8,212.5 C18.5,213 14.5,212.5 11.8,211.5 C10.2,199 8.8,186.5 7.5,174.5 Z'],
+  ['gemelos',
+    'M13,226.5 C15.4,224.8 19,224.8 21.2,227.2 C22.5,235.2 21.5,245.8 18.6,254.2 C16.5,255 14.6,253.8 13.4,249.5 C12.3,242.2 12.3,233.8 13,226.5 Z'],
 ];
 
-/* Silueta atlética de perfil (mirando a la derecha +x, misma altura y: 24..282). */
+/* Silueta atlética de perfil (mirando a la derecha +x, perfil clásico griego, y: 24..282). */
 const SIDE_SILHOUETTE =
-  'M-1,24 C5.5,24 9.5,28.5 9.8,35.5 C10,41 9.2,46.5 7.4,50 C6,52.2 4.4,52.8 4.2,55.5 L4.8,61.5 ' +
+  'M-1.5,23.5 C4.2,23.5 8.4,26.8 9.2,32 L9.4,35.2 L11.6,40.5 C11.8,41.3 10.6,41.9 9.3,41.9 ' +
+  'L9.9,43.7 L9.1,44.7 L9.7,45.9 C9.2,46.6 9.1,47.2 9.8,48.4 C10.1,49.8 9.2,51 7.6,51.2 ' +
+  'L4.8,51.6 C4.3,52.4 4.2,54 4.2,56 L4.8,61.5 ' +
   'C8.5,64 13.5,66.5 16.5,71.5 C19.5,77 19.8,85.5 17.8,92.5 ' +
   'C16.2,97 14.2,99.5 14.8,106.5 C15.4,114.5 15.2,124.5 14.5,134 C14.2,140.5 15.2,147 15.5,155 ' +
   'C16.5,168.5 16.2,185 13.8,201 C12.5,209.5 11.5,216.5 11.5,221.5 C11.5,225 10.2,229.5 9.5,236.5 ' +
@@ -152,7 +162,7 @@ const SIDE_SILHOUETTE =
   'L-7.5,282 C-10,282 -10.5,279 -9.5,275 L-7.5,266.5 C-10.5,257.5 -13.8,246.5 -13.5,235 ' +
   'C-13.2,228 -11,222 -10,217 C-12.5,204.5 -15,190 -15.2,174.5 C-18.8,167.5 -19.8,156.5 -17.5,146.5 ' +
   'C-15.5,139.5 -12.2,134.5 -11.5,127.5 C-10.8,119.5 -13.2,110 -15,99.5 C-16.8,89.5 -16.5,78 -13.5,70 ' +
-  'C-11,64 -7.5,61 -6.2,55.5 L-6.4,51 C-9.2,48 -11,42 -10.8,35 C-10.5,28 -6.5,24 -1,24 Z';
+  'C-11,64 -7.5,61 -6.2,55.5 L-6.4,50.5 C-9.8,47.5 -11.8,41.5 -11.4,34.5 C-11,27.2 -7,23.5 -1.5,23.5 Z';
 
 /* Contorno del brazo en vista lateral (superpuesto al torso para mostrar deltoides, bíceps y tríceps). */
 const SIDE_ARM_SILHOUETTE =
@@ -161,8 +171,8 @@ const SIDE_ARM_SILHOUETTE =
   'L4.2,165 L2.5,152.5 C-0.5,142 -3.2,131.5 -5.2,122.5 C-8.2,114.5 -11,104.5 -11.2,94 ' +
   'C-11.8,86.5 -12.2,78 -10.2,72.5 C-8.5,68 -5.5,66.5 -1.5,66.5 Z';
 
-/* Zonas anatómicas de perfil (no espejadas, single=true). */
-const SIDE_ZONES = [
+/* Zonas anatómicas de perfil: torso/pierna (bajo el brazo) y brazo (encima). */
+const SIDE_TORSO_ZONES = [
   // Torso en perfil (bajo el brazo)
   ['pec-clavicular',
     'M6.2,69 C10.5,69.5 14.5,71.2 16.8,74.8 L10.2,77.5 C8.8,74.2 7.2,71.5 6.2,69 Z', false, true],
@@ -171,13 +181,13 @@ const SIDE_ZONES = [
   ['pec-abdominal',
     'M8.5,87.8 C11.2,90.5 14.5,91.8 17.4,90.8 C16.6,93.8 14.8,95.8 11.8,95.8 C9.8,94.2 8.8,91.5 8.5,87.8 Z', false, true],
   ['trapecio-superior',
-    'M-6.2,57.5 C-9.2,61.5 -12.2,65.5 -13.5,70.5 L-7.5,70.5 C-5.5,66.5 -4.2,62 -6.2,57.5 Z', false, true],
+    'M-6.2,57.5 C-8.2,61.8 -11,65.8 -12.6,70.5 L-7.5,70.5 C-5.5,66.5 -4.2,62 -6.2,57.5 Z', false, true],
   ['serrato',
-    'M7.8,96.5 L13.8,98 L13.2,102.2 L7.2,100.5 Z M7.2,102.5 L13.4,104.2 L12.8,108.2 L6.8,106.5 Z M6.6,108.5 L12.8,110.2 L12.2,114 L6.2,112.5 Z', false, true],
+    'M5.4,96.5 L10.2,98 L9.8,102.2 L5.0,100.5 Z M5.0,102.5 L9.9,104.2 L9.5,108.2 L4.6,106.5 Z M4.6,108.5 L9.5,110.2 L9.1,114 L4.2,112.5 Z', false, true],
   ['dorsal-ancho',
-    'M-14.2,86.5 C-11.2,89 -8.2,91.5 -4.2,93.5 C-3.8,104.5 -4.5,116.5 -7.2,126.5 C-10.5,125 -13,115.5 -14.5,103.5 C-15.2,96.5 -15,91 -14.2,86.5 Z', false, true],
+    'M-13.8,86.5 C-11,89 -8,91.5 -4.2,93.5 C-3.8,104.5 -4.5,116.5 -7.2,126.5 C-9.8,124.8 -11.4,115.5 -13.2,103.5 C-14.4,96.5 -14.4,91 -13.8,86.5 Z', false, true],
   ['erector',
-    'M-12.5,117.5 C-9.5,119 -8.2,124.5 -8.5,131.5 C-8.8,136.5 -10.2,140.5 -12.8,142 C-13.8,136.5 -13.5,126.5 -12.5,117.5 Z', false, true],
+    'M-11.2,117.5 C-8.8,119 -7.8,124.5 -8.2,131.5 C-8.5,136.5 -9.8,140.5 -12.2,142 C-12.4,136.5 -11.2,126.5 -11.2,117.5 Z', false, true],
   ['recto-abdominal',
     'M9.8,98.5 C12.5,99.5 14.2,104 14.6,110.5 L9.8,110.5 Z ' +
     'M9.8,112.2 L14.8,112.2 C15,117.5 14.8,122 14.4,125.5 L9.8,125.5 Z ' +
@@ -193,7 +203,12 @@ const SIDE_ZONES = [
     'M-1.5,161.5 C2.5,160.5 5.8,163.5 6.2,172 C6.6,184.5 7.2,199.5 8.2,212.5 C4.5,213.5 0.5,212 -1.8,208.5 C-2.5,194.5 -2.2,176.5 -1.5,161.5 Z', false, true],
   ['isquiotibiales',
     'M-14.2,173.5 C-10.5,174.5 -5.5,173.5 -2.2,171 C-1.8,184.5 -2.2,199.5 -3.2,212.5 C-6.8,212.5 -9.8,210.5 -11.2,205.5 C-13.2,195 -14.2,184 -14.2,173.5 Z', false, true],
-  // Brazo en perfil (deltoides 3 cabezas + bíceps + braquial + tríceps + braquiorradial)
+  ['gemelos',
+    'M-11,226.5 C-8.2,225 -4.6,226 -2.8,229.8 C-1.8,237.5 -2.8,247.2 -5.8,255 C-8.6,255 -11.2,250.8 -12.2,243.5 C-12.7,236.8 -12.2,230.2 -11,226.5 Z', false, true],
+];
+
+const SIDE_ARM_ZONES = [
+  // Brazo en perfil (deltoides 3 cabezas + bíceps + braquial + tríceps + antebrazo)
   ['deltoides-anterior',
     'M2.8,68 C6.8,68.8 9.8,73.5 9.6,80.5 C9.2,85.2 7.5,88.8 5.2,90.5 C4.2,85 4.2,76.5 2.8,68 Z', false, true],
   ['deltoides-lateral',
@@ -207,10 +222,14 @@ const SIDE_ZONES = [
   ['triceps-lateral',
     'M-7.5,91.5 C-4.8,91.5 -2.5,93.8 -1.8,98.5 C-1.2,105.5 -1.6,113.5 -2.8,119.5 C-5.5,119 -7.2,114 -8.2,107 C-8.8,100.5 -8.5,95 -7.5,91.5 Z', false, true],
   ['triceps-larga',
-    'M-10.5,90.5 C-9.2,90.5 -8.2,91.2 -7.4,92.5 C-8.4,98.5 -8.2,106.5 -6.8,114.5 L-8.6,115.5 C-10.5,108.5 -11.4,99.5 -10.5,90.5 Z', false, true],
+    'M-10.2,90.5 C-9,90.5 -8.1,91.2 -7.4,92.5 C-8.4,98.5 -8.2,106.5 -6.2,114 L-7.2,114.5 C-9.4,107.8 -10.6,99.5 -10.2,90.5 Z', false, true],
   ['braquiorradial',
     'M-0.8,121.5 C1.8,121.5 4.2,125 6.2,132.5 C7.6,138.5 8.4,145 8.2,149.5 L4.2,149 C2.4,141.5 0.6,133 -1.2,124.5 Z', false, true],
+  ['extensores-antebrazo',
+    'M-4.2,124 C-2.6,131.5 -0.4,141 2.2,150.2 L3.8,149.5 C1.9,141 0.2,132.5 -1.4,124.5 Z', false, true],
 ];
+
+const SIDE_ZONES = [...SIDE_TORSO_ZONES, ...SIDE_ARM_ZONES];
 
 const FRONT_IDS = new Set(FRONT_ZONES.map((z) => z[0]));
 const SIDE_IDS = new Set(SIDE_ZONES.map((z) => z[0]));
@@ -230,6 +249,8 @@ const ZONE_LABELS = {
   'biceps': 'Bíceps braquial',
   'braquial': 'Braquial',
   'braquiorradial': 'Braquiorradial',
+  'flexores-antebrazo': 'Flexores del antebrazo',
+  'extensores-antebrazo': 'Extensores del antebrazo',
   'serrato': 'Serrato anterior',
   'recto-abdominal': 'Recto abdominal',
   'oblicuos': 'Oblicuos',
@@ -237,6 +258,8 @@ const ZONE_LABELS = {
   'cuadriceps': 'Cuádriceps (vastos)',
   'recto-femoral': 'Cuádriceps · recto femoral',
   'aductores': 'Aductores',
+  'tibial-anterior': 'Tibial anterior',
+  'gemelos': 'Gastrocnemio y sóleo',
   'trapecio-superior': 'Trapecio · porción superior',
   'trapecio-media': 'Trapecio · porción media',
   'trapecio-inferior': 'Trapecio · porción inferior',
@@ -253,14 +276,63 @@ const ZONE_LABELS = {
   'isquiotibiales': 'Isquiotibiales',
 };
 
-/* Contornos anatómicos pasivos (clavículas, antebrazos, rodillas, gemelos, columna). */
+/* Escultura facial clásica (planos de luz y sombra estilo estatua griega, sin rasgos caricaturescos). */
+function classicalHead(cx, view) {
+  if (view === 'frontal') {
+    return `
+      <g class="anat-sculpture" aria-hidden="true">
+        <g class="anat-sculpt-shadow">
+          ${pair('M1.6,35.6 C3.8,35.2 6.6,35.6 8.2,36.8 C7.4,38.4 4.8,38.8 2,38.2 Z', cx)}
+          ${pair('M6.8,41 C8.2,43.5 7.4,47.5 4.8,50.2 C6.2,47.2 6.2,44 5.4,42 Z', cx)}
+          <path d="${placePath('M-2.2,42.8 C-1,43.6 1,43.6 2.2,42.8 C1.4,44.1 -1.4,44.1 -2.2,42.8 Z', cx, 1)}"/>
+          <path d="${placePath('M-2.8,45.8 C-1.2,45.2 1.2,45.2 2.8,45.8 C1.6,47 -1.6,47 -2.8,45.8 Z', cx, 1)}"/>
+          <path d="${placePath('M-5.4,51.4 C-2.4,54 2.4,54 5.4,51.4 C4.8,55.2 2.5,57.2 0,57.4 C-2.5,57.2 -4.8,55.2 -5.4,51.4 Z', cx, 1)}"/>
+        </g>
+        <g class="anat-sculpt-light">
+          <path d="${placePath('M-0.9,35.2 L0.9,35.2 L1.3,42.2 L0,42.8 L-1.3,42.2 Z', cx, 1)}"/>
+          ${pair('M3,39.8 C5.2,39.8 7.2,40.8 7.8,42.4 C6.2,42.4 4.2,41.6 3,39.8 Z', cx)}
+          <path d="${placePath('M-1.9,49.2 C-0.8,48.8 0.8,48.8 1.9,49.2 C1.5,51.3 0.8,52.2 0,52.2 C-0.8,52.2 -1.5,51.3 -1.9,49.2 Z', cx, 1)}"/>
+        </g>
+        <g class="anat-sculpt-lines">
+          ${pair('M1.4,35.4 C4,34.8 6.8,35.2 8.4,36.4', cx)}
+          ${pair('M5.4,54.2 C4.2,58 2.4,61.8 1.2,64.8', cx)}
+        </g>
+        <path class="anat-sculpt-jaw" d="${placePath('M-7.6,48.5 C-6.2,51 -4,52.6 -2,53.4 C-0.8,53.9 0.8,53.9 2,53.4 C4,52.6 6.2,51 7.6,48.5', cx, 1)}"/>
+      </g>`;
+  }
+  if (view === 'perfil') {
+    return `
+      <g class="anat-sculpture" aria-hidden="true">
+        <g class="anat-sculpt-shadow">
+          <path d="${placePath('M5.4,35.8 C7.2,35.6 8.8,36 9.4,37 C8.4,38.4 6.6,38.6 5.2,37.8 Z', cx, 1)}"/>
+          <path d="${placePath('M2.2,43.5 C4.2,45.2 4.8,47.8 3.2,49.8 C1.4,49.8 0,48.6 -0.8,47 Z', cx, 1)}"/>
+          <path d="${placePath('M-0.8,49.4 C2,50.4 4.8,51.2 6.8,51.3 L4.6,51.8 C4.2,52.6 4.2,54.2 4.2,55.5 C1.8,54.2 0,52 -0.8,49.4 Z', cx, 1)}"/>
+        </g>
+        <g class="anat-sculpt-light">
+          <path d="${placePath('M8.8,35.4 L10.9,40.4 L9.5,40.8 L7.9,36.2 Z', cx, 1)}"/>
+          <path d="${placePath('M3.2,39.8 C5.4,39.6 7.4,40.4 8,41.8 C6.2,42.2 4.2,41.6 3.2,39.8 Z', cx, 1)}"/>
+          <path d="${placePath('M7.6,47.6 C8.6,47.6 9.4,48.4 9.3,49.6 C8.6,50.4 7.6,50.4 7,49.6 Z', cx, 1)}"/>
+        </g>
+        <g class="anat-sculpt-lines">
+          <path d="${placePath('M5.2,35.3 C7,34.8 8.6,35 9.4,35.6', cx, 1)}"/>
+          <path d="${placePath('M-2.2,37.6 C-0.8,36.8 0,38.2 -0.2,40.6 C-0.4,42.2 -1.6,42.6 -2.2,41.6', cx, 1)}"/>
+          <path d="${placePath('M-1.8,50.2 C0,54.4 1.8,58.8 3.6,62.5', cx, 1)}"/>
+        </g>
+        <path class="anat-sculpt-jaw" d="${placePath('M8.6,50.9 C6,51.2 2.4,50.4 -0.6,48.6 C-1.4,47.6 -1.6,45.6 -1.4,43.4', cx, 1)}"/>
+      </g>`;
+  }
+  return `
+    <g class="anat-sculpture" aria-hidden="true">
+      <g class="anat-sculpt-lines">
+        ${pair('M4.5,49.2 C4.2,52.5 3.4,55.5 2.4,58.5', cx)}
+      </g>
+    </g>`;
+}
+
+/* Contornos anatómicos pasivos (clavículas, rótulas, línea de columna). */
 function passiveGuides(cx, view) {
   if (view === 'frontal') {
     return `
-      <g class="anat-passive-muscles" aria-hidden="true">
-        ${pair('M12.5,227 C15.2,225.5 19.2,226 21.8,228.5 C23.2,236.5 22,247.5 19.2,256.5 C17,257.5 14.5,256.5 13,251.5 C12,243.5 11.8,234.5 12.5,227 Z', cx)}
-        ${pair('M36.5,124.5 C39,131.5 41.5,141.5 43.2,152.5 L40.5,153.5 C38.2,143.5 36.2,134 34.5,125.5 Z', cx)}
-      </g>
       <g class="anat-guides" aria-hidden="true">
         ${pair('M2,65 C10,64.2 19,65.2 26.5,67', cx)}
         ${pair('M14,217.5 C16.5,216 19,217.5 18.8,222 C18,225 15,225 13.8,222 Z', cx)}
@@ -268,18 +340,11 @@ function passiveGuides(cx, view) {
   }
   if (view === 'perfil') {
     return `
-      <g class="anat-passive-muscles" aria-hidden="true">
-        <path d="${placePath('M-11.2,226 C-8.2,224.5 -4.5,225.5 -2.5,229.5 C-1.5,237.5 -2.5,247.5 -5.8,255.5 C-8.8,255.5 -11.5,251 -12.5,243.5 C-13,236.5 -12.5,230 -11.2,226 Z', cx, 1)}"/>
-      </g>
       <g class="anat-guides" aria-hidden="true">
         <path d="${placePath('M6.5,216 C9.5,216 11,218.5 10.5,222.5 C9.5,225 7,225 6,222 Z', cx, 1)}"/>
       </g>`;
   }
   return `
-    <g class="anat-passive-muscles" aria-hidden="true">
-      ${pair('M12.5,226 C15,224 19,224 21.5,226.5 C23,235 22,246 18.8,254.5 C16.5,255.5 14.5,254 13,249.5 C11.8,242 11.8,233.5 12.5,226 Z', cx)}
-      ${pair('M39.5,123.5 C42.8,131 45.2,141.5 46.8,153 L42.8,154 C40.5,143 38.2,133.5 35.8,125 Z', cx)}
-    </g>
     <g class="anat-guides" aria-hidden="true">
       <path d="M${cx},66 L${cx},143"/>
     </g>`;
@@ -315,6 +380,7 @@ const ANATOMY_SVG = `
     </defs>
     <g class="anat-view" data-view="frontal">
       <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
+      ${classicalHead(BODY_CX, 'frontal')}
       ${passiveGuides(BODY_CX, 'frontal')}
       ${FRONT_ZONES.map((z) => renderZoneGroup(z, BODY_CX)).join('')}
       <g class="anat-fibers" aria-hidden="true">
@@ -323,13 +389,15 @@ const ANATOMY_SVG = `
     </g>
     <g class="anat-view" data-view="perfil" hidden>
       <path class="anat-silhouette" d="${placePath(SIDE_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
+      ${classicalHead(BODY_CX, 'perfil')}
       ${passiveGuides(BODY_CX, 'perfil')}
-      ${SIDE_ZONES.slice(0, 13).map((z) => renderZoneGroup(z, BODY_CX)).join('')}
+      ${SIDE_TORSO_ZONES.map((z) => renderZoneGroup(z, BODY_CX)).join('')}
       <path class="anat-silhouette anat-arm-overlay" d="${placePath(SIDE_ARM_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
-      ${SIDE_ZONES.slice(13).map((z) => renderZoneGroup(z, BODY_CX)).join('')}
+      ${SIDE_ARM_ZONES.map((z) => renderZoneGroup(z, BODY_CX)).join('')}
     </g>
     <g class="anat-view" data-view="posterior" hidden>
       <path class="anat-silhouette" d="${placePath(BODY_SILHOUETTE, BODY_CX, 1)}" aria-hidden="true"/>
+      ${classicalHead(BODY_CX, 'posterior')}
       ${passiveGuides(BODY_CX, 'posterior')}
       ${BACK_ZONES.map((z) => renderZoneGroup(z, BODY_CX)).join('')}
     </g>

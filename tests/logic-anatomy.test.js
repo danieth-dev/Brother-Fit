@@ -114,3 +114,103 @@ test('cada músculo listado en principales y secundarios tiene zona real en el S
   assert.equal(face.principal.includes('deltoides-anterior'), false);
   assert.equal(muscleFocus('Jalón a la cara'), 'deltoides · posterior');
 });
+
+function extractSheetConst(src, name) {
+  const m = src.match(new RegExp(`const ${name} =([\\s\\S]*?);\\r?\\n`));
+  assert.ok(m, `Falta constante ${name} en anatomy-sheet.js`);
+  return Function(`return (${m[1]})`)();
+}
+
+function sampleSvgPolys(d, samples = 20) {
+  const tokens = d.match(/[MLCZmlcz]|-?\d+(?:\.\d+)?/g) || [];
+  const polys = [];
+  let cur = [];
+  let cx = 0; let cy = 0; let sx = 0; let sy = 0; let i = 0;
+  const num = () => Number(tokens[i++]);
+  while (i < tokens.length) {
+    const cmd = tokens[i++];
+    if (cmd === 'M') {
+      if (cur.length) polys.push(cur);
+      cx = sx = num(); cy = sy = num();
+      cur = [[cx, cy]];
+    } else if (cmd === 'L') {
+      cx = num(); cy = num();
+      cur.push([cx, cy]);
+    } else if (cmd === 'C') {
+      const x1 = num(); const y1 = num();
+      const x2 = num(); const y2 = num();
+      const x3 = num(); const y3 = num();
+      for (let k = 1; k <= samples; k++) {
+        const t = k / samples; const mt = 1 - t;
+        cur.push([
+          mt ** 3 * cx + 3 * mt ** 2 * t * x1 + 3 * mt * t ** 2 * x2 + t ** 3 * x3,
+          mt ** 3 * cy + 3 * mt ** 2 * t * y1 + 3 * mt * t ** 2 * y2 + t ** 3 * y3,
+        ]);
+      }
+      cx = x3; cy = y3;
+    } else if (cmd === 'Z') {
+      cur.push([sx, sy]);
+      polys.push(cur);
+      cur = [];
+    }
+  }
+  if (cur.length) polys.push(cur);
+  return polys;
+}
+
+function pointInPoly(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i]; const [xj, yj] = poly[j];
+    const inter = ((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi) + xi);
+    if (inter) inside = !inside;
+  }
+  return inside;
+}
+
+function distToPoly(px, py, poly) {
+  let minD = Infinity;
+  for (let i = 0; i < poly.length - 1; i++) {
+    const [x1, y1] = poly[i]; const [x2, y2] = poly[i + 1];
+    const dx = x2 - x1; const dy = y2 - y1;
+    const l2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+    const d = Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    if (d < minD) minD = d;
+  }
+  return minD;
+}
+
+test('todo músculo dibujado en el SVG es interactivo, tiene etiqueta y queda dentro de su silueta', () => {
+  const sheetCode = readFileSync(new URL('../js/utils/anatomy-sheet.js', import.meta.url), 'utf8');
+  assert.equal(sheetCode.includes('anat-passive-muscles'), false, 'No debe haber músculos pasivos sin interacción en el SVG');
+
+  const bodyPoly = sampleSvgPolys(extractSheetConst(sheetCode, 'BODY_SILHOUETTE'), 24)[0];
+  const sidePoly = sampleSvgPolys(extractSheetConst(sheetCode, 'SIDE_SILHOUETTE'), 24)[0];
+  const sideArmPoly = sampleSvgPolys(extractSheetConst(sheetCode, 'SIDE_ARM_SILHOUETTE'), 24)[0];
+  const labels = extractSheetConst(sheetCode, 'ZONE_LABELS');
+
+  const groups = [
+    ['Frontal', extractSheetConst(sheetCode, 'FRONT_ZONES'), bodyPoly],
+    ['Posterior', extractSheetConst(sheetCode, 'BACK_ZONES'), bodyPoly],
+    ['Perfil torso', extractSheetConst(sheetCode, 'SIDE_TORSO_ZONES'), sidePoly],
+    ['Perfil brazo', extractSheetConst(sheetCode, 'SIDE_ARM_ZONES'), sideArmPoly],
+  ];
+
+  const fuera = [];
+  for (const [vista, zones, poly] of groups) {
+    for (const [id, d] of zones) {
+      assert.ok(labels[id], `Falta etiqueta en ZONE_LABELS para "${id}" (${vista})`);
+      let maxOut = 0;
+      for (const sp of sampleSvgPolys(d, 20)) {
+        for (const [x, y] of sp) {
+          if (!pointInPoly(x, y, poly)) {
+            maxOut = Math.max(maxOut, distToPoly(x, y, poly));
+          }
+        }
+      }
+      if (maxOut > 0.25) fuera.push(`${vista}/${id} (+${maxOut.toFixed(2)})`);
+    }
+  }
+  assert.deepEqual(fuera, [], `Músculos fuera de su silueta: ${fuera.join(', ')}`);
+});
