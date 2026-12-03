@@ -11,6 +11,13 @@ import { creatineConfirmHtml } from '../utils/components.js';
 import { askConfirm } from '../utils/confirm-sheet.js';
 
 let view = null;
+let slideDir = '';
+
+const SWIPE_EDGE_GUARD = 24;
+const SWIPE_AXIS_SLOP = 10;
+const SWIPE_MIN_PX = 48;
+const SWIPE_FLICK_PX = 28;
+const SWIPE_FLICK_MS = 260;
 
 const fMonthName = new Intl.DateTimeFormat('es', { month: 'long' });
 
@@ -129,6 +136,9 @@ export async function render(el) {
     ? 'Sin tomas registradas todavía'
     : `${monthCount} en ${monthName} · ${totalCount} en total`;
 
+  const enterCls = slideDir === 'prev' ? ' is-from-prev' : slideDir === 'next' ? ' is-from-next' : '';
+  slideDir = '';
+
   el.innerHTML = `
     <header class="page-head">
       <div class="page-head-row">
@@ -152,18 +162,20 @@ export async function render(el) {
     ${protocolHeroCard(cr)}
 
     <section class="cal-card" aria-label="Registro de tomas en calendario">
-      <div class="cal-head">
-        <button class="btn-x" data-action="prev" type="button" aria-label="Mes anterior">${icons.chevronLeft({ size: 20 })}</button>
-        <h2 class="cal-head-title">${esc(formatMonth(view.y, view.m))}</h2>
-        <button class="btn-x" data-action="next" type="button" aria-label="Mes siguiente" ${isCurrent ? 'disabled' : ''}>${icons.chevronRight({ size: 20 })}</button>
-      </div>
-      <div class="creatine-cal">
-        ${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d) => `<span class="creatine-dow" aria-hidden="true">${d}</span>`).join('')}
-        ${monthCells(view.y, view.m, cr.map)}
-      </div>
-      <div class="cal-meta">
-        <p class="cal-summary num">${esc(calSummary)}</p>
-        <p class="cal-hint">Toca cualquier día para añadir o quitar su toma</p>
+      <div class="cal-swipe-zone">
+        <div class="cal-head">
+          <button class="btn-x" data-action="prev" type="button" aria-label="Mes anterior">${icons.chevronLeft({ size: 20 })}</button>
+          <h2 class="cal-head-title">${esc(formatMonth(view.y, view.m))}</h2>
+          <button class="btn-x" data-action="next" type="button" aria-label="Mes siguiente" ${isCurrent ? 'disabled' : ''}>${icons.chevronRight({ size: 20 })}</button>
+        </div>
+        <div class="creatine-cal${enterCls}">
+          ${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d) => `<span class="creatine-dow" aria-hidden="true">${d}</span>`).join('')}
+          ${monthCells(view.y, view.m, cr.map)}
+        </div>
+        <div class="cal-meta">
+          <p class="cal-summary num">${esc(calSummary)}</p>
+          <p class="cal-hint">Toca un día para editar · desliza entre meses</p>
+        </div>
       </div>
 
       <details class="creatine-retro">
@@ -270,18 +282,99 @@ export async function render(el) {
     }
   };
 
+  const goPrevMonth = async () => {
+    slideDir = 'prev';
+    view = view.m === 0 ? { y: view.y - 1, m: 11 } : { y: view.y, m: view.m - 1 };
+    await render(el);
+  };
+
+  const goNextMonth = async () => {
+    if (isCurrent) return;
+    slideDir = 'next';
+    view = view.m === 11 ? { y: view.y + 1, m: 0 } : { y: view.y, m: view.m + 1 };
+    await render(el);
+  };
+
+  const swipeZone = el.querySelector('.cal-swipe-zone');
+  const calGrid = el.querySelector('.creatine-cal');
+  let suppressClickUntil = 0;
+
+  if (swipeZone && calGrid) {
+    let drag = null;
+
+    const resetGrid = (animate) => {
+      calGrid.classList.toggle('is-snapping', animate);
+      calGrid.style.transform = '';
+      calGrid.style.opacity = '';
+    };
+
+    swipeZone.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (e.target.closest('.cal-head button')) return;
+      const fromEdge = e.clientX < SWIPE_EDGE_GUARD || e.clientX > window.innerWidth - SWIPE_EDGE_GUARD;
+      if (fromEdge) return;
+      calGrid.classList.remove('is-snapping', 'is-from-prev', 'is-from-next');
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), axis: '' };
+    });
+
+    swipeZone.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      if (!drag.axis) {
+        if (Math.hypot(dx, dy) < SWIPE_AXIS_SLOP) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+          drag.axis = 'x';
+          try { swipeZone.setPointerCapture(e.pointerId); } catch { /* ok */ }
+        } else {
+          drag = null;
+          return;
+        }
+      }
+      const blocked = isCurrent && dx < 0;
+      const offset = blocked ? dx * 0.25 : Math.max(-140, Math.min(140, dx * 0.72));
+      calGrid.style.transform = `translateX(${offset.toFixed(1)}px)`;
+      if (!blocked) {
+        calGrid.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 340));
+      }
+    });
+
+    const finishDrag = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const snap = drag;
+      drag = null;
+      if (snap.axis !== 'x') return;
+
+      suppressClickUntil = performance.now() + 260;
+      const dx = e.clientX - snap.x;
+      const dt = performance.now() - snap.t;
+      const committed = e.type === 'pointerup' && (
+        Math.abs(dx) >= SWIPE_MIN_PX || (dt <= SWIPE_FLICK_MS && Math.abs(dx) >= SWIPE_FLICK_PX)
+      );
+
+      if (committed && dx > 0) {
+        goPrevMonth();
+        return;
+      }
+      if (committed && dx < 0 && !isCurrent) {
+        goNextMonth();
+        return;
+      }
+      resetGrid(true);
+    };
+
+    swipeZone.addEventListener('pointerup', finishDrag);
+    swipeZone.addEventListener('pointercancel', finishDrag);
+  }
+
   delegate(el, {
     'toggle-today': handleToggleToday,
-    'toggle-day': handleToggleDay,
-    prev: async () => {
-      view = view.m === 0 ? { y: view.y - 1, m: 11 } : { y: view.y, m: view.m - 1 };
-      await render(el);
+    'toggle-day': (btn) => {
+      if (performance.now() < suppressClickUntil) return;
+      handleToggleDay(btn);
     },
-    next: async () => {
-      if (isCurrent) return;
-      view = view.m === 11 ? { y: view.y + 1, m: 0 } : { y: view.y, m: view.m + 1 };
-      await render(el);
-    },
+    prev: goPrevMonth,
+    next: goNextMonth,
   });
 
   forms(el, {

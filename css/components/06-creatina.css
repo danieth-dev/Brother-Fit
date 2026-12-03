@@ -186,6 +186,10 @@
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
+.cal-swipe-zone {
+  touch-action: pan-y;
+  overflow: hidden;
+}
 .cal-head {
   display: flex;
   align-items: center;
@@ -209,6 +213,24 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
   padding: 4px 14px 10px;
+  will-change: transform, opacity;
+}
+.creatine-cal.is-snapping {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+.creatine-cal.is-from-prev {
+  animation: cal-from-prev 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.creatine-cal.is-from-next {
+  animation: cal-from-next 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes cal-from-prev {
+  from { opacity: 0.4; transform: translateX(-28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes cal-from-next {
+  from { opacity: 0.4; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 .creatine-dow {
   text-align: center;
@@ -232,7 +254,7 @@
   border: 1px solid transparent;
   cursor: pointer;
   transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
-  touch-action: manipulation;
+  touch-action: pan-y;
 }
 .creatine-day:hover:not(:disabled) {
   border-color: var(--line-strong);
@@ -284,6 +306,7 @@
   margin: 0;
   font-size: var(--fs-xs);
   color: var(--muted);
+  text-wrap: balance;
 }
 
 /* Acordeón «Añadir toma pasada» integrado al pie del calendario */
