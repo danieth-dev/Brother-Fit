@@ -25,17 +25,17 @@ colors:
   purple: "#C084FC"
 typography:
   display:
-    fontFamily: '"Fugaz One", ui-rounded, "SF Pro Rounded", system-ui, sans-serif'
+    fontFamily: '"Fit Display", ui-rounded, "SF Pro Rounded", system-ui, sans-serif'
     fontSize: "2.25rem"
-    fontWeight: 400
+    fontWeight: 700
     lineHeight: 1.05
-    letterSpacing: "-0.03em"
-  headline:
-    fontFamily: '"Fugaz One", ui-rounded, "SF Pro Rounded", system-ui, sans-serif'
-    fontSize: "1.25rem"
-    fontWeight: 400
-    lineHeight: 1.15
     letterSpacing: "-0.02em"
+  headline:
+    fontFamily: '"Fit Display", ui-rounded, "SF Pro Rounded", system-ui, sans-serif'
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.015em"
   body:
     fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
     fontSize: "1rem"
@@ -43,17 +43,23 @@ typography:
     lineHeight: 1.5
     letterSpacing: "normal"
   label:
-    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontFamily: '"Fit Display Condensed", "Fit Display", system-ui, sans-serif'
     fontSize: "0.75rem"
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 1.2
-    letterSpacing: "0.05em"
+    letterSpacing: "0.08em"
+  button:
+    fontFamily: '"Fit Display Upright", "Fit Display", system-ui, sans-serif'
+    fontSize: "1rem"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "0"
   numeric:
-    fontFamily: 'ui-monospace, "SF Mono", "Roboto Mono", monospace'
+    fontFamily: '"Fit Display", ui-rounded, "SF Pro Rounded", system-ui, sans-serif'
     fontSize: "2.75rem"
-    fontWeight: 800
+    fontWeight: 900
     lineHeight: 1
-    letterSpacing: "-0.04em"
+    letterSpacing: "-0.02em"
 rounded:
   xs: "4px"
   sm: "8px"
@@ -127,7 +133,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 3 de diciembre de 2026 (caché `v234`).
+Última revisión: 4 de diciembre de 2026 (caché `v235`).
 
 ## 1. Idea
 
@@ -234,15 +240,17 @@ Son los tokens `--muscle-pecho`, `--muscle-espalda`, `--muscle-piernas`, `--musc
 
 ## 3. Tipografía
 
-Tres voces, cada una con un trabajo:
+Cinco roles claros basados en **Fit Display** (familia derivada de Fugaz One en WOFF2 locales, licencia OFL) + fuentes nativas para lectura rápida:
 
 | Voz | Familia | Dónde |
 | --- | --- | --- |
-| **Display** | `--font-display`: Fugaz One (archivo local `fonts/FugazOne-Regular.ttf`, licencia OFL) | Solo `h1`, `h2`, `h3` y `.section-title`. |
-| **Interfaz** | `--font`: fuente del sistema | Cuerpo, etiquetas, botones, campos, números normales. |
-| **Reloj** | `--font-mono`: monoespaciada del sistema | Cronómetro de sesión (`.elapsed`), campos técnicos. El descanso usa cifras tabulares de la letra normal. |
+| **Display** | `--font-display`: Fit Display (`300` Light, `400` Regular, `600` SemiBold, `700` Bold, `900` Black en `fonts/FitDisplay-*.woff2`) | Títulos (`h1` y `.cal-head-title` Bold 700, `h2`/tarjetas/hojas SemiBold 600, `h3`/`.section-title` Regular 400), métricas héroe (Black 900 en peso corporal, habitual, calorías, resumen de entreno y selector de hora; Bold 700 en récords) y unidades junto a métricas héroe (Light 300). |
+| **Condensada** | `--font-cond`: Fit Display Condensed (`700` Bold en `fonts/FitDisplayCondensed-Bold.woff2`) | Etiquetas de sección y campo en mayúsculas (`--fs-xs`/`--fs-2xs`, `letter-spacing: 0.06–0.12em`): marca del disco, fecha de tarjeta de hoy, `EJERCICIO`/`PESO`/`REPETICIONES`/`SERIE N`, y secciones de Progreso, Ajustes, Aspecto y Recuerdos. |
+| **Vertical (CTA)** | `--font-upright`: Fit Display Upright (`700` Bold en `fonts/FitDisplayUpright-Bold.woff2`) | Exclusivamente la acción primaria (`.btn-primary` y `.btn-start-hero`), para dar firmeza y jerarquía sin inclinación dentro de un botón rectangular. |
+| **Interfaz** | `--font`: fuente del sistema | Cuerpo, listas, inputs, botones secundarios/compactos, selector de unidad, notas anatómicas, chat de Bía y cifras densas. |
+| **Reloj** | `--font-mono`: monoespaciada del sistema | Cronómetro de sesión en vivo (`.elapsed`, `.home-timer`), campos técnicos. |
 
-Reglas de Fugaz One: un único peso real (400) y `font-synthesis: none`. Nunca se le pide 700/800: el navegador inventaría una negrita falsa. Nunca se usa para números, etiquetas ni párrafos.
+Reglas de Fit Display: cada variante lleva siempre `font-synthesis: none` y su peso real cargado (`300/400/600/700/900`); nunca se pide `font-weight: 800` ni `font-style: italic` sintético sobre una fuente ya inclinada. Los titulares usan `font-size-adjust: from-font` y `text-wrap: balance` para evitar saltos al cargar. Solo se precargan en `sw.js` los 7 `.woff2` efectivamente usados (~78 KB en total) y `FitDisplay-Bold.woff2` lleva `<link rel="preload">` en `index.html`.
 
 Todo valor que cambia (peso, reps, tiempo, kcal, racha) lleva `font-variant-numeric: tabular-nums` (clase `.num`) para que no baile.
 
@@ -372,7 +380,7 @@ Los archivos se cargan en orden numérico y **ese orden es la cascada**: una reg
 - Usar tokens para todo color, radio, tamaño de letra y sombra.
 - Una sola acción primaria amarilla por pantalla.
 - Cifras tabulares en todo valor que cambie.
-- Fugaz One solo en títulos y a peso 400.
+- Fit Display con sus pesos ópticos reales (`300/400/600/700/900`), `font-synthesis: none` y sin `font-style: italic` sintético; lectura corrida siempre en `--font`.
 - Probar cada cambio en modo oscuro y claro y con los tres acentos.
 
 **No**

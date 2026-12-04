@@ -98,7 +98,8 @@
   color: var(--primary-ink);
   font-size: var(--fs-md);
   font-weight: 700;
-  font-family: inherit;
+  font-family: var(--font-upright);
+  font-synthesis: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -124,8 +125,8 @@
 .repeat-section-head h2 {
   margin: 0;
   font-size: var(--fs-lg);
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 600;
+  font-synthesis: none;
   color: var(--text);
   line-height: 1.2;
 }
@@ -325,9 +326,10 @@
 }
 .confirm-stat-value {
   margin: 0;
-  font-family: var(--font);
+  font-family: var(--font-display);
   font-size: var(--fs-2xl);
-  font-weight: 800;
+  font-weight: 900;
+  font-synthesis: none;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
   color: var(--text);

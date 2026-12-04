@@ -35,8 +35,8 @@
   font-family: var(--font-display);
   font-size: var(--fs-xl);
   line-height: 1.15;
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 700;
+  font-synthesis: none;
   color: var(--text);
   text-transform: capitalize;
 }
@@ -79,9 +79,11 @@
 }
 .workout-detail-metric-val {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--fs-2xl);
   line-height: 1.1;
-  font-weight: 800;
+  font-weight: 900;
+  font-synthesis: none;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -121,8 +123,8 @@
   gap: 8px;
   font-family: var(--font-display);
   font-size: var(--fs-lg);
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 600;
+  font-synthesis: none;
   color: var(--text);
 }
 .workout-ex-sub {

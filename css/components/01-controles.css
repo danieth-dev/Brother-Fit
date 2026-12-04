@@ -85,13 +85,14 @@
   justify-content: center;
   gap: 8px;
   min-height: 52px;
-  padding: 0 22px;
+  padding: 0 18px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--surface-2);
   color: var(--text);
   font-weight: 700;
   font-size: var(--fs-base);
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
@@ -118,6 +119,10 @@
   background: var(--primary);
   border: 1px solid var(--line-accent-strong);
   color: var(--primary-ink);
+  font-family: var(--font-upright);
+  font-weight: 700;
+  font-synthesis: none;
+  letter-spacing: 0;
   box-shadow: var(--shadow-primary);
 }
 .btn-primary:hover {
@@ -238,10 +243,12 @@
   min-width: 0;
   margin-bottom: 6px;
   color: var(--muted);
+  font-family: var(--font-cond);
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 700;
+  font-synthesis: none;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
 }
 .field input,
 .field select {
@@ -429,12 +436,18 @@
   align-items: center;
   justify-content: space-between;
   height: 26px;
-  font-size: var(--fs-2xs);
+  font-family: var(--font-cond);
+  font-size: var(--fs-xs);
   font-weight: 700;
+  font-synthesis: none;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.06em;
   min-width: 0;
+}
+.input-card-head .unit-seg {
+  font-family: var(--font);
+  letter-spacing: 0;
 }
 
 .input-card-display {
@@ -674,8 +687,9 @@ body.picker-open {
   text-align: center;
   font-family: var(--font-display);
   font-size: var(--fs-hero);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 900;
+  font-synthesis: none;
+  letter-spacing: -0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -706,6 +720,7 @@ body.picker-open {
   font-family: var(--font-display);
   font-size: var(--fs-xl);
   font-weight: 700;
+  font-synthesis: none;
   cursor: pointer;
 }
 .time-step button:focus-visible,

@@ -179,9 +179,11 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   border-left: 1px solid var(--line);
 }
 .habitual-label {
-  font-size: var(--fs-2xs);
+  font-family: var(--font-cond);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  font-synthesis: none;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -190,16 +192,21 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
 }
 .habitual-val {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--fs-2xl);
-  font-weight: 700;
+  font-weight: 900;
+  font-synthesis: none;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 .habitual-unit,
 .habitual-reps {
+  font-family: var(--font-display);
   font-size: var(--fs-sm);
-  font-weight: 500;
+  font-weight: 300;
+  font-synthesis: none;
   color: var(--muted);
 }
 .habitual-sub,
@@ -234,9 +241,11 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
 /* Etiqueta de sección en Progreso: «Última sesión vs anterior», «Evolución»… */
 .progress-section-label {
   margin: 0 4px 10px;
+  font-family: var(--font-cond);
   font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  font-synthesis: none;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -334,13 +343,16 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   margin: 0;
   font-size: var(--fs-xl);
   line-height: 1.1;
-  font-weight: 800;
+  font-weight: 700;
+  font-synthesis: none;
   font-family: var(--font-display);
   color: var(--text);
 }
 .pr-card-unit {
+  font-family: var(--font-display);
   font-size: var(--fs-xs-plus);
-  font-weight: 600;
+  font-weight: 300;
+  font-synthesis: none;
   color: var(--muted);
 }
 .pr-card-label {
@@ -534,9 +546,11 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
 }
 .body-hero-sub {
   margin: 0;
+  font-family: var(--font-cond);
   font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  font-synthesis: none;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -544,13 +558,16 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   margin: 4px 0 0;
   font-size: var(--fs-hero);
   line-height: 1.05;
-  font-weight: 800;
+  font-weight: 900;
+  font-synthesis: none;
   font-family: var(--font-display);
   color: var(--text);
 }
 .body-hero-unit {
+  font-family: var(--font-display);
   font-size: var(--fs-md);
-  font-weight: 600;
+  font-weight: 300;
+  font-synthesis: none;
   color: var(--muted);
 }
 .body-hero-rel {
@@ -673,7 +690,8 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
 .body-history-val {
   display: block;
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
+  font-synthesis: none;
   font-family: var(--font-display);
   color: var(--text);
 }
