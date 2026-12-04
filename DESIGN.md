@@ -133,7 +133,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 4 de diciembre de 2026 (caché `v235`).
+Última revisión: 4 de diciembre de 2026 (caché `v236`).
 
 ## 1. Idea
 
@@ -244,9 +244,9 @@ Cinco roles claros basados en **Fit Display** (familia derivada de Fugaz One en 
 
 | Voz | Familia | Dónde |
 | --- | --- | --- |
-| **Display** | `--font-display`: Fit Display (`300` Light, `400` Regular, `600` SemiBold, `700` Bold, `900` Black en `fonts/FitDisplay-*.woff2`) | Títulos (`h1` y `.cal-head-title` Bold 700, `h2`/tarjetas/hojas SemiBold 600, `h3`/`.section-title` Regular 400), métricas héroe (Black 900 en peso corporal, habitual, calorías, resumen de entreno y selector de hora; Bold 700 en récords) y unidades junto a métricas héroe (Light 300). |
+| **Display** | `--font-display`: Fit Display (`300` Light, `400` Regular, `600` SemiBold, `700` Bold, `900` Black en `fonts/FitDisplay-*.woff2`) | Títulos (`h1` y `.cal-head-title` Bold 700, `h2`/tarjetas/hojas SemiBold 600, `h3`/`.section-title` Regular 400), métricas héroe y récords (`PR`) en Black 900 (peso corporal, habitual, calorías, récords, resumen de entreno y selector de hora) y unidades junto a métricas héroe en Light 300 (las de récords quedan en `--font` 600). |
 | **Condensada** | `--font-cond`: Fit Display Condensed (`700` Bold en `fonts/FitDisplayCondensed-Bold.woff2`) | Etiquetas de sección y campo en mayúsculas (`--fs-xs`/`--fs-2xs`, `letter-spacing: 0.06–0.12em`): marca del disco, fecha de tarjeta de hoy, `EJERCICIO`/`PESO`/`REPETICIONES`/`SERIE N`, y secciones de Progreso, Ajustes, Aspecto y Recuerdos. |
-| **Vertical (CTA)** | `--font-upright`: Fit Display Upright (`700` Bold en `fonts/FitDisplayUpright-Bold.woff2`) | Exclusivamente la acción primaria (`.btn-primary` y `.btn-start-hero`), para dar firmeza y jerarquía sin inclinación dentro de un botón rectangular. |
+| **Vertical (CTA y cifras)** | `--font-upright`: Fit Display Upright (`700` Bold en `fonts/FitDisplayUpright-Bold.woff2`) | Acción primaria (`.btn-primary`, `.btn-start-hero`) y cifras grandes de entrada/referencia en Entreno (`.big-num-input`, `.ref-card-reps`), firmes y verticales. |
 | **Interfaz** | `--font`: fuente del sistema | Cuerpo, listas, inputs, botones secundarios/compactos, selector de unidad, notas anatómicas, chat de Bía y cifras densas. |
 | **Reloj** | `--font-mono`: monoespaciada del sistema | Cronómetro de sesión en vivo (`.elapsed`, `.home-timer`), campos técnicos. |
 
