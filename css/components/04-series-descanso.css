@@ -529,8 +529,10 @@ html[data-modo="claro"] .anat-swatch--sec {
 }
 
 .ref-card-reps {
+  font-family: var(--font-upright);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
+  font-synthesis: none;
   line-height: 1.15;
   color: var(--text);
   font-variant-numeric: tabular-nums;

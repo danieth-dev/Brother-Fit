@@ -470,8 +470,10 @@
   outline: none;
   background: transparent;
   text-align: center;
+  font-family: var(--font-upright);
   font-size: var(--fs-2xl);
-  font-weight: 800;
+  font-weight: 700;
+  font-synthesis: none;
   color: var(--text);
   font-variant-numeric: tabular-nums;
   padding: 0;
