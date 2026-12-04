@@ -410,9 +410,11 @@ html[data-modo="claro"] .anat-swatch--sec {
   gap: 2px;
 }
 .anat-row dt {
-  font-size: var(--fs-2xs);
+  font-family: var(--font-cond);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  font-synthesis: none;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -470,14 +472,16 @@ html[data-modo="claro"] .anat-swatch--sec {
 }
 
 .set-ref-badge-done {
+  font-family: var(--font-cond);
   font-size: var(--fs-2xs);
   font-weight: 700;
+  font-synthesis: none;
   color: var(--primary);
   background: var(--yellow-dim);
   padding: 2px 8px;
   border-radius: var(--r-full);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
 .set-ref-cards {
@@ -867,7 +871,9 @@ html[data-modo="claro"] .anat-swatch--sec {
   border-radius: var(--r-sm);
   background: var(--surface-2);
   color: var(--text);
-  font-weight: 800;
+  font-family: var(--font-upright);
+  font-weight: 700;
+  font-synthesis: none;
   font-size: var(--fs-md);
   padding: 0;
   cursor: pointer;

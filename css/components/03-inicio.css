@@ -315,8 +315,10 @@ html[data-modo="claro"] .plate.done small {
   gap: 14px;
   margin: 32px 0 20px;
   color: var(--text-dim);
-  font-size: var(--fs-2xs);
+  font-family: var(--font-cond);
+  font-size: var(--fs-xs);
   font-weight: 700;
+  font-synthesis: none;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
