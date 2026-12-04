@@ -389,8 +389,10 @@
 
 .workout-set-header .workout-set-title {
   display: block;
+  font-family: var(--font-display);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
+  font-synthesis: none;
   line-height: 1.15;
   color: var(--text);
   white-space: nowrap;

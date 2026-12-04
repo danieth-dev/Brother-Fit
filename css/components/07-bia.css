@@ -350,9 +350,11 @@ body.in-agent-view #app .view {
 }
 .agent-card-memory-tag {
   display: block;
+  font-family: var(--font-cond);
   font-size: var(--fs-2xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  font-synthesis: none;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--green);
 }
@@ -933,9 +935,11 @@ body.in-agent-view #app .view {
   color: var(--muted);
 }
 .conn-status-badge {
+  font-family: var(--font-cond);
   font-size: var(--fs-2xs);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  font-synthesis: none;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .conn-panel {
@@ -1202,10 +1206,13 @@ body.in-agent-view #app .view {
   color: var(--muted);
 }
 .pr-badge-label {
+  font-family: var(--font-cond);
   font-size: var(--fs-2xs);
+  font-weight: 700;
+  font-synthesis: none;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;

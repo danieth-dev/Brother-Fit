@@ -187,16 +187,21 @@ html[data-modo="claro"] .history-workout-card:hover {
 }
 .history-card-daynum {
   display: block;
+  font-family: var(--font-upright);
   font-size: var(--fs-xl);
   line-height: 1.1;
-  font-weight: 800;
+  font-weight: 700;
+  font-synthesis: none;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 .history-card-dayname {
   display: block;
+  font-family: var(--font-cond);
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 700;
+  font-synthesis: none;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
 }

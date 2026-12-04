@@ -384,9 +384,10 @@ html[data-modo="claro"] .editor-stepper .stepper-btn:active {
   line-height: 50px;
   background: transparent;
   border: none;
-  font-family: inherit;
+  font-family: var(--font-upright);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
+  font-synthesis: none;
   color: var(--text);
   text-align: right;
   padding: 0;
@@ -529,9 +530,10 @@ html[data-modo="claro"] .editor-effort-label {
   border: 1px solid var(--line-strong);
   color: var(--text);
   background: var(--surface);
+  font-family: var(--font-upright);
   font-size: var(--fs-base);
   font-weight: 700;
-  font-family: inherit;
+  font-synthesis: none;
   cursor: pointer;
   transition: all 0.15s ease;
   touch-action: manipulation;
@@ -578,9 +580,10 @@ html[data-modo="claro"] .editor-rir-btn:not([aria-pressed="true"]) {
   border-radius: 14px;
   background: var(--primary);
   color: var(--primary-ink);
+  font-family: var(--font-upright);
   font-size: var(--fs-base);
   font-weight: 700;
-  font-family: inherit;
+  font-synthesis: none;
   cursor: pointer;
   transition: transform 0.1s ease, filter 0.15s ease;
   touch-action: manipulation;

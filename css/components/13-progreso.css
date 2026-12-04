@@ -133,11 +133,13 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
 }
 .progress-ex-card-tag {
   display: block;
+  font-family: var(--font-cond);
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 700;
+  font-synthesis: none;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
 }
 .progress-ex-card-tag--live {
   display: flex;
@@ -233,9 +235,11 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
 
 .progress-ex-card-title {
   display: block;
+  font-family: var(--font-display);
   font-size: var(--fs-xl);
-  line-height: 1.25;
-  font-weight: 700;
+  line-height: 1.2;
+  font-weight: 600;
+  font-synthesis: none;
   margin: 2px 0 4px;
 }
 /* Etiqueta de sección en Progreso: «Última sesión vs anterior», «Evolución»… */
@@ -481,8 +485,11 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   gap: 8px;
 }
 .chart-card-val {
+  font-family: var(--font-display);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 900;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 .chart-card-note {
@@ -638,9 +645,11 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   border-radius: var(--r-md);
   background: var(--surface-2);
   color: var(--text);
+  font-family: var(--font-upright);
   font-size: var(--fs-xl);
   font-weight: 700;
-  font-family: inherit;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   outline: none;
   transition: border-color 0.15s ease;
 }

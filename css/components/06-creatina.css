@@ -73,9 +73,11 @@
   min-width: 0;
 }
 .creatine-sat-label {
+  font-family: var(--font-cond);
   font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  font-synthesis: none;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -96,11 +98,12 @@
   color: var(--text);
 }
 .creatine-sat-pct {
-  font-family: var(--font);
+  font-family: var(--font-display);
   font-size: var(--fs-2xl);
-  font-weight: 800;
+  font-weight: 900;
+  font-synthesis: none;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--text);
   flex-shrink: 0;
 }
@@ -156,9 +159,10 @@
   border-left: 1px solid var(--line);
 }
 .creatine-metric-val {
-  font-family: var(--font);
+  font-family: var(--font-display);
   font-size: var(--fs-xl);
-  font-weight: 800;
+  font-weight: 900;
+  font-synthesis: none;
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--text);
@@ -234,8 +238,10 @@
 }
 .creatine-dow {
   text-align: center;
+  font-family: var(--font-cond);
   font-size: var(--fs-2xs);
   font-weight: 700;
+  font-synthesis: none;
   color: var(--muted);
   padding-bottom: 4px;
 }
@@ -246,8 +252,10 @@
   display: grid;
   place-content: center;
   border-radius: var(--r-sm);
+  font-family: var(--font-upright);
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 700;
+  font-synthesis: none;
   font-variant-numeric: tabular-nums;
   color: var(--text);
   background: var(--surface-2);
@@ -278,7 +286,7 @@
 .creatine-day.taken {
   background: var(--primary);
   color: var(--primary-ink);
-  font-weight: 800;
+  font-weight: 700;
   border-color: var(--primary);
 }
 .creatine-day.taken:hover:not(:disabled) {
