@@ -134,6 +134,10 @@
   background: var(--primary-active);
   transform: scale(0.98);
 }
+.btn-primary:disabled {
+  font-family: var(--font);
+  font-weight: 600;
+}
 
 .btn-quiet {
   background: transparent;
