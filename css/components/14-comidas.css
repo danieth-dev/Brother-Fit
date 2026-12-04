@@ -53,14 +53,19 @@
 }
 .home-food-kcal-val {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--fs-2xl);
   line-height: 1.1;
-  font-weight: 800;
+  font-weight: 900;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 .home-food-kcal-unit {
+  font-family: var(--font-display);
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 300;
+  font-synthesis: none;
   color: var(--muted);
 }
 .home-food-kcal-sub {
@@ -150,8 +155,8 @@
   margin: 0;
   font-family: var(--font-display);
   line-height: 1.1;
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 700;
+  font-synthesis: none;
   color: var(--text);
 }
 .meals-subtitle {
@@ -640,8 +645,8 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-xl);
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 600;
+  font-synthesis: none;
   color: var(--text);
 }
 .meal-est-badge {

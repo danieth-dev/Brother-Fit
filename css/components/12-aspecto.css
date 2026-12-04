@@ -48,17 +48,19 @@
 .aspecto-title {
   margin: 0;
   line-height: 1.1;
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 700;
+  font-synthesis: none;
   letter-spacing: -0.02em;
   color: var(--text);
 }
 
 .aspecto-section-title {
   margin: 0 4px 10px;
+  font-family: var(--font-cond);
   font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  font-synthesis: none;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }

@@ -519,11 +519,13 @@ html[data-modo="claro"] .anat-swatch--sec {
 }
 
 .ref-card-num {
+  font-family: var(--font-cond);
   font-size: var(--fs-2xs);
   color: var(--muted);
   font-weight: 700;
+  font-synthesis: none;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.06em;
 }
 
 .ref-card-reps {

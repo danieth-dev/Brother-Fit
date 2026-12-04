@@ -4,11 +4,53 @@
    Conforme a la especificación Impeccable (Craft Floor v4.5.2)
    ========================================================================== */
 
-/* Un solo peso real. Los títulos no piden 700/800: el navegador no debe fingir negrita. */
+/* Fit Display: familia derivada de Fugaz One con pesos ópticos reales (sin síntesis del navegador). */
 @font-face {
-  font-family: "Fugaz One";
-  src: url("../fonts/FugazOne-Regular.ttf") format("truetype");
+  font-family: "Fit Display";
+  src: url("../fonts/FitDisplay-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fit Display";
+  src: url("../fonts/FitDisplay-Regular.woff2") format("woff2");
   font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fit Display";
+  src: url("../fonts/FitDisplay-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fit Display";
+  src: url("../fonts/FitDisplay-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fit Display";
+  src: url("../fonts/FitDisplay-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fit Display Condensed";
+  src: url("../fonts/FitDisplayCondensed-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fit Display Upright";
+  src: url("../fonts/FitDisplayUpright-Bold.woff2") format("woff2");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -144,7 +186,9 @@
 
   /* Dimensiones y Tipografías */
   --tabbar-h: 92px;
-  --font-display: "Fugaz One", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-display: "Fit Display", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-cond: "Fit Display Condensed", "Fit Display", system-ui, sans-serif;
+  --font-upright: "Fit Display Upright", "Fit Display", system-ui, sans-serif;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Roboto Mono", monospace;
 

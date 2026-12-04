@@ -80,8 +80,8 @@ body.in-agent-view #app .view {
   margin: 0;
   font-size: var(--fs-2xl);
   line-height: 1.1;
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 700;
+  font-synthesis: none;
   letter-spacing: -0.02em;
   color: var(--text);
 }
@@ -403,9 +403,10 @@ body.in-agent-view #app .view {
   display: flex;
   align-items: center;
   gap: 8px;
+  font-family: var(--font-display);
   font-size: var(--fs-lg);
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 600;
+  font-synthesis: none;
   margin: 0;
   color: var(--text);
 }
@@ -649,8 +650,8 @@ body.in-agent-view #app .view {
   margin: 0;
   font-size: var(--fs-2xl);
   line-height: 1.15;
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 600;
+  font-synthesis: none;
   letter-spacing: -0.02em;
   color: var(--text);
 }
@@ -694,9 +695,11 @@ body.in-agent-view #app .view {
 }
 .agent-rec-section-title {
   margin: 0;
+  font-family: var(--font-cond);
   font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  font-synthesis: none;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
