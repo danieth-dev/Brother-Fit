@@ -349,6 +349,7 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   line-height: 1.1;
   font-weight: 900;
   font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-display);
   color: var(--text);
 }
@@ -566,6 +567,7 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   line-height: 1.05;
   font-weight: 900;
   font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-display);
   color: var(--text);
 }
@@ -700,6 +702,7 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   font-size: var(--fs-lg);
   font-weight: 700;
   font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-display);
   color: var(--text);
 }

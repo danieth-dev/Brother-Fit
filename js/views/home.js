@@ -139,7 +139,7 @@ export async function render(el) {
         <svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="${food.pct.kcal}% de la meta de calorías" class="home-food-ring">
           <circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="9"></circle>
           <circle cx="42" cy="42" r="36" fill="none" class="ring-progress" stroke-width="9" stroke-linecap="round" stroke-dasharray="${((food.pct.kcal / 100) * 226.2).toFixed(1)} 226.2" transform="rotate(-90 42 42)"></circle>
-          <text x="42" y="47" text-anchor="middle" fill="var(--text)" font-size="16" font-weight="800" font-family="Inter, system-ui, sans-serif">${food.pct.kcal}%</text>
+          <text x="42" y="47" text-anchor="middle" fill="var(--text)" font-size="16" class="ring-val">${food.pct.kcal}%</text>
         </svg>
         <div class="home-food-kcal">
           <p class="home-food-kcal-val">${fmtNum(food.totals.kcal)} <span class="home-food-kcal-unit">kcal</span></p>
