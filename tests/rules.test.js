@@ -148,3 +148,20 @@ test('interfaz: la línea «grupo · músculos» se escribe en un solo sitio', (
   const bad = JS.filter((f) => f !== 'js/utils/components.js' && writes.test(code(f)));
   expectNone(bad, 'Usa muscleLineHtml() de js/utils/components.js.');
 });
+
+/* Evita que Fit Display vuelva a renderizarse con negrita o cursiva falsa del navegador. */
+test('estilo: Fit Display siempre lleva font-synthesis: none y sin italic ni peso 800 falso', () => {
+  const bad = [];
+  for (const f of CSS.filter((p) => p !== 'css/tokens.css')) {
+    const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of src.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
+      const sel = m[1].trim().replace(/\s+/g, ' ');
+      const body = m[2];
+      if (!/font-family\s*:\s*var\(--font-(display|cond|upright)\)/.test(body)) continue;
+      if (!/font-synthesis\s*:\s*none/.test(body)) bad.push(`${f} (${sel}): falta font-synthesis: none`);
+      if (/font-style\s*:\s*italic/.test(body)) bad.push(`${f} (${sel}): font-style: italic sobre Fit Display`);
+      if (/font-weight\s*:\s*800/.test(body)) bad.push(`${f} (${sel}): font-weight: 800 no existe en Fit Display`);
+    }
+  }
+  expectNone(bad, 'Cada uso de Fit Display debe llevar font-synthesis: none y un peso óptico real (300/400/600/700/900).');
+});

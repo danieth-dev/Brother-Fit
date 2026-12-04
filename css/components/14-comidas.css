@@ -193,6 +193,15 @@
 .ring-progress {
   stroke: var(--green);
 }
+.ring-val {
+  font-family: var(--font-upright);
+  font-weight: 700;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+}
+.ring-sub {
+  font-family: var(--font);
+}
 .meals-hero-info {
   flex: 1;
   min-width: 0;

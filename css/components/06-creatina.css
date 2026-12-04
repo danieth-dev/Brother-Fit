@@ -102,6 +102,7 @@
   font-size: var(--fs-2xl);
   font-weight: 900;
   font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--text);
@@ -163,6 +164,7 @@
   font-size: var(--fs-xl);
   font-weight: 900;
   font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--text);
@@ -171,8 +173,10 @@
   color: var(--primary);
 }
 .creatine-metric-den {
+  font-family: var(--font);
   font-size: var(--fs-sm-plus);
   font-weight: 600;
+  margin-left: 2px;
   color: var(--muted);
 }
 .creatine-metric-lbl {

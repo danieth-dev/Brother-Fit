@@ -388,6 +388,7 @@ html[data-modo="claro"] .editor-stepper .stepper-btn:active {
   font-size: var(--fs-lg);
   font-weight: 700;
   font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   text-align: right;
   padding: 0;
