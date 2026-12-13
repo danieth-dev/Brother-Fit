@@ -133,7 +133,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 4 de diciembre de 2026 (caché `v239`).
+Última revisión: 13 de diciembre de 2026 (caché `v240`).
 
 ## 1. Idea
 
@@ -280,7 +280,7 @@ Todo `font-size` de `css/components/` usa un token de la escala; el único valor
 - **Columna única** de 560 px como máximo, centrada (`#app`). Márgenes laterales de 18 px o el área segura, lo que sea mayor.
 - **Áreas seguras**: arriba, abajo y a los lados se suma `env(safe-area-inset-*)`. El final de la página deja sitio para la isla (`--tabbar-h: 92px`) más 28 px.
 - **Ritmo**: 4, 8, 12, 16, 20, 24 y 32 px. 12 px entre filas de una lista, 16 px entre campos (`.stack`), 32 px antes de un título de sección. Hoy no hay tokens de espacio en CSS: se escribe el valor de esta escala, nunca uno fuera de ella.
-- **Sin zoom con dos dedos** y sin rebote de scroll en `html`/`body`. Las listas internas sí desplazan, con `overscroll-behavior: contain`.
+- **Zoom accesible y scroll controlado:** el `viewport` permite pellizco para accesibilidad (WCAG 1.4.4), los controles usan `touch-action: manipulation` para evitar zoom accidental por doble toque, y `html`/`body` bloquean el rebote de scroll. Las listas internas sí desplazan, con `overscroll-behavior: contain`.
 
 ## 5. Forma y profundidad
 

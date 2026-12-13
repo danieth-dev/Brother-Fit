@@ -1079,14 +1079,13 @@ body.in-agent-view #app .view {
    ═══════════════════════════════════════════════════ */
 .prev-session {
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--primary);
+  border: 1px solid var(--line-accent);
   border-radius: var(--r-md);
   padding: 10px 14px;
   margin-bottom: 2px;
 }
 .prev-session--empty {
-  border-left-color: var(--line-strong);
+  border-color: var(--line);
   display: flex;
   align-items: center;
   gap: 8px;

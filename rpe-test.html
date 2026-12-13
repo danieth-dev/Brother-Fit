@@ -12,11 +12,13 @@
     li { margin: 0 0 8px; }
     .ok { color: #ffe600; }
     .bad { color: #f43f5e; }
+    .summary { font-size: 18px; font-weight: 700; margin: 0 0 16px; }
   </style>
 </head>
 <body>
   <h1>Pruebas de esfuerzo</h1>
   <p>Usa la base temporal <code>brother-fit-rpe-test</code>. No toca los entrenos y no registra el service worker.</p>
+  <p id="summary" class="summary">Corriendo…</p>
   <ul id="out"><li>Corriendo…</li></ul>
   <script type="module">
     import { setDbName, closeDB, db } from './js/db.js';
@@ -638,6 +640,18 @@
       });
     } finally {
       const failed = results.filter((r) => !r.ok).length;
+      const passed = results.length - failed;
+      const summaryEl = document.getElementById('summary');
+      if (results.length === 0) {
+        summaryEl.className = 'summary bad';
+        summaryEl.textContent = '0 pruebas ejecutadas.';
+      } else if (failed === 0) {
+        summaryEl.className = 'summary ok';
+        summaryEl.textContent = `${passed} / ${results.length} aprobadas`;
+      } else {
+        summaryEl.className = 'summary bad';
+        summaryEl.textContent = `${failed} fallaron · ${passed} / ${results.length} aprobadas`;
+      }
       document.getElementById('out').innerHTML = results.map((r) =>
         `<li class="${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Bien' : 'Mal'} · ${r.name}${r.err ? ' — ' + r.err : ''}</li>`
       ).join('') || '<li class="bad">No corrió ningún caso.</li>';
