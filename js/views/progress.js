@@ -21,29 +21,25 @@ import { habitualStripHtml } from './progress/habitual-strip.js';
 import { weeklySectionHtml } from './progress/weekly.js';
 import {
   bodyweightMetrics, bodyweightDescription, bodyweightUnit, bodyweightPoints,
-  bodyweightRecordsHtml, bodyweightCompareHtml, bodyweightSessionsHtml,
+  bodyweightRecordsHtml, bodyweightSessionsHtml,
 } from './progress/bodyweight.js';
 
 const METRICS = {
-  adj: '1RM aj.',
-  e1rm: '1RM est.',
+  rm: '1RM estimado',
   maxPeso: 'Peso máx.',
-  efectivas: 'Efectivas',
 };
 
 const METRIC_DESCRIPTIONS = {
-  adj: '1RM estimado ajustado por tu esfuerzo real (RIR). Es la señal más fiel cuando anotas cuántas te sobraban.',
-  e1rm: 'Máximo estimado a 1 repetición según peso y repeticiones. Útil como referencia si no anotaste RIR.',
+  rmAdj: 'Fuerza estimada a 1 repetición, ajustada por tu esfuerzo (RIR).',
+  rmEst: 'Fuerza estimada a 1 repetición según peso y repeticiones.',
   maxPeso: 'Carga máxima movida en cada sesión de entrenamiento.',
-  efectivas: 'Series de trabajo cerca del fallo (RIR 0–3) completadas en este ejercicio por sesión.',
 };
 
 let currentTab = 'ejercicio'; // 'ejercicio' | 'semanal' | 'peso'
 let weeklyScope = 'actual'; // 'actual' | 'anterior'
 let chartRange = '3m'; // '3m' | '6m' | '1a' | 'all'
 let bodyRange = '3m'; // '3m' | '6m' | '1a' | 'all'
-let metric = 'adj';
-let userPickedMetric = false;
+let metric = 'rm';
 let view = null;
 
 function rangePillsHtml(action, current, items) {
@@ -57,11 +53,7 @@ function rangePillsHtml(action, current, items) {
   `;
 }
 
-function showW(kg, unidad) {
-  return fromKg(kg, unidad);
-}
-
-/* Con pesas, las de METRICS; en peso corporal, las de repeticiones (y peso si lo hay). */
+/* Con pesas, las de METRICS; en peso corporal, las de repeticiones (y lastre si lo hay). */
 const metricsFor = () => (view?.bw ? bodyweightMetrics(view.bw) : METRICS);
 
 function activeMetric() {
@@ -69,71 +61,25 @@ function activeMetric() {
   return m[metric] ? metric : Object.keys(m)[0];
 }
 
+/* Sin mezclar curvas: si hay sesiones con RIR en el tramo, usa solo 1RM ajustado; si no, Epley. */
+function usesAdjustedRm(sessions) {
+  return sessions.some((s) => s.adj != null);
+}
+
 function metricPoints(sessions, unidad) {
   if (view?.bw) return bodyweightPoints(sessions, activeMetric(), unidad);
   const m = activeMetric();
+  const useAdj = m === 'rm' && usesAdjustedRm(sessions);
   return sessions
-    .filter((s) => m !== 'adj' || s.adj != null)
+    .filter((s) => !useAdj || s.adj != null)
     .map((s) => {
-      if (m === 'efectivas') {
-        return { label: formatShort(s.fecha), value: s.efectivas || 0 };
-      }
-      const raw = m === 'adj' ? s.adj : s[m];
+      const raw = m === 'rm' ? (useAdj ? s.adj : s.e1rm) : s[m];
       const shown = fromKg(raw, unidad);
       return {
         label: formatShort(s.fecha),
         value: Math.round(shown * 10) / 10,
       };
     });
-}
-
-function compareCardHtml(sessions, unidad) {
-  if (sessions.length < 2) return '';
-  const last = sessions[sessions.length - 1];
-  const prev = sessions[sessions.length - 2];
-  const rows = [];
-  if (last.adj != null && prev.adj != null) {
-    rows.push({ label: '1RM ajustado', curr: showW(last.adj, unidad), prev: showW(prev.adj, unidad), unit: unidad, rawCurr: last.adj, rawPrev: prev.adj });
-  }
-  rows.push(
-    { label: '1RM estimado', curr: showW(last.e1rm, unidad), prev: showW(prev.e1rm, unidad), unit: unidad, rawCurr: last.e1rm, rawPrev: prev.e1rm },
-    { label: 'Peso máx.', curr: showW(last.maxPeso, unidad), prev: showW(prev.maxPeso, unidad), unit: unidad, rawCurr: last.maxPeso, rawPrev: prev.maxPeso },
-  );
-  if (last.efectivas > 0 || prev.efectivas > 0) {
-    rows.push({ label: 'Series efectivas', curr: last.efectivas, prev: prev.efectivas, unit: '', rawCurr: last.efectivas, rawPrev: prev.efectivas });
-  } else {
-    rows.push({ label: 'Series', curr: last.series, prev: prev.series, unit: '', rawCurr: last.series, rawPrev: prev.series });
-  }
-
-  return `
-    <section>
-      <h2 class="progress-section-label">
-        Última sesión vs anterior
-      </h2>
-      <div class="compare-card">
-        <div class="compare-card-head">
-          <span>${esc(formatShort(prev.fecha))}</span>
-          <span>→</span>
-          <strong>${esc(formatShort(last.fecha))}</strong>
-        </div>
-        <div class="compare-table">
-          ${rows.map((r) => `
-            <div class="compare-row">
-              <span class="compare-row-name">${r.label}</span>
-              <span class="compare-row-vals">
-                <span>${fmtNum(Math.round(r.prev * 10) / 10)}</span>
-                <span class="compare-arrow"> → </span>
-                <strong>${fmtNum(Math.round(r.curr * 10) / 10)} ${esc(r.unit)}</strong>
-              </span>
-              <span class="compare-row-chip">
-                ${trendBadge(r.rawCurr, r.rawPrev)}
-              </span>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    </section>
-  `;
 }
 
 function prBadgesHtml(pr, unidad) {
@@ -152,7 +98,7 @@ function prBadgesHtml(pr, unidad) {
           ${icons.trendUp({ size: 20 })}
         </span>
         <p class="pr-card-val">${fmtWeight(pr.e1rmMax, unidad)} <span class="pr-card-unit">${esc(unidad)}</span></p>
-        <p class="pr-card-label">Mejor 1RM</p>
+        <p class="pr-card-label">1RM estimado</p>
       </div>
 
       <div class="pr-card">
@@ -216,32 +162,41 @@ function chartCardInnerHtml(sessions, unidad) {
   const ranged = filterByRange(sessions, chartRange);
   const points = metricPoints(ranged, unidad);
   const lastVal = points[points.length - 1]?.value ?? 0;
-  const prevVal = points[points.length - 2]?.value ?? null;
-  const isSeries = !view?.bw && m === 'efectivas';
-  const unitStr = isSeries ? 'series' : (view?.bw ? bodyweightUnit(m, unidad, view.bw.timed) : unidad);
+  const firstVal = points.length >= 2 ? points[0].value : null;
+  const unitStr = view?.bw ? bodyweightUnit(m, unidad, view.bw.timed) : unidad;
   const marks = chartMarks(unidad);
-  let description = view?.bw ? bodyweightDescription(m, view.bw.timed) : (METRIC_DESCRIPTIONS[m] || '');
-  if (!view?.bw && m === 'adj') {
-    const adjSessions = ranged.filter((s) => s.adj != null);
-    if (adjSessions.some((s) => s.adjReliable === false)) {
-      description += ' Alguna sesión supera 12 reps efectivas: a tantas reps el 1RM es solo orientativo.';
+  let title = label;
+  let description = '';
+  if (view?.bw) {
+    description = bodyweightDescription(m, view.bw.timed);
+  } else if (m === 'rm') {
+    const useAdj = usesAdjustedRm(ranged);
+    title = useAdj ? '1RM con esfuerzo' : '1RM estimado';
+    description = useAdj ? METRIC_DESCRIPTIONS.rmAdj : METRIC_DESCRIPTIONS.rmEst;
+    if (useAdj) {
+      const adjSessions = ranged.filter((s) => s.adj != null);
+      if (adjSessions.some((s) => s.adjReliable === false)) {
+        description += ' Alguna sesión supera 12 reps efectivas: a tantas reps el 1RM es solo orientativo.';
+      }
+      if (adjSessions.some((s) => s.adjFloor === true)) {
+        description += ' Con «4 o más» en reserva el valor es un piso mínimo.';
+      }
     }
-    if (adjSessions.some((s) => s.adjFloor === true)) {
-      description += ' Con «4 o más» en reserva el valor es un piso mínimo.';
-    }
+  } else {
+    description = METRIC_DESCRIPTIONS[m] || '';
   }
 
   return `
     <div class="chart-card-head">
-      <span class="chart-card-title">${label}</span>
+      <span class="chart-card-title">${title}</span>
       <div class="chart-card-val-wrap">
         <span class="chart-card-val">${fmtNum(lastVal)} ${esc(unitStr)}</span>
-        ${prevVal != null ? trendBadge(lastVal, prevVal) : ''}
+        ${firstVal != null ? trendBadge(lastVal, firstVal) : ''}
       </div>
     </div>
 
     <div id="metric-chart">
-      ${lineChart(points, { desc: `${label} por sesión`, unit: isSeries ? '' : unitStr, ...marks })}
+      ${lineChart(points, { desc: `${label} por sesión`, unit: unitStr, ...marks })}
     </div>
 
     <p class="chart-card-note">
@@ -428,9 +383,6 @@ function updateProgressView(el) {
       const gName = muscleName(currentEx.grupo) || currentEx.grupo;
       const fName = muscleFocus(currentEx.nombre);
       const anatomy = muscleAnatomy(currentEx.nombre);
-      const synergists = anatomy?.secundarios?.length
-        ? `<span class="progress-ex-card-synergists">También trabajan: ${esc(anatomy.secundarios.join(', '))}</span>`
-        : '';
       cardSlot.innerHTML = `
         <div class="progress-ex-card">
           <button type="button" class="progress-ex-card-main" data-action="open-picker" aria-label="Cambiar ejercicio, actualmente ${esc(currentEx.nombre)}, ${esc(gName)}${fName ? `, ${esc(fName)}` : ''}">
@@ -440,7 +392,6 @@ function updateProgressView(el) {
                 : '<span class="progress-ex-card-tag">Ejercicio</span>'}
               <span class="progress-ex-card-title">${esc(currentEx.nombre)}</span>
               <span class="progress-ex-card-sub">${muscleLineHtml(gName, fName)}</span>
-              ${synergists}
             </span>
             <span class="progress-ex-card-icon">
               ${icons.chevronsUpDown({ size: 22 })}
@@ -461,9 +412,6 @@ function updateProgressView(el) {
 
     const prSlot = el.querySelector('#pr-slot');
     if (prSlot) prSlot.innerHTML = bw ? bodyweightRecordsHtml(bw, unidad) : prBadgesHtml(pr, unidad);
-
-    const compareSlot = el.querySelector('#compare-slot');
-    if (compareSlot) compareSlot.innerHTML = bw ? bodyweightCompareHtml(sessions, unidad, bw.timed) : compareCardHtml(sessions, unidad);
 
     const chartCardSlot = el.querySelector('#chart-card-slot');
     if (chartCardSlot) {
@@ -533,12 +481,6 @@ export async function render(el, [idParam] = []) {
   const unidad = weightUnit();
   const sessions = bw ? bw.sessions : prog.sessions;
 
-  if (!corporal) {
-    const hasAdj = sessions.some((s) => s.adj != null);
-    if (!userPickedMetric) metric = hasAdj ? 'adj' : 'e1rm';
-    else if (metric === 'adj' && !hasAdj) metric = 'e1rm';
-  }
-
   view = { currentEx, exId, exs, sessions, body, weekly, pr, unidad, hab, bw, inEntreno: Boolean(trainingExId) && trainingExId === exId };
 
   el.innerHTML = `
@@ -571,7 +513,6 @@ export async function render(el, [idParam] = []) {
 
       ${sessions.length ? `
         <div id="pr-slot"></div>
-        <div id="compare-slot"></div>
         <div id="chart-card-slot"></div>
         <div id="sess-slot"></div>
       ` : `
@@ -652,7 +593,6 @@ export async function render(el, [idParam] = []) {
       const next = t.dataset.metric;
       if (!next || next === metric) return;
       metric = next;
-      userPickedMetric = true;
       const chartCardSlot = el.querySelector('#chart-card-slot');
       if (chartCardSlot && view) {
         const metricSeg = chartCardSlot.querySelector('.metric-seg');

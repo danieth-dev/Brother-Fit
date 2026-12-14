@@ -133,7 +133,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 14 de diciembre de 2026 (caché `v243`).
+Última revisión: 14 de diciembre de 2026 (caché `v244`).
 
 ## 1. Idea
 
@@ -352,14 +352,14 @@ Los archivos se cargan en orden numérico y **ese orden es la cascada**: una reg
 | Chip | `.chip`, `.chip-ok`, `.chip-warn` | Píldora de 12 px; verde para hecho, acento para aviso. |
 | Disco de creatina | `.plate` | Disco olímpico en Inicio: aros concéntricos del acento (`--c`) sobre ranuras oscuras, hasta 248 px. Integra estado (`Registrar`/`✓ Tomada`), dosis y hora en 12 h (`5 g · 3:41 p. m.`) y `% saturado`; `.plate.done` cambia `--c` a `--green`. Debajo lleva una sola píldora táctil `.home-creatine-link` con la racha y el acceso «Ver creatina ›». |
 | Serie por tiempo | `.workout-input-card` (Tiempo), `[data-action="stopwatch"]` | La tarjeta de Repeticiones con «Tiempo», cifra «0:45» y pasos de 5 s; debajo, «Cronometrar» como `btn btn-outline btn-block` (el mismo de «Terminar sesión») con el reloj, que pasa a «Detener · 0:32» con el icono `stop`. Los botones de esfuerzo dicen 0 · 5 s · 10 s · 15 s · 20 s+. Sin componentes nuevos. |
-| Récords de peso corporal | `.pr-grid`, `.pr-grid--2`, `.pr-note` | Las mismas tarjetas de récord con otros datos: reps en una serie, reps en una sesión o peso añadido, y carga estimada. Sin lastre ni carga estimable quedan dos tarjetas (`.pr-grid--2`). Debajo, `.pr-note` en `--muted` explica cómo se estima la carga. Entreno no cambia de diseño en peso corporal: solo el texto («Peso corporal», «+10 kg»). |
+| Récords de peso corporal | `.pr-grid`, `.pr-grid--2` | Las mismas tarjetas de récord con medidas directas: «Mejor serie», «Mejor sesión» y «Lastre máx.» (si hay peso añadido; sin lastre quedan dos tarjetas en `.pr-grid--2`). Entreno no cambia de diseño en peso corporal: solo el texto («Peso corporal», «+10 kg»). |
 | Lo habitual | `.habitual-card` (`13-progreso.css`) | Franja de Progreso entre la tarjeta del ejercicio y los récords: `--surface` con borde `--line-accent-strong`, `--r-lg`. Etiquetas `--fs-2xs` en mayúsculas («Hoy» en `--primary`, «Tu habitual» en `--muted`), cifras `--fs-2xl` tabulares. Con hoy, dos columnas separadas por `--line`. El aviso de bajada va debajo tras una línea `--line`: frase en `--text` y consuelo en `--muted`, sin rojo ni icono de alarma. |
 | Ejercicio en curso | `.progress-ex-card-tag--live` | La etiqueta de la tarjeta de Progreso pasa a «En Entreno ahora» con un punto `--green`. |
 | Referencia en la gráfica | `.chart .ref-line`, `.chart .ref-label`, `.chart .pt--open` | Línea punteada `--muted` con su etiqueta `--fs-2xs`; el punto de una sesión en curso va hueco: relleno `--surface` y borde `--primary`. |
 | Cápsula del descanso | `.rest-pill` (`js/utils/rest-pill.js`) | Píldora `--primary` de 44 px que flota sobre la isla, encima de Entreno, en todas las pantallas: reloj y cuenta atrás `--fs-lg` en cifras tabulares, sin borde ni barra: la barra que se vacía está en la hoja. En una rutina repetida y estando en Entreno, `.rest-pill--action` la mete en una píldora `--surface-elevated` con «Siguiente · ejercicio ›» o «✓ Terminar sesión»; el nombre largo se corta con puntos suspensivos. Con ella visible, `body.has-rest-pill` sube `--tabbar-h`. |
 | Hoja del descanso | `.rest-sheet` (`js/utils/rest-sheet.js`) | Se abre al tocar el reloj en Entreno: cuenta atrás `--fs-hero` en `--primary`, zona en `--muted`, barra de 6 px, «−15 s» y «+30 s», la acción de la rutina y «Saltar descanso» primario. |
 | Punto muscular | `.dot`, `.muscle-dot` | 8–9 px con el color del grupo. |
-| Grupo y músculos | `.muscle`, `.muscle-focus` (`muscleLineHtml()` en `utils/components.js`, la única que la escribe) | Punto, grupo en negrita y «· músculos» en la lista de ejercicios y en Progreso. En Entreno, si el ejercicio tiene ficha anatómica, la fila táctil de 44 px (`.muscle-hint-btn`) muestra «● Grupo · ¿Qué trabajas aquí? ›» (`picker.js`) para abrir la hoja anatómica sin jerga en la pantalla principal. En Progreso, la tarjeta del ejercicio incluye «También trabajan» y el pie integrado `.progress-ex-card-footer` («¿Qué trabajas aquí? ›», 44 px). |
+| Grupo y músculos | `.muscle`, `.muscle-focus` (`muscleLineHtml()` en `utils/components.js`, la única que la escribe) | Punto, grupo en negrita y «· músculos» en la lista de ejercicios y en Progreso. En Entreno, si el ejercicio tiene ficha anatómica, la fila táctil de 44 px (`.muscle-hint-btn`) muestra «● Grupo · ¿Qué trabajas aquí? ›» (`picker.js`) para abrir la hoja anatómica sin jerga en la pantalla principal. En Progreso, la tarjeta del ejercicio deja la línea principal limpia y el pie integrado `.progress-ex-card-footer` («¿Qué trabajas aquí? ›», 44 px) abre la ficha completa con los sinergistas. |
 | Hoja de anatomía | `.anatomy-sheet`, `.anat-*` (`js/utils/anatomy-sheet.js`, `04-series-descanso.css`) | Hoja inferior con SVG técnico frontal y posterior (silueta en `--bg`/`--line-strong`, musculatura base en `--surface-2`/`--line` y zonas activas en `--primary` por opacidad: Énfasis, Principal y También trabajan). |
 | Anillo de calorías | `.meal-ring-svg`, `.home-food-ring` | SVG con trazo verde sobre `--line`; cifra central en `--text`. |
 | Estado vacío | `.empty` y variantes | Texto `--muted` centrado y una sola acción primaria. |
@@ -411,7 +411,7 @@ Resuelto: el amarillo escrito a mano en `components.css` (22 usos que dejaban bo
 | Problema | Hoy | Meta |
 | --- | --- | --- |
 | `dot` con hex en rutinas semanales guardadas antes de la `v189` | Datos viejos en `meta` | La rutina coloreada por grupo con `--muscle-*`, sin hex guardado |
-| Selectores repetidos (`.field`, `.compare-card`, `.compare-row`…) en distintos puntos de la cascada | Varios | Una sola definición por selector |
+| Selectores repetidos (`.field`…) en distintos puntos de la cascada | Varios | Una sola definición por selector |
 
 ## 12. Cómo se mantiene
 

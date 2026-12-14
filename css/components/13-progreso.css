@@ -242,7 +242,7 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   font-synthesis: none;
   margin: 2px 0 4px;
 }
-/* Etiqueta de sección en Progreso: «Última sesión vs anterior», «Evolución»… */
+/* Etiqueta de sección en Progreso: «Evolución», «Historial de sesiones»… */
 .progress-section-label {
   margin: 0 4px 10px;
   font-family: var(--font-cond);
@@ -268,14 +268,6 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
 .progress-ex-card-sub {
   display: flex;
   min-width: 0;
-}
-.progress-ex-card-synergists {
-  display: block;
-  margin-top: 6px;
-  font-size: var(--fs-xs);
-  line-height: 1.4;
-  color: var(--muted);
-  white-space: normal;
 }
 .progress-ex-card-footer {
   width: 100%;
@@ -377,74 +369,11 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   line-height: 1.2;
 }
 
-/* Peso corporal sin lastre ni carga estimable: dos récords, no tres. */
+/* Peso corporal sin lastre: dos récords, no tres. */
 .pr-grid--2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-/* Cómo se estima la carga en peso corporal: debajo de los récords, pegada a ellos. */
-.pr-note {
-  margin: -10px 2px 18px;
-  font-size: var(--fs-xs);
-  line-height: 1.45;
-  color: var(--muted);
-}
 
-/* Tarjeta comparativa (Última sesión vs anterior) */
-.compare-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  padding: 8px 16px 10px;
-  box-sizing: border-box;
-  margin-bottom: 18px;
-}
-.compare-card-head {
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  font-size: var(--fs-sm);
-  color: var(--muted);
-}
-.compare-card-head strong {
-  color: var(--text);
-}
-.compare-row {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-top: 1px solid var(--line);
-}
-.compare-row:first-child {
-  border-top: none;
-}
-.compare-row-name {
-  width: 110px;
-  font-size: var(--fs-sm-plus);
-  color: var(--muted);
-  flex-shrink: 0;
-}
-.compare-row-vals {
-  flex: 1;
-  text-align: right;
-  font-size: var(--fs-sm-plus);
-  color: var(--muted);
-}
-.compare-arrow {
-  color: var(--muted);
-}
-.compare-row-vals strong {
-  font-size: var(--fs-base);
-  color: var(--text);
-  margin-left: 4px;
-}
-.compare-row-chip {
-  width: 84px;
-  text-align: right;
-  flex-shrink: 0;
-}
 .trend-badge {
   display: inline-block;
   padding: 3px 9px;
