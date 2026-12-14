@@ -840,6 +840,14 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
 .weekly-group-details {
   border-radius: var(--r-md);
 }
+.weekly-group-details::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size var(--dur-state) var(--ease-out), content-visibility var(--dur-state) allow-discrete;
+}
+.weekly-group-details[open]::details-content {
+  block-size: auto;
+}
 .weekly-group-summary {
   display: flex;
   flex-direction: column;
@@ -877,6 +885,17 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   display: flex;
   flex-direction: column;
   gap: 10px;
+  animation: weekly-detail-in var(--dur-state) var(--ease-out);
+}
+@keyframes weekly-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .weekly-detail-block {
   display: flex;
@@ -980,9 +999,15 @@ html[data-modo="claro"] .weekly-delta--up {
   height: 100%;
   background: var(--primary);
   border-radius: var(--r-full);
+  transform-origin: left center;
+  animation: bar-grow-x 340ms var(--ease-out);
 }
 .weekly-group-fill--ind {
   background: var(--line-strong);
+}
+@keyframes bar-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 .weekly-group-meta {
   display: flex;
@@ -1069,6 +1094,12 @@ html[data-modo="claro"] .weekly-meta-ref--up {
   height: var(--pct, 0%);
   border-radius: var(--r-xs);
   background: var(--line-strong);
+  transform-origin: center bottom;
+  animation: bar-grow-y 360ms var(--ease-out);
+}
+@keyframes bar-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 }
 .weekly-bar-col.is-current .weekly-bar-fill {
   background: var(--primary);

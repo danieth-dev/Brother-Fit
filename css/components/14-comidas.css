@@ -49,6 +49,9 @@
 .home-food-ring {
   flex: none;
 }
+.home-food-ring .ring-progress {
+  transition: stroke-dasharray 380ms var(--ease-out);
+}
 .home-food-main {
   flex: 1;
   min-width: 0;

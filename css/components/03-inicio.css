@@ -58,6 +58,12 @@ html[data-modo="claro"] .plate {
 }
 .plate.done {
   --c: var(--green);
+  animation: plate-lock 260ms var(--ease-out);
+}
+@keyframes plate-lock {
+  0% { transform: scale(0.96); }
+  55% { transform: scale(1.018); }
+  100% { transform: scale(1); }
 }
 .plate-brand {
   font-family: var(--font-cond);

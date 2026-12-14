@@ -133,7 +133,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 14 de diciembre de 2026 (caché `v242`).
+Última revisión: 14 de diciembre de 2026 (caché `v243`).
 
 ## 1. Idea
 
@@ -299,7 +299,9 @@ Profundidad con sombras neutras de contacto, nunca de color: `--shadow-sm` (fila
 
 ## 6. Movimiento
 
-- Entrada de pantalla: fundido de 180 ms, `cubic-bezier(0.16, 1, 0.3, 1)`.
+- **Tokens de movimiento (`css/tokens.css`):** `--ease-out: cubic-bezier(0.16, 1, 0.3, 1)`, `--ease-exit: cubic-bezier(0.4, 0, 1, 1)`, `--dur-tap: 120ms`, `--dur-state: 200ms`, `--dur-view: 220ms`, `--dur-chart: 420ms`.
+- **Entrada y cambio de pantalla:** `View Transitions API` (`js/router.js`) con isla fija (`view-transition-name: bia-tabbar`) y degradación directa a `.view` (`220 ms`); respeto estricto a `prefers-reduced-motion: reduce`.
+- **Momentos calibrados:** encaje breve del disco de creatina (`.plate.done`), entrada y pulso final (≤5 s) en la cápsula del descanso (`.rest-pill--urgent`), badge «Completada» en Entreno, trazado SVG de curvas (`.chart .line` con `pathLength="100"`), llenado GPU (`scaleX`/`scaleY`) de barras semanales y despliegue suave de grupos anatómicos (`interpolate-size: allow-keywords` + `::details-content`).
 - Respuesta al tocar: `transform: scale(0.98)` en botones, `0.92` en la isla; transiciones de color de 140–160 ms.
 - Hojas: suben en 250 ms con la misma curva; el fondo se oscurece a negro al 72 %. Se cierran arrastrando la barrita o el título (`js/utils/sheet-drag.js`). Mientras dura el gesto, la barrita se enciende con `--primary` y se ensancha unos 8 px; al soltar vuelve a `--line-strong` en 150 ms. El panel lleva `.is-sheet-dragging` durante el arrastre, así que el efecto sale también si se agarra desde el título. Todas las hojas usan el mismo código y los mismos umbrales (cierra pasados 130 px o el 28 % del alto, o con un tirón rápido). Vale para todas las hojas que se arrastran: listas, fecha, hora, confirmación, reporte, editor de ejercicio, Recuerdos y Conexión.
 - Pastilla del segmento: 200 ms; sigue al dedo mientras se arrastra (`js/utils/seg-swipe.js`).

@@ -272,16 +272,33 @@ html[data-modo="claro"] .seg.metric-seg:not(:has(.seg-thumb)) button[aria-presse
   stroke-width: 3;
   stroke-linejoin: round;
   stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  animation: chart-draw var(--dur-chart) var(--ease-out);
 }
 .chart .area {
   fill: var(--yellow-dim);
   opacity: 0.65;
+  animation: chart-area-fade 360ms var(--ease-out);
 }
 .chart .dot-node,
 .chart .pt {
   fill: var(--primary);
   stroke: var(--bg);
   stroke-width: 2;
+  animation: chart-pt-fade 280ms var(--ease-out);
+}
+@keyframes chart-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes chart-area-fade {
+  from { opacity: 0; }
+  to { opacity: 0.65; }
+}
+@keyframes chart-pt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .chart .grid {
   stroke: var(--line);
@@ -326,6 +343,7 @@ html[data-modo="claro"] .seg.metric-seg:not(:has(.seg-thumb)) button[aria-presse
   left: 0;
   right: 0;
   bottom: 0;
+  view-transition-name: bia-tabbar;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -415,6 +433,24 @@ body.has-rest-pill {
   align-items: center;
   gap: 4px;
   border-radius: var(--r-full);
+  animation: rest-pill-in var(--dur-view) var(--ease-out);
+}
+.rest-pill--urgent .rest-pill-time {
+  animation: rest-urgent 1s var(--ease-out) infinite;
+}
+@keyframes rest-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes rest-urgent {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.035); }
 }
 .rest-pill--action {
   padding: 4px;

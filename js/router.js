@@ -25,6 +25,10 @@ const titleOf = {
   meals: 'Comidas',
 };
 let token = 0;
+let mounted = false;
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export async function renderRoute() {
   const [name = '', ...params] = location.hash.replace(/^#\/?/, '').split('/');
@@ -41,16 +45,41 @@ export async function renderRoute() {
   }
   if (mine !== token) return; // el usuario ya navegó a otra pantalla
 
-  document.getElementById('app').replaceChildren(section);
-  window.scrollTo(0, 0);
+  const app = document.getElementById('app');
   const routeKey = routes[name] ? name : '';
-  document.title = routeKey === 'agent' ? 'Bía' : `${titleOf[routeKey]} · Bía`;
-  document.body.classList.toggle('in-agent-view', name === 'agent');
   const active = routes[name] ? (tabOf[name] ?? name) : '';
-  document.querySelectorAll('.tabbar a').forEach((a) => {
-    if (a.dataset.tab === active) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
-  });
+
+  const applySwap = () => {
+    app.replaceChildren(section);
+    window.scrollTo(0, 0);
+    document.title = routeKey === 'agent' ? 'Bía' : `${titleOf[routeKey]} · Bía`;
+    document.body.classList.toggle('in-agent-view', name === 'agent');
+    document.querySelectorAll('.tabbar a').forEach((a) => {
+      if (a.dataset.tab === active) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  };
+
+  const canTransition = mounted && typeof document.startViewTransition === 'function' && !prefersReducedMotion();
+  mounted = true;
+
+  if (!canTransition) {
+    applySwap();
+    return;
+  }
+
+  // Evita doble fade (CSS .view + ::view-transition-new) durante la transición nativa.
+  section.classList.remove('view');
+  try {
+    const vt = document.startViewTransition(applySwap);
+    vt.finished.finally(() => {
+      if (!document.activeElement || document.activeElement === document.body) {
+        app?.focus?.({ preventScroll: true });
+      }
+    });
+  } catch {
+    applySwap();
+  }
 }
 
 export function startRouter() {

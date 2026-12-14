@@ -97,6 +97,7 @@ function paint() {
     return;
   }
   const label = formatCountdown(left);
+  pill.classList.toggle('rest-pill--urgent', left <= 5);
   numEl.textContent = label;
   timeBtn.setAttribute('aria-label', `Descanso, quedan ${label}. ${onWorkout() ? 'Opciones' : 'Volver a Entreno'}`);
   paintAction();

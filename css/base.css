@@ -57,8 +57,9 @@ input[type="number"] {
   color: var(--primary-ink);
 }
 
-/* Scrollbars técnicas sutiles */
+/* Scrollbars técnicas sutiles y soporte progresivo para animar tamaños intrínsecos */
 :root {
+  interpolate-size: allow-keywords;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
@@ -157,17 +158,52 @@ button, input, select {
 }
 
 .view {
-  animation: enter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: enter var(--dur-view) var(--ease-out);
 }
 
 @keyframes enter {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Transiciones nativas de vista (View Transitions API): rápidas y manteniendo la isla fija. */
+::view-transition-old(root) {
+  animation: vt-out 130ms var(--ease-exit) both;
+}
+::view-transition-new(root) {
+  animation: vt-in var(--dur-view) var(--ease-out) both;
+}
+::view-transition-group(bia-tabbar) {
+  animation: none;
+}
+
+@keyframes vt-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .view,
-  * {
+  *,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

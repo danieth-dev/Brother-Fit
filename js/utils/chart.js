@@ -87,5 +87,5 @@ export function lineChart(points, { height = 190, desc = 'Gráfico de evolución
     : `<text class="x-label" x="${L}" y="${H - 8}">${esc(points[0].label)}</text><text class="x-label" x="${W - R}" y="${H - 8}" text-anchor="end">${esc(points[last].label)}</text>`;
 
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}">
-    ${ticks}<path class="area" d="${area}"/>${refLine}<path class="line" d="${line}"/>${dots}${valLabels}${xl}</svg>`;
+    ${ticks}<path class="area" d="${area}"/>${refLine}<path class="line" pathLength="100" d="${line}"/>${dots}${valLabels}${xl}</svg>`;
 }
