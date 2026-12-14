@@ -1,4 +1,5 @@
 /* Lógica de entrenamientos, ejercicios y progreso. Las vistas solo llaman a estas funciones. */
+import { swapRoutineExercise } from './session-plan.js';
 import { db } from '../db.js';
 import { now } from '../utils/clock.js';
 import { emit, EVENTS } from '../utils/events.js';
@@ -387,6 +388,19 @@ export async function getWorkoutExerciseSets(workoutId, exerciseId) {
   const exSets = (sets || []).filter((s) => s.exerciseId === exerciseId);
   exSets.sort((a, b) => a.ts - b.ts);
   return { workout: w, sets: exSets };
+}
+
+/* Sustituye un ejercicio de la rutina activa solo para la sesión de hoy, sin tocar el historial. */
+export async function replaceRoutineExercise(workoutId, oldExId, newExId, plannedCount = 0) {
+  const w = await db.get('workouts', workoutId);
+  if (!w || !w.routineExercises?.length || oldExId === newExId) return w;
+  const next = swapRoutineExercise(w.routineExercises, oldExId, newExId);
+  w.routineExercises = next;
+  if (plannedCount > 0) {
+    w.routineSwaps = { ...(w.routineSwaps || {}), [newExId]: plannedCount };
+  }
+  await db.put('workouts', w);
+  return w;
 }
 
 export async function finishWorkout(id) {

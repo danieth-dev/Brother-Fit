@@ -2,7 +2,7 @@
  * Plantillas en workout/markup.js, reloj en workout/rest.js y estado en workout/session.js. */
 import {
   getActiveWorkout, startWorkout, finishWorkout, finishWorkoutSummary, deleteWorkout, listExercises,
-  deleteSet, getWorkoutDetail, lastSessionSetsFor, prByExercise,
+  deleteSet, getWorkoutDetail, lastSessionSetsFor, prByExercise, muscleName, replaceRoutineExercise,
   loadActiveRest, saveActiveRest, clearActiveRest, listWorkoutSummaries, getWorkoutExerciseSets,
 } from '../services/workouts.js';
 import { registerSet, setEffort, setTipo, skipRestClock } from '../services/effort.js';
@@ -10,7 +10,7 @@ import { restSeconds, restLabel, orderExercises, nextRoutineStep, routineComplet
 import { getActiveAgent } from '../voice/fit-agent.js';
 import { saveMemory } from '../services/bia/memory.js';
 import { creatineSummary } from '../services/creatine.js';
-import { state, saveSettings } from '../store.js';
+import { state, saveSettings, isModuleOn } from '../store.js';
 import { delegate, forms, changes, toast, esc, num, go } from '../utils/dom.js';
 import { formatDuration } from '../utils/dates.js';
 import { now } from '../utils/clock.js';
@@ -24,6 +24,8 @@ import { session, setActiveExercise, resetSession } from './workout/session.js';
 import { idleMarkup, activeMarkup, todayLogMarkup, weightStep } from './workout/markup.js';
 import { startTicker, stopRest } from './workout/rest.js';
 import { setRestControls } from '../utils/rest-pill.js';
+import { openPicker } from '../utils/picker.js';
+import { syncWakeLock } from '../utils/wake-lock.js';
 import { parseTime, formatTime, MAX_SEGUNDOS, TIME_STEP_S } from '../services/timed.js';
 import { isBodyweight } from '../services/bodyweight.js';
 import { stopwatchRunning, toggleStopwatch, resumeStopwatch, resetStopwatch } from './workout/stopwatch.js';
@@ -44,9 +46,10 @@ async function renderIdle(el) {
   resetSession();
   setRestControls(null);
   clearActiveRest();
+  syncWakeLock(false);
   const summaries = await listWorkoutSummaries(SUMMARIES_TO_SCAN);
   const pastWorkouts = summaries.filter((s) => s.finishedAt && s.totalSets > 0).slice(0, PAST_WORKOUTS_SHOWN);
-  el.innerHTML = idleMarkup(pastWorkouts, weightUnit());
+  el.innerHTML = idleMarkup(pastWorkouts, weightUnit(), { showBia: isModuleOn('modBia') });
   delegate(el, {
     start: async (b) => {
       b.disabled = true;
@@ -104,11 +107,15 @@ async function referenceSets(w, exId) {
 
 const setCounts = (groups) => new Map(groups.map((g) => [g.exercise.id, g.sets.length]));
 
-/* Series por ejercicio de la sesión que se repite: lo que pide la rutina. */
+/* Series por ejercicio de la sesión que se repite: lo que pide la rutina (respetando sustituciones de hoy). */
 async function plannedCounts(w) {
   if (!w.routineExercises?.length || !w.fromWorkoutId) return new Map();
   const from = await getWorkoutDetail(w.fromWorkoutId);
-  return setCounts(from?.groups || []);
+  const counts = setCounts(from?.groups || []);
+  for (const [id, n] of Object.entries(w.routineSwaps || {})) {
+    counts.set(Number(id), Number(n));
+  }
+  return counts;
 }
 
 /* Al abrir una serie nueva, el tipo sigue al de la sesión anterior y el esfuerzo se vacía. */
@@ -145,11 +152,12 @@ async function loadActive(w) {
   const routineIdx = routine.indexOf(selectedEx);
   const nextId = routineIdx >= 0 && routineIdx < routine.length - 1 ? routine[routineIdx + 1] : null;
   session.nextExObj = nextId ? exs.find((e) => e.id === nextId) : null;
-  session.isExCompleted = prevSets.length > 0 && curExSets.length >= prevSets.length;
+  const plannedForEx = planned.get(selectedEx) || prevSets.length;
+  session.isExCompleted = plannedForEx > 0 && curExSets.length >= plannedForEx;
   session.routineDone = routineComplete(routine, selectedEx, setCounts(groups), planned);
   session.curExName = currentEx?.nombre || '';
 
-  return { w, exs, groups, currentEx, prev, pr, curExSets, prevSets, nextSetNum, targetSet, routineIdx };
+  return { w, exs, groups, currentEx, prev, pr, curExSets, prevSets, nextSetNum, targetSet, routineIdx, plannedForEx };
 }
 
 /* ---------- Con entreno en curso: pantalla ---------- */
@@ -169,6 +177,7 @@ async function renderActive(el, w) {
     todayIds,
     orderedExs: orderExercises(d.exs, d.groups.map((g) => g.exercise.id), w.routineExercises || []),
     inRoutine: Boolean(w.routineExercises?.length),
+    showBia: isModuleOn('modBia'),
     unidad,
     elapsed: formatDuration(now() - w.startedAt),
     draftTipo: session.draftTipo,
@@ -185,6 +194,7 @@ async function renderActive(el, w) {
   scrollTargetRefCard(el);
   startTicker(el, w, (id) => goToExercise(el, d.exs, id));
   resumeStopwatch(el);
+  syncWakeLock(true);
   setRestControls(restControls(el, d));
   const tipoSeg = el.querySelector('#draft-tipo-seg');
   if (tipoSeg) requestAnimationFrame(() => syncSegThumb(tipoSeg));
@@ -369,11 +379,13 @@ async function tellBiaWorkoutDone(w) {
   const vol = fmtVolume(summary.volumenTotal, u);
   const fecha = new Date(now()).toLocaleDateString('es');
   await saveMemory(`Sesión completada el ${fecha}: ${summary.detalles}. Volumen total: ${vol} ${u} en ${summary.totalSets} series.`);
-  let cierre = `La sesión de entrenamiento ha finalizado. Resumen: ${summary.totalSets} series, volumen total ${vol} ${u}.`;
-  if (!(await creatineSummary()).tomadaHoy) {
-    cierre += ' Creatina de hoy: no tomada. Al despedirte, dilo en una sola frase y no lo repitas.';
+  if (isModuleOn('modBia')) {
+    let cierre = `La sesión de entrenamiento ha finalizado. Resumen: ${summary.totalSets} series, volumen total ${vol} ${u}.`;
+    if (isModuleOn('modCreatina') && !(await creatineSummary()).tomadaHoy) {
+      cierre += ' Creatina de hoy: no tomada. Al despedirte, dilo en una sola frase y no lo repitas.';
+    }
+    getActiveAgent()?.sendContext(cierre);
   }
-  getActiveAgent()?.sendContext(cierre);
 }
 
 function forgetActiveWorkout() {
@@ -382,6 +394,7 @@ function forgetActiveWorkout() {
   session.restEnd = 0;
   setRestControls(null);
   clearActiveRest();
+  syncWakeLock(false);
 }
 
 function confirmDiscard(w, groups) {
@@ -454,7 +467,7 @@ async function saveSetNow(el, f, d) {
   session.lastTipo = session.draftTipo;
   session.lastTimed = timed;
   await saveActiveRest(restEnd, measure, { rir, tipo: session.draftTipo, timed });
-  session.pendingNextEx = nextRoutineStep(d.w.routineExercises, exerciseId, d.prevSets.length, d.curExSets.length + 1);
+  session.pendingNextEx = nextRoutineStep(d.w.routineExercises, exerciseId, d.plannedForEx || d.prevSets.length, d.curExSets.length + 1);
   session.draftTipo = 'trabajo';
   session.draftRir = null;
 
@@ -533,6 +546,24 @@ function bindActive(el, d) {
       await setTipo(id, nextTipo);
       session.openEffortId = nextTipo === 'trabajo' ? id : null;
       await rerender();
+    },
+    'swap-routine-ex': (t) => {
+      const select = el.querySelector('select[name="exerciseId"]');
+      if (!select || !d.currentEx) return;
+      const grupo = muscleName(d.currentEx.grupo) || d.currentEx.grupo;
+      openPicker(select, `Sustituir «${d.currentEx.nombre}»`, t, {
+        initialGrupo: grupo === 'Otro' ? '' : grupo,
+        onPick: async (value) => {
+          const nextId = Number(value);
+          if (!nextId || nextId === d.currentEx.id) return;
+          await replaceRoutineExercise(w.id, d.currentEx.id, nextId, d.plannedForEx || d.prevSets.length);
+          const nextEx = exs.find((e) => e.id === nextId);
+          session.selectedEx = nextId;
+          setActiveExercise(nextEx);
+          if (nextEx) toast(`Sustituido solo hoy: ${nextEx.nombre}`);
+          await rerender();
+        },
+      });
     },
     finish: () => finishFlow(w),
     discard: async () => {

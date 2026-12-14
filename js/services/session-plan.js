@@ -135,3 +135,18 @@ export function nextRoutineStep(routine, exerciseId, plannedCount, doneCount) {
   if (idx < 0) return null;
   return idx < routine.length - 1 ? routine[idx + 1] : ROUTINE_DONE;
 }
+
+/**
+ * Sustituye un ejercicio dentro de la rutina activa (solo para la sesión de hoy), conservando
+ * su posición en la cola y evitando duplicados si el sustituto ya estaba en otro hueco.
+ */
+export function swapRoutineExercise(routine, oldId, newId) {
+  if (!routine?.length || oldId === newId) return routine ? [...routine] : [];
+  const idx = routine.indexOf(oldId);
+  if (idx < 0) return [...routine];
+  const next = routine.filter((id) => id !== newId);
+  const targetIdx = next.indexOf(oldId);
+  if (targetIdx < 0) return next;
+  next[targetIdx] = newId;
+  return next;
+}

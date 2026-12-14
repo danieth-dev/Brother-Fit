@@ -1,6 +1,7 @@
 import { creatineSummary, toggleTodayIntake, DOSE_G } from '../services/creatine.js';
 import { getActiveWorkout, startWorkout, listWorkoutSummaries, weekStats, muscleName, getWorkoutDetail } from '../services/workouts.js';
 import { todayMealsSummary } from '../services/meals.js';
+import { isModuleOn } from '../store.js';
 import { triggerPhotoPicker } from '../utils/meal-scanner.js';
 import { scheduleAfterCreatine, cancelWaterReminders } from '../services/water-reminders.js';
 import { delegate, toast, esc, fmtNum, go } from '../utils/dom.js';
@@ -69,8 +70,14 @@ function startHomeTicker(el, active) {
 }
 
 export async function render(el) {
+  const showCreatine = isModuleOn('modCreatina');
+  const showMeals = isModuleOn('modComidas');
   const [cr, active, recent, week, food] = await Promise.all([
-    creatineSummary(), getActiveWorkout(), listWorkoutSummaries(3), weekStats(), todayMealsSummary(todayISO())
+    showCreatine ? creatineSummary() : Promise.resolve(null),
+    getActiveWorkout(),
+    listWorkoutSummaries(3),
+    weekStats(),
+    showMeals ? todayMealsSummary(todayISO()) : Promise.resolve(null),
   ]);
   const activeDetail = active ? await getWorkoutDetail(active.id) : null;
   const activeSetsCount = activeDetail?.totalSets || 0;
@@ -78,10 +85,10 @@ export async function render(el) {
   const totalTrabajo = (week.efectivas || 0) + (week.faciles || 0) + (week.sinEsfuerzo || 0);
 
   const today = todayISO();
-  const todayIntake = cr.intakes.find((i) => i.fecha === today);
+  const todayIntake = cr?.intakes.find((i) => i.fecha === today);
   const takenTime = todayIntake?.hora || '';
 
-  const rachaStr = cr.racha === 0
+  const rachaStr = !cr || cr.racha === 0
     ? 'Sin racha'
     : cr.racha === 1
     ? '1 día de racha'
@@ -98,6 +105,7 @@ export async function render(el) {
     <!-- ═══ CINTA SEMANAL: la fecha de hoy vive aquí (día resaltado) ═══ -->
     ${weekStrip(week.dias)}
 
+    ${showCreatine ? `
     <!-- ═══ DISCO OLÍMPICO HERO: CREATINA DIARIA ═══ -->
     ${creatinePlate(cr, g, 'creatine', `
       <a class="home-creatine-link" href="#/creatine">
@@ -106,6 +114,7 @@ export async function render(el) {
         <span class="home-creatine-cta">Ver creatina ${icons.chevronRight({ size: 15 })}</span>
       </a>
     `, { showSat: true, takenTime })}
+    ` : ''}
 
     <!-- ═══ TARJETA DE ENTRENAMIENTO DE HOY ═══ -->
     <div class="home-workout-card">
@@ -126,6 +135,7 @@ export async function render(el) {
         : `<button class="btn btn-primary btn-block btn-lg" data-action="start" type="button" id="btn-start-workout">${icons.plus({ size: 20 })} Iniciar entrenamiento</button>`}
     </div>
 
+    ${showMeals ? `
     <!-- ═══ TARJETA COMIDA DE HOY (Tablero 19) ═══ -->
     <div class="home-food-card">
       <div class="home-food-head">
@@ -159,6 +169,7 @@ export async function render(el) {
         Escanear comida
       </button>
     </div>
+    ` : ''}
 
     <!-- ═══ TELEMETRÍA SEMANAL DE ENTRENAMIENTO (2x2) ═══ -->
     <div class="stats">

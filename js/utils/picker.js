@@ -25,6 +25,7 @@ const ui = {
   findGrupo: '',
   emptyEl: null,
   createEl: null,
+  onPick: null,
   close: (opts) => closePicker(opts),
   restoreTitle: () => {
     ui.titleEl.textContent = ui.openSelect ? labelOf(ui.openSelect) : 'Elegir ejercicio';
@@ -219,6 +220,7 @@ function closePicker({ immediate = false } = {}) {
   const { sheet } = ui;
   if (!sheet || sheet.hidden) return;
   ui.openSelect = null;
+  ui.onPick = null;
   const trigger = ui.lastTrigger;
   sheet.classList.remove('open');
   watchViewport(false);
@@ -243,7 +245,12 @@ function closePicker({ immediate = false } = {}) {
 }
 
 function choose(select, value) {
+  const pick = ui.onPick;
   closePicker({ immediate: true });
+  if (pick) {
+    pick(value);
+    return;
+  }
   if (!select.isConnected || select.value === value) return;
   select.value = value;
   select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -352,18 +359,21 @@ function fillList(select, catalog) {
   }
 }
 
-export function openPicker(select, label, trigger) {
+export function openPicker(select, label, trigger, { initialGrupo = '', onPick = null } = {}) {
   ensureSheet();
   document.body.append(ui.sheet);
   ui.openSelect = select;
   ui.lastTrigger = trigger;
+  ui.onPick = onPick;
   ui.titleEl.textContent = label;
   const catalog = [...select.options].some((opt) => opt.dataset.grupo);
   ui.isCatalog = catalog;
   resetFind(catalog);
+  if (catalog && initialGrupo) ui.findGrupo = initialGrupo;
   watchViewport(true);
   if (catalog) paintGroups(ui, select);
   fillList(select, catalog);
+  if (catalog && initialGrupo) applyFind(ui);
 
   ui.sheet.hidden = false;
   document.body.classList.add('picker-open');
@@ -371,7 +381,9 @@ export function openPicker(select, label, trigger) {
   const current = ui.list.querySelector('[aria-selected="true"]') || ui.list.querySelector('.picker-option');
   if (catalog) {
     ui.list.scrollTop = 0;
-    (ui.groupsEl.querySelector('button') || current)?.focus();
+    const activeChip = ui.groupsEl.querySelector('[aria-pressed="true"]');
+    activeChip?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    (activeChip || ui.groupsEl.querySelector('button') || current)?.focus();
   } else {
     current?.focus();
     current?.scrollIntoView({ block: 'nearest' });

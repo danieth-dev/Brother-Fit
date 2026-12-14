@@ -3,7 +3,7 @@
  * Groups: Preferencias, Asistente Bía, Datos y respaldo, Zona de riesgo.
  */
 
-import { state, saveSettings } from '../store.js';
+import { state, saveSettings, isModuleOn } from '../store.js';
 import { importData, lastBackup, clearAllData } from '../services/backup.js';
 import { ensureNotifyPermission, cancelWaterReminders, resumeWaterReminders } from '../services/water-reminders.js';
 import { getActiveAgent } from '../voice/fit-agent.js';
@@ -15,6 +15,7 @@ import { askConfirm } from '../utils/confirm-sheet.js';
 import { showMemoriesPanel } from '../utils/memories-panel.js';
 import { showConnectionPanel } from '../utils/connection-panel.js';
 import { exportBackup } from '../utils/backup-export.js';
+import { syncWakeLock, wakeLockSupported } from '../utils/wake-lock.js';
 import { APP_INFO } from '../app-info.js';
 
 function formatRelativeBackup(ts) {
@@ -70,9 +71,14 @@ export async function render(el) {
   };
   const activeModeText = modeTextMap[s.modo] || 'Oscuro';
 
-  // Notificaciones
+  // Notificaciones, pantalla encendida y módulos visibles
   const notifState = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
   const waterActive = s.aguaRecordatorios !== false;
+  const wakeActive = s.pantallaEncendida !== false;
+  const wakeOk = wakeLockSupported();
+  const modCreatina = isModuleOn('modCreatina');
+  const modComidas = isModuleOn('modComidas');
+  const modBia = isModuleOn('modBia');
 
   el.innerHTML = `
     <header class="settings-head">
@@ -143,6 +149,26 @@ export async function render(el) {
           `
           }
 
+          <!-- Pantalla encendida al entrenar -->
+          <div class="settings-row settings-row--static">
+            <div class="settings-row-main">
+              <span class="settings-row-label">Pantalla encendida al entrenar</span>
+              <span class="settings-row-sub">${wakeOk ? 'Evita que el teléfono se bloquee con un entreno abierto' : 'Tu navegador no permite mantener la pantalla encendida'}</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              class="settings-switch"
+              id="switch-wake-lock"
+              aria-checked="${wakeOk && wakeActive ? 'true' : 'false'}"
+              aria-label="Activar o desactivar pantalla encendida al entrenar"
+              ${wakeOk ? '' : 'disabled'}
+            >
+              <span class="settings-switch-thumb"></span>
+            </button>
+          </div>
+
+          ${modCreatina ? `
           <!-- Recordatorio de agua -->
           <div class="settings-row settings-row--static">
             <div class="settings-row-main">
@@ -190,10 +216,72 @@ export async function render(el) {
               }
             </span>
           </div>
+          ` : ''}
         </div>
       </section>
 
-      <!-- 2. ASISTENTE FIT -->
+      <!-- 2. MÓDULOS -->
+      <section class="settings-section">
+        <h2 class="settings-section-title">Módulos</h2>
+        <p class="settings-section-desc">
+          Oculta lo que no usas. Tus datos no se borran y vuelven intactos si reactivas un módulo.
+        </p>
+        <div class="settings-card">
+          <div class="settings-row settings-row--static">
+            <div class="settings-row-main">
+              <span class="settings-row-label">Creatina</span>
+              <span class="settings-row-sub">Disco diario en Inicio, saturación y recordatorios de agua</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              class="settings-switch"
+              id="switch-mod-creatina"
+              aria-checked="${modCreatina ? 'true' : 'false'}"
+              aria-label="Mostrar u ocultar módulo Creatina"
+            >
+              <span class="settings-switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="settings-row settings-row--static">
+            <div class="settings-row-main">
+              <span class="settings-row-label">Comidas</span>
+              <span class="settings-row-sub">Calorías, macros y escaneo de platos en Inicio</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              class="settings-switch"
+              id="switch-mod-comidas"
+              aria-checked="${modComidas ? 'true' : 'false'}"
+              aria-label="Mostrar u ocultar módulo Comidas"
+            >
+              <span class="settings-switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="settings-row settings-row--static">
+            <div class="settings-row-main">
+              <span class="settings-row-label">Asistente Bía</span>
+              <span class="settings-row-sub">Voz en directo, chat y accesos en Entreno y Comidas</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              class="settings-switch"
+              id="switch-mod-bia"
+              aria-checked="${modBia ? 'true' : 'false'}"
+              aria-label="Mostrar u ocultar módulo Asistente Bía"
+            >
+              <span class="settings-switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ASISTENTE BÍA -->
+      ${modBia ? `
       <section class="settings-section">
         <h2 class="settings-section-title">Asistente Bía</h2>
         <div class="settings-card">
@@ -218,6 +306,7 @@ export async function render(el) {
           </button>
         </div>
       </section>
+      ` : ''}
 
       <!-- 3. DATOS Y RESPALDO -->
       <section class="settings-section">
@@ -347,6 +436,16 @@ export async function render(el) {
     await render(el);
   });
 
+  // 2a. Switch de pantalla encendida al entrenar
+  el.querySelector('#switch-wake-lock')?.addEventListener('click', async () => {
+    if (!wakeOk) return;
+    const next = !wakeActive;
+    await saveSettings({ pantallaEncendida: next });
+    await syncWakeLock(Boolean(state.activeWorkoutId) && next);
+    toast(next ? 'Pantalla encendida al entrenar activada' : 'Pantalla encendida al entrenar apagada');
+    await render(el);
+  });
+
   // 2. Switch de agua
   const waterSwitch = el.querySelector('#switch-water-reminders');
   waterSwitch?.addEventListener('click', async () => {
@@ -366,6 +465,31 @@ export async function render(el) {
       await cancelWaterReminders();
       toast('Recordatorios de agua apagados');
     }
+    await render(el);
+  });
+
+  // 2b. Switches de módulos ocultables (sin borrar datos)
+  el.querySelector('#switch-mod-creatina')?.addEventListener('click', async () => {
+    const next = !modCreatina;
+    await saveSettings({ modCreatina: next });
+    if (!next) await cancelWaterReminders();
+    else if (waterActive) await resumeWaterReminders();
+    toast(next ? 'Creatina activada' : 'Creatina ocultada (tus datos siguen guardados)');
+    await render(el);
+  });
+
+  el.querySelector('#switch-mod-comidas')?.addEventListener('click', async () => {
+    const next = !modComidas;
+    await saveSettings({ modComidas: next });
+    toast(next ? 'Comidas activadas' : 'Comidas ocultadas (tus datos siguen guardados)');
+    await render(el);
+  });
+
+  el.querySelector('#switch-mod-bia')?.addEventListener('click', async () => {
+    const next = !modBia;
+    await saveSettings({ modBia: next });
+    if (!next) getActiveAgent()?.disconnect?.();
+    toast(next ? 'Asistente Bía activado' : 'Asistente Bía ocultado (tus recuerdos siguen guardados)');
     await render(el);
   });
 

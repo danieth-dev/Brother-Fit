@@ -5,7 +5,11 @@ export const DEFAULTS = {
   descanso: 90,
   descansoMode: 'auto',
   unidad: 'kg',
+  pantallaEncendida: true,
   aguaRecordatorios: true,
+  modCreatina: true,
+  modComidas: true,
+  modBia: true,
   tema: 'amarillo',
   modo: 'oscuro',
   creatinaCompacta: false,
@@ -66,6 +70,8 @@ export const state = {
   activeExercise: null, // { id, nombre, grupo }
   activeWorkoutId: null,
 };
+
+export const isModuleOn = (key) => state.settings[key] !== false;
 
 export async function loadSettings() {
   const row = await db.get('meta', 'settings');

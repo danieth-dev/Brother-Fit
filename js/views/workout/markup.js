@@ -4,6 +4,7 @@ import { isBodyweight } from '../../services/bodyweight.js';
 import { isTimed, isTimedSet, formatTime } from '../../services/timed.js';
 import { stopwatchLabel } from './stopwatch.js';
 import { workoutTitle } from '../../services/session-plan.js';
+import { progressionCue, rirOfSet } from '../../services/progression.js';
 import { esc } from '../../utils/dom.js';
 import { formatShort, formatWeekdayShort } from '../../utils/dates.js';
 import { icons } from '../../utils/icons.js';
@@ -49,7 +50,7 @@ function repeatCard(pw, unidad) {
     </div>`;
 }
 
-export function idleMarkup(pastWorkouts, unidad) {
+export function idleMarkup(pastWorkouts, unidad, { showBia = true } = {}) {
   return `
     <header class="page-head">
       <div class="page-head-row">
@@ -57,7 +58,7 @@ export function idleMarkup(pastWorkouts, unidad) {
           <h1>Entreno</h1>
           <p class="workout-status-idle">Sin entrenamiento en curso</p>
         </div>
-        <a class="head-link" href="#/agent" aria-label="Bía">${icons.bot({ size: 22 })}</a>
+        ${showBia ? `<a class="head-link" href="#/agent" aria-label="Bía">${icons.bot({ size: 22 })}</a>` : ''}
       </div>
     </header>
 
@@ -81,12 +82,15 @@ export function idleMarkup(pastWorkouts, unidad) {
 
 function refEffort(s) {
   if (s.tipo === 'calentamiento') return 'calentamiento';
-  if (s.rir == null) return '';
-  return s.rir === 0 ? 'al límite' : `sobraba ${s.rir}`;
+  const rir = rirOfSet(s);
+  if (rir == null) return '';
+  if (rir === 0) return 'al límite';
+  if (rir >= 4) return 'sobraban 4+';
+  return rir === 1 ? 'sobraba 1' : `sobraban ${rir}`;
 }
 
 /* La sesión anterior del ejercicio en tarjetas; la que toca superar va marcada. */
-export function setRefMarkup(prev, curSets, unidad, corporal = false) {
+export function setRefMarkup(prev, curSets, unidad, corporal = false, timed = false) {
   const sets = prev?.sets || [];
   if (!sets.length) {
     return `<div class="set-ref-card-wrap set-ref-card-wrap--empty" id="set-ref">
@@ -94,6 +98,7 @@ export function setRefMarkup(prev, curSets, unidad, corporal = false) {
     </div>`;
   }
   const past = curSets.length >= sets.length;
+  const cue = !past ? progressionCue(sets, { unidad, corporal, timed }) : null;
   const cards = sets.map((s, i) => {
     const isTarget = i === curSets.length;
     const effort = refEffort(s);
@@ -111,6 +116,7 @@ export function setRefMarkup(prev, curSets, unidad, corporal = false) {
       ${past ? '<span class="set-ref-badge-done">Completada</span>' : ''}
     </div>
     <div class="set-ref-cards">${cards}</div>
+    ${cue ? `<p class="set-ref-cue">${icons.trendUp({ size: 15 })}<span>${esc(cue)}</span></p>` : ''}
     ${past ? `<p class="set-ref-note">${curSets.length > sets.length ? 'Superaste' : 'Igualaste'} la sesión anterior (${sets.length} series).</p>` : ''}
   </div>`;
 }
@@ -162,20 +168,28 @@ export function todayLogMarkup(groups, unidad, { open, openEffortId }) {
   </details>`;
 }
 
-function routineBar(w, routineIdx, groups, selectedEx, exs) {
+function routineBar(w, routineIdx, groups, selectedEx, exs, curExSets) {
   const total = w.routineExercises.length;
   const dots = w.routineExercises.map((id) => {
     const done = groups.some((g) => g.exercise.id === id && g.sets.length > 0);
     const name = exs.find((e) => e.id === id)?.nombre || '';
     return `<span class="routine-dot ${done ? 'is-done' : ''} ${id === selectedEx ? 'is-cur' : ''}" title="${esc(name)}" aria-hidden="true"></span>`;
   }).join('');
+  const canSwap = routineIdx >= 0 && curExSets.length === 0;
   return `
     <div class="routine-progress-bar">
-      <div class="routine-progress-info">
-        <span class="routine-tag">${icons.repeat({ size: 12 })} ${esc(w.routineTitle || 'Rutina')}</span>
-        <span class="routine-step">${routineIdx >= 0 ? `Ejercicio ${routineIdx + 1} de ${total}` : 'Ejercicio adicional'}</span>
+      <div class="routine-progress-top">
+        <div class="routine-progress-info">
+          <span class="routine-tag">${icons.repeat({ size: 12 })} ${esc(w.routineTitle || 'Rutina')}</span>
+          <span class="routine-step">${routineIdx >= 0 ? `Ejercicio ${routineIdx + 1} de ${total}` : 'Ejercicio adicional'}</span>
+        </div>
+        <div class="routine-dots">${dots}</div>
       </div>
-      <div class="routine-dots">${dots}</div>
+      ${canSwap ? `
+        <button type="button" class="routine-swap-btn" data-action="swap-routine-ex">
+          <span>¿Máquina ocupada? Sustituir solo hoy</span>
+          ${icons.chevronRight({ size: 16 })}
+        </button>` : ''}
     </div>`;
 }
 
@@ -277,12 +291,12 @@ export function activeMarkup(v) {
     <header class="page-head">
       <div class="page-head-row">
         <h1>Entreno</h1>
-        <a class="head-link" href="#/agent" aria-label="Bía">${icons.bot({ size: 22 })}</a>
+        ${v.showBia !== false ? `<a class="head-link" href="#/agent" aria-label="Bía">${icons.bot({ size: 22 })}</a>` : ''}
       </div>
       <p class="workout-status"><span class="status-dot" aria-hidden="true"></span>En curso · <span class="elapsed" id="elapsed">${v.elapsed}</span></p>
     </header>
 
-    ${v.inRoutine ? routineBar(v.w, v.routineIdx, v.groups, v.selectedEx, v.exs) : ''}
+    ${v.inRoutine ? routineBar(v.w, v.routineIdx, v.groups, v.selectedEx, v.exs, v.curExSets) : ''}
 
     <form class="form-card stack set-form" data-form="set">
       <label class="field">
@@ -303,7 +317,7 @@ export function activeMarkup(v) {
         </div>
       </div>
 
-      ${setRefMarkup(v.prev, v.curExSets, v.unidad, corporal)}
+      ${setRefMarkup(v.prev, v.curExSets, v.unidad, corporal, timed)}
 
       <div class="workout-inputs-grid">
         ${weightCard(v.unidad)}

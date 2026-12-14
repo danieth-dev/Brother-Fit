@@ -352,6 +352,9 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+.meals-secondary-actions--single {
+  grid-template-columns: 1fr;
+}
 .meals-sec-btn {
   height: 52px;
   border: 1px solid var(--line-strong);

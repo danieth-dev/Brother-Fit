@@ -9,7 +9,14 @@ import * as settings from './views/settings.js';
 import * as appearance from './views/appearance.js';
 import * as agent from './views/agent.js';
 import * as meals from './views/meals.js';
-import { esc } from './utils/dom.js';
+import { isModuleOn } from './store.js';
+import { esc, go, toast } from './utils/dom.js';
+
+const MODULE_GUARD = {
+  creatine: { key: 'modCreatina', name: 'Creatina' },
+  meals: { key: 'modComidas', name: 'Comidas' },
+  agent: { key: 'modBia', name: 'Asistente Bía' },
+};
 
 const routes = { '': home, workout, history, progress, creatine, settings, appearance, agent, meals };
 const tabOf = { history: '', creatine: '', settings: '', appearance: '', meals: '', agent: 'workout' };
@@ -32,6 +39,12 @@ const prefersReducedMotion = () =>
 
 export async function renderRoute() {
   const [name = '', ...params] = location.hash.replace(/^#\/?/, '').split('/');
+  const guard = MODULE_GUARD[name];
+  if (guard && !isModuleOn(guard.key)) {
+    toast(`Activa ${guard.name} en Ajustes › Módulos para usarla.`);
+    go('/');
+    return;
+  }
   const view = routes[name] || home;
   const mine = ++token;
 

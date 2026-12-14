@@ -6,7 +6,7 @@ import { todayMealsSummary, getMealById } from '../services/meals.js';
 import { calculateTargetsForGoal } from '../services/nutrition.js';
 import { latestWeight } from '../services/body.js';
 import { triggerPhotoPicker, openMealResultSheet } from '../utils/meal-scanner.js';
-import { saveSettings } from '../store.js';
+import { saveSettings, isModuleOn } from '../store.js';
 import { delegate, esc, fmtNum, toast, go, num } from '../utils/dom.js';
 import { formatMedium, todayISO } from '../utils/dates.js';
 import { icons } from '../utils/icons.js';
@@ -142,11 +142,13 @@ export async function render(el) {
         Escanear comida
       </button>
 
-      <div class="meals-secondary-actions">
+      <div class="meals-secondary-actions${isModuleOn('modBia') ? '' : ' meals-secondary-actions--single'}">
+        ${isModuleOn('modBia') ? `
         <button type="button" class="meals-sec-btn" data-action="ask-fit">
           ${icons.message({ size: 20 })}
           Decírselo a Bía
         </button>
+        ` : ''}
         <button type="button" class="meals-sec-btn" data-action="add-manual">
           ${icons.plus({ size: 20 })}
           Añadir a mano
