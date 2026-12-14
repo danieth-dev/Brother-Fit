@@ -1,6 +1,6 @@
 /* Saca el respaldo del teléfono: hoja nativa de compartir (WhatsApp, Drive, Archivos…)
  * y, si el teléfono no puede compartir archivos, descarga el JSON. */
-import { buildBackupFile, markLastBackup } from '../services/backup.js';
+import { buildBackupFile, buildWorkoutsCsvFile, markLastBackup } from '../services/backup.js';
 
 /** @returns {Promise<'share' | 'download' | 'cancelled'>} */
 async function shareOrDownload(file, { title, text }) {
@@ -35,5 +35,14 @@ export async function exportBackup() {
     text: 'Respaldo de Bía — asegura tus PRs',
   });
   if (mode !== 'cancelled') await markLastBackup();
+  return { mode };
+}
+
+export async function exportWorkoutsCsv() {
+  const file = await buildWorkoutsCsvFile();
+  const mode = await shareOrDownload(file, {
+    title: 'Entrenos de Bía (CSV)',
+    text: 'Historial de entrenamientos exportado en CSV desde Bía',
+  });
   return { mode };
 }

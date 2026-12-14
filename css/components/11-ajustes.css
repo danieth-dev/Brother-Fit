@@ -96,6 +96,9 @@
   flex-direction: column;
   gap: 12px;
 }
+.settings-card--mt {
+  margin-top: 12px;
+}
 .settings-backup-status {
   display: flex;
   align-items: flex-start;

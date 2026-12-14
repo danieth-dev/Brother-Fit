@@ -5,6 +5,8 @@
 import { db } from '../db.js';
 import { now } from '../utils/clock.js';
 import { todayISO } from '../utils/dates.js';
+import { fold } from '../utils/text-match.js';
+import { parseExternalCsv, buildWorkoutsCsv } from './csv-transfer.js';
 
 export const BACKUP_APP = 'brother-ft';
 const BACKUP_SCHEMA = 1;
@@ -86,6 +88,64 @@ export async function clearAllData() {
 
 export async function lastBackup() {
   return (await db.get('meta', 'lastBackup'))?.value ?? null;
+}
+
+/** Exportación en CSV (UTF-8 con BOM) de todos los entrenamientos y series. */
+export async function buildWorkoutsCsvFile() {
+  const csv = buildWorkoutsCsv(await db.dumpAll());
+  return new File([csv], `bia-entrenos-${todayISO()}.csv`, { type: 'text/csv;charset=utf-8' });
+}
+
+/** Analiza un CSV externo (Strong, Hevy, FitNotes o Bía CSV) sin escribir todavía en la base. */
+export async function previewCsvImport(file) {
+  const [text, exercises] = await Promise.all([file.text(), db.getAll('exercises')]);
+  return parseExternalCsv(text, exercises || []);
+}
+
+/** Importación aditiva: añade ejercicios nuevos, entrenos y series sin borrar datos existentes. */
+export async function commitCsvImport(parsed) {
+  const existing = (await db.getAll('exercises')) || [];
+  const idByFold = new Map(existing.map((e) => [fold(e.nombre), e.id]));
+  let exercisesAdded = 0;
+
+  for (const ex of parsed.newExercises || []) {
+    const key = fold(ex.nombre);
+    if (idByFold.has(key)) continue;
+    const id = await db.add('exercises', { nombre: ex.nombre, grupo: ex.grupo || 'Otro' });
+    idByFold.set(key, id);
+    exercisesAdded++;
+  }
+
+  let workoutsAdded = 0;
+  let setsAdded = 0;
+  for (const w of parsed.workouts || []) {
+    const workoutId = await db.add('workouts', {
+      fecha: w.fecha,
+      startedAt: w.startedAt,
+      finishedAt: w.finishedAt,
+      duracion: w.duracion,
+      notas: w.notas || '',
+    });
+    workoutsAdded++;
+    const resolvedSets = w.sets
+      .map((s) => {
+        const exerciseId = s.exerciseId || idByFold.get(fold(s.exerciseName));
+        if (!exerciseId) return null;
+        const row = { workoutId, exerciseId, peso: s.peso, reps: s.reps, tipo: s.tipo, ts: s.ts };
+        if (s.segundos > 0) row.segundos = s.segundos;
+        if (s.rpe != null) row.rpe = s.rpe;
+        return row;
+      })
+      .filter(Boolean);
+    if (resolvedSets.length) {
+      await db.mutate(['sets'], (tx) => {
+        const store = tx.objectStore('sets');
+        for (const row of resolvedSets) store.add(row);
+      });
+      setsAdded += resolvedSets.length;
+    }
+  }
+  return { workoutsAdded, setsAdded, exercisesAdded };
 }
 
 /** Evita repetir el aviso el mismo día. */

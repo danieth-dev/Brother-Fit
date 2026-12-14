@@ -4,7 +4,7 @@
  */
 
 import { state, saveSettings, isModuleOn } from '../store.js';
-import { importData, lastBackup, clearAllData } from '../services/backup.js';
+import { importData, lastBackup, clearAllData, previewCsvImport, commitCsvImport } from '../services/backup.js';
 import { ensureNotifyPermission, cancelWaterReminders, resumeWaterReminders } from '../services/water-reminders.js';
 import { getActiveAgent } from '../voice/fit-agent.js';
 import { toast, esc, num } from '../utils/dom.js';
@@ -14,7 +14,7 @@ import { icons } from '../utils/icons.js';
 import { askConfirm } from '../utils/confirm-sheet.js';
 import { showMemoriesPanel } from '../utils/memories-panel.js';
 import { showConnectionPanel } from '../utils/connection-panel.js';
-import { exportBackup } from '../utils/backup-export.js';
+import { exportBackup, exportWorkoutsCsv } from '../utils/backup-export.js';
 import { syncWakeLock, wakeLockSupported } from '../utils/wake-lock.js';
 import { APP_INFO } from '../app-info.js';
 
@@ -337,6 +337,22 @@ export async function render(el) {
             <input type="file" accept="application/json,.json" id="file-import-backup" hidden>
           </label>
         </div>
+
+        <div class="settings-card settings-card--stack settings-card--mt">
+          <div class="settings-row-main">
+            <span class="settings-row-label">CSV y migración desde otras apps</span>
+            <span class="settings-row-sub">Exporta tus entrenos para Excel o importa tu historial desde Strong, Hevy o FitNotes sin borrar tus datos actuales.</span>
+          </div>
+
+          <button type="button" class="settings-btn-secondary" id="btn-export-csv">
+            ${icons.share({ size: 18 })} Exportar entrenos en CSV
+          </button>
+
+          <label class="settings-btn-secondary">
+            ${icons.upload({ size: 18 })} Importar CSV de otra app
+            <input type="file" accept=".csv,text/csv" id="file-import-csv" hidden>
+          </label>
+        </div>
       </section>
 
       <!-- PWA Install Prompt si está disponible -->
@@ -536,6 +552,47 @@ export async function render(el) {
       toast('Archivo no válido: ' + err.message);
       e.target.value = '';
     }
+  });
+
+  // 6b. Exportar entrenos en CSV
+  el.querySelector('#btn-export-csv')?.addEventListener('click', async () => {
+    try {
+      const r = await exportWorkoutsCsv();
+      if (r.mode === 'cancelled') return;
+      toast(r.mode === 'share' ? 'CSV compartido' : 'Entrenos exportados en CSV');
+    } catch (err) {
+      toast('No se pudo exportar el CSV: ' + err.message);
+    }
+  });
+
+  // 6c. Importar CSV desde Strong / Hevy / FitNotes (aditivo, con vista previa)
+  el.querySelector('#file-import-csv')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = await previewCsvImport(file);
+      const ok = await askConfirm({
+        title: `Importar desde ${parsed.formatLabel}`,
+        body: 'Se añadirán a tu historial actual sin borrar ningún dato existente.',
+        stats: [
+          { value: String(parsed.totalWorkouts), label: parsed.totalWorkouts === 1 ? 'entreno' : 'entrenos' },
+          { value: String(parsed.totalSets), label: parsed.totalSets === 1 ? 'serie' : 'series' },
+          { value: String(parsed.newExercises.length), label: parsed.newExercises.length === 1 ? 'ej. nuevo' : 'ej. nuevos' },
+        ],
+        confirmLabel: 'Importar historial',
+        cancelLabel: 'Cancelar',
+        danger: false,
+        stacked: true,
+      });
+      if (ok) {
+        const res = await commitCsvImport(parsed);
+        toast(`Importados ${res.workoutsAdded} entrenos y ${res.setsAdded} series desde ${parsed.formatLabel}`);
+        await render(el);
+      }
+    } catch (err) {
+      toast(err.message || 'No se pudo leer el archivo CSV.', { tone: 'warn' });
+    }
+    e.target.value = '';
   });
 
   // 7. Instalar app
