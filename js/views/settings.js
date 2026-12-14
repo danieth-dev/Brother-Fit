@@ -15,6 +15,7 @@ import { askConfirm } from '../utils/confirm-sheet.js';
 import { showMemoriesPanel } from '../utils/memories-panel.js';
 import { showConnectionPanel } from '../utils/connection-panel.js';
 import { exportBackup } from '../utils/backup-export.js';
+import { APP_INFO } from '../app-info.js';
 
 function formatRelativeBackup(ts) {
   if (!ts) {
@@ -265,7 +266,50 @@ export async function render(el) {
           : ''
       }
 
-      <!-- 4. ZONA DE RIESGO -->
+      <!-- 4. PRIVACIDAD Y SOPORTE -->
+      ${
+        APP_INFO.privacyUrl || APP_INFO.supportEmail
+          ? `
+        <section class="settings-section">
+          <h2 class="settings-section-title">Privacidad y soporte</h2>
+          <div class="settings-card">
+            ${
+              APP_INFO.privacyUrl
+                ? `
+              <a class="settings-row" href="privacidad.html" target="_blank" rel="noopener noreferrer">
+                <div class="settings-row-main">
+                  <span class="settings-row-label">Política de privacidad</span>
+                  <span class="settings-row-sub">Qué se guarda en tu teléfono y qué va a la IA</span>
+                </div>
+                <div class="settings-row-val">
+                  ${icons.chevronRight({ size: 18, cls: 'icon-muted' })}
+                </div>
+              </a>
+            `
+                : ''
+            }
+            ${
+              APP_INFO.supportEmail
+                ? `
+              <a class="settings-row" href="mailto:${esc(APP_INFO.supportEmail)}?subject=${encodeURIComponent('Soporte · Bía')}">
+                <div class="settings-row-main">
+                  <span class="settings-row-label">Soporte y contacto</span>
+                  <span class="settings-row-sub">${esc(APP_INFO.supportEmail)}</span>
+                </div>
+                <div class="settings-row-val">
+                  ${icons.chevronRight({ size: 18, cls: 'icon-muted' })}
+                </div>
+              </a>
+            `
+                : ''
+            }
+          </div>
+        </section>
+      `
+          : ''
+      }
+
+      <!-- 5. ZONA DE RIESGO -->
       <section class="settings-section">
         <h2 class="settings-section-title is-danger">Zona de riesgo</h2>
         <div class="settings-card is-danger">

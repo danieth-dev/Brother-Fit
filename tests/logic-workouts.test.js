@@ -82,3 +82,16 @@ test('un día solo de calentamiento no es una sesión ni un récord', () => {
   assert.deepEqual(prFromSets(sets), { maxPeso: 0, maxReps: 0, e1rmMax: 0 });
   assert.equal(progressFromSets(sets, new Map([[2, '2026-11-18']])).sessions.length, 0);
 });
+
+test('progressFromSets calcula series efectivas (RIR 0-3) y mejor serie de trabajo del día', () => {
+  const sets = [
+    { workoutId: 1, peso: 60, reps: 10, tipo: 'trabajo', rpe: 6 },
+    { workoutId: 1, peso: 80, reps: 8, tipo: 'trabajo', rpe: 8 },
+    { workoutId: 1, peso: 80, reps: 10, tipo: 'trabajo', rpe: 9 },
+  ];
+  const { sessions } = progressFromSets(sets, new Map([[1, '2026-12-10']]));
+  assert.equal(sessions.length, 1);
+  assert.equal(sessions[0].series, 3);
+  assert.equal(sessions[0].efectivas, 2);
+  assert.deepEqual(sessions[0].bestSet, { peso: 80, reps: 10, rpe: 9 });
+});

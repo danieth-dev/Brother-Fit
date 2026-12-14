@@ -654,11 +654,22 @@ export function progressFromSets(allSets, fechaDe) {
   for (const s of workingSets(allSets)) {
     const f = fechaDe.get(s.workoutId);
     if (!f) continue;
-    const d = byDay.get(f) || { fecha: f, maxPeso: 0, e1rm: 0, volumen: 0, series: 0, adj: null, adjReliable: true, adjFloor: false };
+    const d = byDay.get(f) || {
+      fecha: f, maxPeso: 0, e1rm: 0, volumen: 0, series: 0, efectivas: 0,
+      bestSet: null, adj: null, adjReliable: true, adjFloor: false,
+    };
     d.maxPeso = Math.max(d.maxPeso, s.peso);
     d.e1rm = Math.max(d.e1rm, estimate1RM(s.peso, s.reps));
     d.volumen += s.peso * s.reps;
     d.series++;
+    const rpeVal = rpeEnRango(s.rpe) ? Number(s.rpe) : null;
+    if (rpeVal != null && rpeVal >= 7) d.efectivas++;
+    if (s.reps > 0 && (!d.bestSet
+      || s.peso > d.bestSet.peso
+      || (s.peso === d.bestSet.peso && s.reps > d.bestSet.reps)
+      || (s.peso === d.bestSet.peso && s.reps === d.bestSet.reps && (rpeVal ?? 0) > (d.bestSet.rpe ?? 0)))) {
+      d.bestSet = { peso: s.peso, reps: s.reps, rpe: rpeVal };
+    }
     if (s.tipo === 'trabajo') {
       const adj = adjusted1RM(s.peso, s.reps, s.rpe);
       if (adj && (d.adj == null || adj.value > d.adj)) {

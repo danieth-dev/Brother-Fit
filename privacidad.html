@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07080a">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Política de privacidad de Bía — Danieth">
+  <title>Política de privacidad · Bía</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: var(--fs-base);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #ffffff;
+        --surface: #f4f4f5;
+        --line: #e4e4e7;
+        --text: #09090b;
+        --muted: #52525b;
+        --primary: #d97706;
+      }
+    }
+    .doc {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(24px + env(safe-area-inset-top)) 20px calc(56px + env(safe-area-inset-bottom));
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: var(--fs-sm-plus);
+      margin-bottom: 12px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    h1 {
+      font-family: var(--font-display);
+      font-size: var(--fs-2xl);
+      font-weight: 700;
+      font-synthesis: none;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+    }
+    .meta {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 14px 16px;
+      margin: 0 0 28px;
+      font-size: var(--fs-sm);
+      color: var(--muted);
+    }
+    .meta p { margin: 4px 0; }
+    .meta strong { color: var(--text); }
+    h2 {
+      font-family: var(--font-display);
+      font-size: var(--fs-lg);
+      font-weight: 700;
+      font-synthesis: none;
+      line-height: 1.2;
+      margin: 32px 0 12px;
+    }
+    p { margin: 0 0 14px; color: var(--muted); }
+    strong { color: var(--text); }
+    ul { margin: 0 0 16px; padding-left: 20px; color: var(--muted); }
+    li { margin: 0 0 8px; }
+    a { color: var(--primary); }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0 0 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-sm);
+      text-align: left;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      color: var(--text);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td { color: var(--muted); }
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      font-size: var(--fs-sm);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="doc">
+    <a class="back-link" href="./">← Volver a Bía</a>
+    <h1>Política de privacidad de Bía</h1>
+
+    <div class="meta">
+      <p><strong>Última actualización:</strong> 13 de diciembre de 2026</p>
+      <p><strong>Responsable:</strong> Danieth, Venezuela</p>
+      <p><strong>Contacto:</strong> <a href="mailto:danieth.contact@gmail.com">danieth.contact@gmail.com</a></p>
+    </div>
+
+    <h2>1. Resumen</h2>
+    <ul>
+      <li>Bía no tiene cuentas de usuario, ni publicidad, ni analítica, ni rastreo.</li>
+      <li>Tus entrenos, tu creatina, tu peso, tus comidas y lo que Bía recuerda de ti se guardan <strong>solo en tu teléfono</strong>.</li>
+      <li>Cuando usas a la asistente Bía o el análisis de comidas, una parte de esa información se envía directamente desde tu teléfono al proveedor de inteligencia artificial que elegiste (Google u OpenAI) para generar la respuesta.</li>
+      <li>Puedes exportar o borrar todos tus datos desde la app en cualquier momento.</li>
+    </ul>
+
+    <h2>2. Qué se guarda en tu teléfono</h2>
+    <p>Todo vive en el almacenamiento local de la app en tu dispositivo (IndexedDB y localStorage). Danieth no recibe ni conserva copia de tus datos.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dato</th>
+            <th>Para qué</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Entrenamientos y series</strong></td>
+            <td>Peso, repeticiones, tiempo, tipo, esfuerzo y ejercicios propios para tu historial y progreso.</td>
+          </tr>
+          <tr>
+            <td><strong>Tomas de creatina</strong></td>
+            <td>Racha, calendario mensual y seguimiento de saturación.</td>
+          </tr>
+          <tr>
+            <td><strong>Peso corporal</strong></td>
+            <td>Gráfica de progreso y cálculo de metas nutricionales.</td>
+          </tr>
+          <tr>
+            <td><strong>Comidas</strong></td>
+            <td>Nombre, alimentos, gramos, calorías y macros. <strong>Las fotos nunca se guardan.</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Perfil y rutina semanal</strong></td>
+            <td>Nombre, peso, estatura, creatina y rutina si los escribes, para que Bía te conozca.</td>
+          </tr>
+          <tr>
+            <td><strong>Recuerdos de Bía</strong></td>
+            <td>Notas que tú o Bía guardan sobre preferencias, molestias o metas.</td>
+          </tr>
+          <tr>
+            <td><strong>Conversación con Bía</strong></td>
+            <td>Últimos 60 mensajes visibles para retomar la charla.</td>
+          </tr>
+          <tr>
+            <td><strong>Reportes de respuestas</strong></td>
+            <td>Registro local de las respuestas de Bía que marcaste.</td>
+          </tr>
+          <tr>
+            <td><strong>Ajustes y clave de IA</strong></td>
+            <td>Preferencias de la app y, si la pegas, tu clave de API de Gemini u OpenAI.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Permisos del teléfono</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Permiso</th>
+            <th>Cuándo se pide</th>
+            <th>Para qué</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Micrófono</strong></td>
+            <td>Al hablar con Bía</td>
+            <td>Escuchar lo que dices. No se graba ni se guarda audio en el teléfono.</td>
+          </tr>
+          <tr>
+            <td><strong>Fotos o cámara</strong></td>
+            <td>Al escanear una comida</td>
+            <td>Elegir o tomar la foto del plato. Se reduce en el teléfono, se envía para el análisis y se descarta de inmediato.</td>
+          </tr>
+          <tr>
+            <td><strong>Notificaciones</strong></td>
+            <td>Si activas recordatorios de agua</td>
+            <td>Avisos locales tras la creatina. No hay notificaciones desde un servidor.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>4. Qué se envía fuera del teléfono y a quién</h2>
+    <p>Solo se envía información fuera del teléfono cuando usas a la asistente Bía o el análisis de comidas. Sin esas funciones, nada sale de tu dispositivo.</p>
+    <ul>
+      <li><strong>Al hablar o escribir con Bía:</strong> lo que dices (texto o audio, según el proveedor) y el contexto necesario para responderte bien: perfil, rutina, recuerdos, entrenos recientes, peso corporal y resumen de comidas del día. Cuando Bía consulta o registra algo, el resultado también se envía al modelo.</li>
+      <li><strong>Reconocimiento de voz:</strong> con Gemini, la app usa el reconocimiento de voz del navegador/sistema (Chrome / Android), que procesa el audio en servidores de <strong>Google</strong>. Con OpenAI, el audio viaja directo a <strong>OpenAI</strong>.</li>
+      <li><strong>Al analizar una comida:</strong> la foto reducida (alrededor de 50 KB) o el texto escrito y tu aclaración opcional.</li>
+    </ul>
+    <p><strong>Conexión directa con tu propia clave:</strong> los datos viajan cifrados (HTTPS / WSS / WebRTC) directamente desde tu teléfono al proveedor que elegiste (<strong>Google Gemini</strong> u <strong>OpenAI</strong>), usando tu propia clave de API. El responsable de Bía no opera ningún servidor intermedio ni recibe tus datos. Cada proveedor trata las solicitudes bajo sus propias condiciones:</p>
+    <ul>
+      <li><strong>Google (Gemini):</strong> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad de Google</a> y <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Condiciones de la API de Gemini</a>.</li>
+      <li><strong>OpenAI:</strong> <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer">Política de privacidad de OpenAI</a> y <a href="https://openai.com/policies/business-terms/" target="_blank" rel="noopener noreferrer">Condiciones comerciales y de API de OpenAI</a>.</li>
+    </ul>
+    <p>Al analizar una comida, si el proveedor elegido falla y también guardaste una clave del otro proveedor, la app intenta el análisis con ese segundo proveedor. Tu clave de API vive únicamente en tu teléfono y nunca se incluye en los respaldos.</p>
+
+    <h2>5. Respaldos</h2>
+    <p>Si exportas un respaldo, la app crea un archivo JSON con tus datos locales (sin tus claves de IA) y tú decides dónde guardarlo o compartirlo. A partir de ese momento, ese archivo queda bajo las condiciones del servicio donde lo almacenes.</p>
+
+    <h2>6. Reportes de respuestas de Bía</h2>
+    <p>Si reportas una respuesta de Bía, el reporte se guarda en tu teléfono y la app abre tu aplicación de correo con un borrador dirigido a <a href="mailto:danieth.contact@gmail.com">danieth.contact@gmail.com</a>. El correo solo se envía si tú decides enviarlo.</p>
+
+    <h2>7. Cómo borrar tus datos</h2>
+    <ul>
+      <li><strong>Ajustes → Zona de riesgo → Borrar todos los datos</strong> elimina todo lo que la app guardó en tu teléfono.</li>
+      <li><strong>Bía → Nuevo chat</strong> borra la conversación visible; <strong>Recuerdos</strong> te deja borrar cada nota individualmente.</li>
+      <li>Desinstalar la app o borrar los datos del sitio en tu navegador también elimina toda la información local.</li>
+      <li>Las solicitudes ya enviadas a Google u OpenAI se rigen por las políticas de cada proveedor (sección 4).</li>
+    </ul>
+
+    <h2>8. Menores de edad</h2>
+    <p>Bía no está dirigida a menores de <strong>16 años</strong>. No recopilamos conscientemente datos personales de menores de 16 años. Si eres padre, madre o tutor y crees que un menor ha enviado un correo a soporte, escríbenos para eliminarlo de inmediato.</p>
+
+    <h2>9. Cambios en esta política</h2>
+    <p>Si cambia lo que Bía guarda, los permisos que pide o cómo se conecta a terceros, actualizaremos esta página y la fecha de «Última actualización» arriba.</p>
+
+    <h2>10. Contacto</h2>
+    <p><strong>Responsable:</strong> Danieth · Venezuela<br>
+    <strong>Correo de soporte y privacidad:</strong> <a href="mailto:danieth.contact@gmail.com">danieth.contact@gmail.com</a></p>
+
+    <footer>
+      Bía · Danieth
+    </footer>
+  </main>
+</body>
+</html>

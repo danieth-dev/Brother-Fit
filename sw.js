@@ -1,12 +1,13 @@
 /* Service worker de Bía.
  * Con red responde lo publicado y guarda una copia. Sin red usa esa copia.
  * Sube VERSION al publicar para que el teléfono suelte la caché anterior. */
-const VERSION = 'v240';
+const VERSION = 'v241';
 const CACHE = `brother-ft-${VERSION}`;
 
 const ASSETS = [
   './',
   './index.html',
+  './privacidad.html',
   './manifest.webmanifest',
   './css/tokens.css',
   './css/base.css',
@@ -89,6 +90,7 @@ const ASSETS = [
   './js/voice/pcm-player.js',
   './js/services/fit-chat.js',
   './js/services/water-reminders.js',
+  './js/services/weekly-volume.js',
   './js/services/effort.js',
   './js/views/home.js',
   './js/views/workout.js',
@@ -101,6 +103,7 @@ const ASSETS = [
   './js/views/progress/trend.js',
   './js/views/progress/habitual-strip.js',
   './js/views/progress/bodyweight.js',
+  './js/views/progress/weekly.js',
   './js/views/creatine.js',
   './js/views/meals.js',
   './js/views/settings.js',

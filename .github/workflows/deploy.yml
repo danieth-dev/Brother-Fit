@@ -42,7 +42,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           mkdir _site
-          cp -r index.html manifest.webmanifest sw.js .nojekyll css js fonts icons _site/
+          cp -r index.html privacidad.html manifest.webmanifest sw.js .nojekyll css js fonts icons _site/
 
       - name: Upload artifact
         if: github.event_name != 'pull_request'

@@ -53,14 +53,22 @@ export function lineChart(points, { height = 190, desc = 'Gráfico de evolución
     : `<circle class="${dotClass(last)}" cx="${x(last).toFixed(1)}" cy="${y(points[last].value).toFixed(1)}" r="5.5"/>`;
 
 
-  // Valores sobre los puntos (evitando empastes)
+  // Valores sobre los puntos (evitando solapes con inicio, fin y máximo)
   let valLabels = '';
   if (showValues) {
+    const MIN_LABEL_GAP = 68;
+    let maxIdx = -1;
+    if (points.length > 6) {
+      for (let i = 1; i < last; i++) {
+        if (points[i].value === max && (x(i) - x(0)) >= MIN_LABEL_GAP && (x(last) - x(i)) >= MIN_LABEL_GAP) {
+          maxIdx = i;
+          break;
+        }
+      }
+    }
     const shouldShow = (i) => {
       if (points.length <= 6) return true;
-      if (i === 0 || i === last) return true;
-      if (points[i].value === max) return true;
-      return false;
+      return i === 0 || i === last || i === maxIdx;
     };
     valLabels = points.map((p, i) => {
       if (!shouldShow(i)) return '';

@@ -7,7 +7,6 @@ import { delegate, toast, esc, fmtNum, go } from '../utils/dom.js';
 import { formatLong, formatMedium, todayISO, startOfWeekISO, addDays, formatDuration } from '../utils/dates.js';
 import { icons } from '../utils/icons.js';
 import { creatinePlate, creatineConfirmHtml } from '../utils/components.js';
-import { weightUnit, fmtVolume } from '../utils/units.js';
 import { maybePromptBackup } from '../utils/backup-nudge.js';
 import { askConfirm } from '../utils/confirm-sheet.js';
 import { now } from '../utils/clock.js';
@@ -75,9 +74,7 @@ export async function render(el) {
   ]);
   const activeDetail = active ? await getWorkoutDetail(active.id) : null;
   const activeSetsCount = activeDetail?.totalSets || 0;
-  const activeVol = activeDetail?.volumen || 0;
   const g = DOSE_G;
-  const unidad = weightUnit();
   const totalTrabajo = (week.efectivas || 0) + (week.faciles || 0) + (week.sinEsfuerzo || 0);
 
   const today = todayISO();
@@ -120,7 +117,7 @@ export async function render(el) {
         <h3 class="home-workout-card-title">${active ? esc(workoutTitle(activeDetail?.workout || active)) : 'Entrenamiento'}</h3>
         <p class="home-workout-card-sub">
           ${active
-            ? `${activeSetsCount} ${activeSetsCount === 1 ? 'serie' : 'series'} · ${fmtVolume(activeVol, unidad)} ${esc(unidad)} · <span class="home-timer" id="home-elapsed">${formatDuration(now() - active.startedAt)}</span>`
+            ? `${activeSetsCount} ${activeSetsCount === 1 ? 'serie' : 'series'} · <span class="home-timer" id="home-elapsed">${formatDuration(now() - active.startedAt)}</span>`
             : 'Listo para levantar · Registra tus series y pesos'}
         </p>
       </div>
@@ -141,17 +138,19 @@ export async function render(el) {
           <circle cx="42" cy="42" r="36" fill="none" class="ring-progress" stroke-width="9" stroke-linecap="round" stroke-dasharray="${((food.pct.kcal / 100) * 226.2).toFixed(1)} 226.2" transform="rotate(-90 42 42)"></circle>
           <text x="42" y="47" text-anchor="middle" fill="var(--text)" font-size="16" class="ring-val">${food.pct.kcal}%</text>
         </svg>
-        <div class="home-food-kcal">
-          <p class="home-food-kcal-val">${fmtNum(food.totals.kcal)} <span class="home-food-kcal-unit">kcal</span></p>
-          <p class="home-food-kcal-sub">de ${fmtNum(food.targets.kcal)} · ${food.surplusKcal > 0 ? `+${fmtNum(food.surplusKcal)}` : `quedan ${fmtNum(food.remainingKcal)}`}</p>
-        </div>
-        <div class="home-food-protein">
-          <div class="home-food-protein-head">
-            <span class="home-food-protein-lbl">Proteína</span>
-            <span class="home-food-protein-val">${fmtNum(food.totals.proteina)} <span class="home-food-protein-target">/ ${fmtNum(food.targets.proteina)} g</span></span>
+        <div class="home-food-main">
+          <div class="home-food-kcal">
+            <p class="home-food-kcal-val">${fmtNum(food.totals.kcal)} <span class="home-food-kcal-unit">kcal</span></p>
+            <p class="home-food-kcal-sub">de ${fmtNum(food.targets.kcal)} · ${food.surplusKcal > 0 ? `+${fmtNum(food.surplusKcal)}` : `quedan ${fmtNum(food.remainingKcal)}`}</p>
           </div>
-          <div class="home-food-protein-track">
-            <div class="home-food-protein-fill" style="--pct: ${food.pct.proteina}%"></div>
+          <div class="home-food-protein">
+            <div class="home-food-protein-head">
+              <span class="home-food-protein-lbl">Proteína</span>
+              <span class="home-food-protein-val">${fmtNum(food.totals.proteina)} <span class="home-food-protein-target">/ ${fmtNum(food.targets.proteina)} g</span></span>
+            </div>
+            <div class="home-food-protein-track">
+              <div class="home-food-protein-fill" style="--pct: ${food.pct.proteina}%"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -163,9 +162,9 @@ export async function render(el) {
 
     <!-- ═══ TELEMETRÍA SEMANAL DE ENTRENAMIENTO (2x2) ═══ -->
     <div class="stats">
-      <div class="stat"><b>${fmtVolume(week.volumen, unidad)}</b><span>${esc(unidad)} de volumen</span></div>
-      <div class="stat"><b>${totalTrabajo}</b><span>series de trabajo</span></div>
       <div class="stat"><b>${week.efectivas}</b><span>series efectivas</span></div>
+      <div class="stat"><b>${week.entrenos}</b><span>${week.entrenos === 1 ? 'entreno' : 'entrenos'}</span></div>
+      <div class="stat"><b>${totalTrabajo}</b><span>series de trabajo</span></div>
       <div class="stat"><b>${week.faciles}</b><span>fáciles</span></div>
     </div>
     ${week.entrenos ? weekGroupLine(week) : ''}
@@ -182,7 +181,7 @@ export async function render(el) {
           <a class="recent-workout-card" href="#/history/${w.id}">
             <div class="recent-workout-info">
               <strong class="recent-workout-title">${esc(workoutTitle(w))}</strong>
-              <span class="recent-workout-sub">${esc(formatMedium(w.fecha))} · ${w.totalSets} ${w.totalSets === 1 ? 'serie' : 'series'} · ${fmtVolume(w.volumen, unidad)} ${esc(unidad)}</span>
+              <span class="recent-workout-sub">${esc(formatMedium(w.fecha))} · ${w.totalSets} ${w.totalSets === 1 ? 'serie' : 'series'}${w.duracion >= 60000 ? ` · ${Math.round(w.duracion / 60000)} min` : ''}</span>
             </div>
             <div class="recent-workout-right">
               ${w.finishedAt ? '' : '<span class="chip chip-warn">En curso</span>'}

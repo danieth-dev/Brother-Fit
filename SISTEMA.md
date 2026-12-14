@@ -2,7 +2,7 @@
 
 Documento vivo del producto. Describe cómo está armado, dónde vive cada dato y qué no se puede romper. Cuando cambie el comportamiento, el esquema, una pantalla o la forma de publicar, este archivo se actualiza en el mismo cambio.
 
-Última revisión: 13 de diciembre de 2026. Base de datos versión 3. Caché de la app `v240`.
+Última revisión: 13 de diciembre de 2026. Base de datos versión 3. Caché de la app `v241`.
 
 ## Qué es
 
@@ -16,8 +16,8 @@ Se usa con una mano, en vertical, con fondo negro y amarillo eléctrico. El nomb
 
 **Nombre.** Hasta la `v184` la app se llamó Brother Fit y la asistente Fit. Se cambió a un solo nombre, Bía, por riesgo de marca (Brother es una marca registrada) y para tener una identidad propia. Los identificadores internos **no** cambian, porque cambiarlos borra datos o rompe respaldos: la base `brother-fit`, el respaldo `app: "brother-ft"` y su nombre de archivo, el prefijo de caché `brother-ft-`, las claves `brother_fit_*` de `localStorage`/`sessionStorage`, y nombres de código como `FitAgent`, `fit-chat.js` o `meta.fitChat`.
 
-- Repositorio: https://github.com/danieth-dev/Brother-Bía.git
-- Teléfono: https://danieth-dev.github.io/Brother-Bía/
+- Repositorio: https://github.com/danieth-dev/Brother-Fit.git
+- Teléfono: https://danieth-dev.github.io/Brother-Fit/
 - Local: desde la carpeta del proyecto, `python -m http.server 8000` y abrir `http://127.0.0.1:8000`. No se abre como archivo suelto: los módulos y el service worker lo exigen.
 
 No hay paso de compilación. El navegador carga HTML, CSS y módulos de JavaScript tal cual están en el repositorio.
@@ -101,11 +101,11 @@ El día del peso corporal y el de una toma de creatina usan la misma hoja, con e
 | `#/` | Inicio | Creatina de hoy, la semana en siete días (amarillo si hubo entreno), tarjeta de entreno (empezar o continuar), anillo de calorías del día con enlace a Comidas y últimos entrenos. Cada entreno abre `#/history/:id`. |
 | `#/workout` | Entreno | Una sesión abierta. Si no hay ninguna, el botón la crea. Peso, reps, tipo de serie y esfuerzo; encima del peso, la sesión anterior completa, para repetirla o pasarla. Si ya la pasaste, lo dice y parte del último peso. Las series de hoy van en un pliegue. La lista de ejercicios pone primero los de hoy, y se recorta por nombre o por grupo muscular. Descanso, alta de ejercicio y corrección desde esa lista. |
 | `#/history` y `#/history/:id` | Historial | Lista por semanas con filtro por grupo muscular, y detalle. En el detalle se edita una serie (peso, reps, tipo, esfuerzo) y se enlaza al progreso del ejercicio. Borrar un entreno borra también sus series. |
-| `#/progress` y `#/progress/:id` | Progreso | Dos pestañas. Ejercicio: lo habitual (y hoy, si hay entreno), PR, comparativa, gráfica (1RM estimado, ajustado, peso máximo, volumen) y tabla. Peso corporal: registro, gráfica y lista. |
+| `#/progress` y `#/progress/:id` | Progreso | Tres pestañas. Ejercicio: lo habitual (y hoy, si hay entreno), PR, comparativa sin tonelaje, gráfica (1RM ajustado por defecto si hay RIR, 1RM estimado, peso máximo, series efectivas) e historial con mejor serie efectiva. Semanal: series efectivas (RIR 0–3) por grupo muscular (directas + indirectas ×0,5) y adherencia de las últimas 6 semanas. Peso: registro, gráfica y lista. |
 | `#/meals` | Comidas | Anillo de calorías y barras de proteína, carbos y grasa del día frente a la meta; objetivo (ganar, mantener, definir) que recalcula la meta con el último peso corporal; lista de comidas del día con su tipo y proteína (tocar una la edita); escanear foto, añadir a mano o pedir a Bía. |
 | `#/creatine` | Creatina | Chip rápido de hoy en cabecera (registrar/quitar), tarjeta unificada de saturación muscular y métricas (racha, 7 y 30 días), calendario mensual interactivo como registro de tomas (tocar un día añade o quita con detalle de dosis/hora, resumen del mes y total, más ficha «Añadir toma pasada») y guía científica. El disco principal vive en Inicio (`#/`). |
 | `#/agent` | Bía | Voz en directo y caja de texto, con botón de cámara para escanear comida. Sin clave, solo pide la clave. Panel «Recuerdos»: perfil (nombre, peso, estatura, creatina), rutina semanal, notas y entrenos. Panel «Conexión y clave»: proveedor (Gemini u OpenAI), claves y estado. La charla se guarda en el teléfono; Nuevo chat la borra tras confirmar. |
-| `#/settings` | Ajustes | Cinco grupos: Preferencias (Aspecto, descanso, recordatorios de agua), Asistente Bía (Recuerdos y Conexión), Datos y respaldo, Aplicación (instalar) y Zona de riesgo (borrar todo). |
+| `#/settings` | Ajustes | Seis grupos: Preferencias (Aspecto, descanso, recordatorios de agua), Asistente Bía (Recuerdos y Conexión), Datos y respaldo, Aplicación (instalar), Privacidad y soporte (política pública y correo de soporte) y Zona de riesgo (borrar todo). |
 | `#/appearance` | Aspecto e inicio | Modo de pantalla (oscuro, claro o sistema), color de acento (amarillo, azul o rosado) y vista del disco de creatina en Inicio (completo o compacto al tomar). |
 
 Si el ejercicio tiene grupo muscular, el nombre lo lleva debajo, en letra pequeña y con un punto de color. También queda bajo el campo ya elegido y junto al nombre en las series registradas. El grupo `Otro` no se muestra: no nombra un músculo. Cuando el grupo se queda corto, la misma línea sigue con el músculo en minúscula, por ejemplo «PIERNAS · cuádriceps y glúteo mayor». Esa línea usa siempre el nombre anatómico completo (`ANATOMY` en `services/anatomy.js`, fuente única de `principales`, `enfasis` y `secundarios`): pectoral mayor, pectoral menor (solo como estabilizador escapular), deltoides, trapecio, tríceps braquial, bíceps braquial, dorsal ancho, isquiotibiales, glúteo mayor, erector de la columna. «Pecho alto», «medio» o «bajo» y «espalda media» no son músculos, y una porción o cabeza tampoco: un ejercicio solo desplaza el énfasis hacia ella, nunca la aísla. En la línea compacta se escribe corto para no truncarse («pectoral mayor · clavicular», «pectoral mayor · esternocostal», «deltoides · lateral», «tríceps braquial · cabeza larga», «cuádriceps · recto femoral»). Referencias base: *Terminologia Anatomica* (porciones clavicular, esternocostal y abdominal del pectoral mayor; función escapular del pectoral menor), Lauver, Cayot y Scheuermann (2016, *European Journal of Sport Science*, «Influence of bench angle on upper extremity muscular activation during bench press exercise») y Chaves et al. (2020, *International Journal of Exercise Science*, «Effects of Horizontal and Incline Bench Press on Neuromuscular Adaptations in Untrained Young Men») sobre énfasis regional del pectoral mayor según inclinación (evidencia moderada, nunca aislamiento), y Maeo et al. (2023, *European Journal of Sport Science*, «Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position») sobre hipertrofia de cabeza larga del tríceps braquial en posición estirada. Nunca se mezcla mecánica de máquinas («aislamiento», «tensión constante») con anatomía. Bía recibe la ficha anatómica estructurada y sigue la misma regla al hablar. En Entreno, la línea bajo el ejercicio muestra «● Grupo · ¿Qué trabajas aquí? ›» —y en Progreso, el pie «¿Qué trabajas aquí? ›» de la tarjeta— para abrir la hoja con el mapa anatómico en SVG (`js/utils/anatomy-sheet.js`), que responde primero «¿Para qué sirve?» y «¿Qué estás trabajando?» junto a la figura grande con sombreado 2.5D, contorno con luz de borde sutil y cabeza escultórica clásica (frontal y perfil definidos), selector `Frontal | Perfil | Posterior` (con gesto horizontal con margen de seguridad para girar manteniendo el encuadre y el zoom actual del atleta), encuadre inicial unificado por eje vertical sobre los músculos activos, zoom vectorial nativo por `viewBox` dentro de `requestAnimationFrame` (pellizcar, doble toque para alternar vista completa o rueda), toque en cualquier músculo dibujado (incluidos antebrazos, tibial anterior y gemelos) para ver su nombre y rol, leyenda filtrada a la vista activa, propósito claro y preciso en los 30 ejercicios del catálogo, y niveles visuales para énfasis, motor principal, «También trabajan» y músculos profundos. En Progreso, la tarjeta del ejercicio muestra además esa lista debajo de la línea principal. En las series ya registradas sigue solo el grupo.
@@ -362,21 +362,22 @@ Resuelto en la `v187`: «Borrar todo» pasa por `clearAllData()` del servicio de
 
 Resuelto en la `v189`: perfil, rutina y metas de fábrica ya no traen datos del autor; el plato de demostración desapareció; las claves de IA no viajan en el respaldo; el deploy publica solo la app.
 
+Resuelto en la `v241`: política de privacidad definitiva para el modelo sin servidor (4A, edad mínima 16 años, Danieth / Venezuela) en `docs/politica-privacidad.md` y publicada como `privacidad.html`; `APP_INFO` configurado (`danieth.contact@gmail.com` y `https://danieth-dev.github.io/Brother-Fit/privacidad.html`) y enlazado en Ajustes.
+
 Pendiente:
 
-- **Empaquetado para Android.** Trusted Web Activity (Bubblewrap) u otra vía. Necesita un nombre de paquete definitivo, una clave de firma y `/.well-known/assetlinks.json` en la **raíz del dominio**: con GitHub Pages de proyecto (`/Brother-Fit/`) eso exige un dominio propio o el repositorio de usuario.
-- **Modelo de la IA.** Hoy cada atleta pega su propia clave de Gemini u OpenAI. Para un público general eso es una barrera; la alternativa es un servidor propio que guarde la clave. Decisión de producto pendiente.
-- **Política de privacidad**: hay un borrador en `docs/politica-privacidad.md`, con el anexo para el formulario de seguridad de los datos. Faltan los datos del editor, elegir la sección 4A o 4B y publicarla en una URL fija (`APP_INFO.privacyUrl`).
-- **Formularios de Play Console:** seguridad de los datos (Data safety), declaración de apps de salud y fitness, clasificación de contenido.
-- **Correo de soporte** en `js/app-info.js` (`supportEmail`). Sin él, los reportes de respuestas de Bía solo quedan en el teléfono y no te llegan.
+- **Empaquetado para Android.** Elegir entre Trusted Web Activity (Bubblewrap, requiere `packageId`, firma y `/.well-known/assetlinks.json` en raíz de dominio) o **Capacitor** sobre la PWA actual si el lanzamiento incluye capacidades nativas (descanso persistente en pantalla de bloqueo, Health Connect o Play Billing).
+- **Modelo de la IA a futuro.** La versión actual funciona sin servidor (clave propia del atleta, 4A). Si más adelante se ofrece IA incluida con suscripción (4B), habrá que crear backend, cobro vía Play Billing y actualizar la política de privacidad.
+- **Formularios de Play Console:** seguridad de los datos (Data safety, con anexo listo en `docs/politica-privacidad.md`), declaración de apps de salud y fitness, clasificación de contenido.
 - **Ficha de la tienda:** capturas, ícono de 512 px, gráfico destacado de 1024×500, textos.
-- Pruebas: la lógica pura tiene 44 pruebas en `tests/` (Node, corren en CI antes de publicar) y la de base de datos, 36 en `rpe-test.html` (navegador, a mano), incluidas la ida y vuelta del respaldo, el archivo dañado y borrar todo. Faltan pruebas de interfaz.
+- Pruebas: la lógica pura tiene 118 pruebas en `tests/` (Node, corren en CI antes de publicar) y la de base de datos, 37 en `rpe-test.html` (navegador, a mano), incluidas la ida y vuelta del respaldo, el archivo dañado y borrar todo. Faltan pruebas automatizadas de interfaz.
 
 ## Mapa de archivos
 
 | Ruta | Papel |
 | --- | --- |
-| `docs/politica-privacidad.md` | Borrador de la política de privacidad y del formulario de seguridad de los datos de Play. |
+| `docs/politica-privacidad.md` | Política de privacidad vigente y anexo para el formulario de seguridad de los datos de Play. |
+| `privacidad.html` | Página pública de la política de privacidad (publicada en GitHub Pages y cacheada en `sw.js`). |
 | `AGENTS.md` | Reglas de arquitectura, patrones, calidad y documentación para personas y agentes. `CLAUDE.md` lo importa. |
 | `DESIGN.md` | Sistema visual: tokens, tipografía, componentes, reglas y deuda de diseño. |
 | `PRODUCT.md` | Público, propósito y principios de producto. |
@@ -413,13 +414,14 @@ Pendiente:
 | `js/services/meal-ai.js` | Análisis de comidas por foto o texto con Gemini u OpenAI: prompt, modelos, proveedor de respaldo y lectura de la respuesta. |
 | `js/services/fit-chat.js` | Charla visible de Bía en `meta.fitChat`. |
 | `js/services/water-reminders.js` | Recordatorios locales de agua tras la creatina. |
+| `js/services/weekly-volume.js` | Series efectivas semanales (RIR 0–3) por grupo muscular (directas e indirectas ×0,5) y adherencia de 6 semanas. |
 | `js/views/*.js` | Una pantalla por archivo: home, workout, history, progress, creatine, meals, agent, settings, appearance. |
 | `js/views/agent/` | Partes de la pantalla Bía: alta de la clave (`key-setup.js`), plantilla (`chat-markup.js`), lista de mensajes y reportes (`messages.js`) y tarjetas de herramientas (`chat-cards.js`). |
 | `js/views/workout/` | Partes de la pantalla Entreno que solo usa `workout.js`: estado entre repintados (`session.js`), plantillas (`markup.js`) y reloj de la sesión y fin del descanso (`rest.js`). |
 | `js/services/timed.js` | Ejercicios por tiempo: cuáles son, leer y escribir «0:45», el esfuerzo en segundos y la serie leída como medida. Puras, con pruebas. |
 | `js/services/bodyweight.js` | Ejercicios de peso corporal: cuáles son, carga estimada, peso corporal de una fecha, resumen de sesión en reps y la carga en palabras. Puras, con pruebas. |
 | `js/services/bodyweight-progress.js` | Progreso de un ejercicio de peso corporal: sesiones en reps y carga estimada con el peso corporal de cada fecha. |
-| `js/views/progress/` | Partes de Progreso que solo usa `progress.js`: chip de tendencia (`trend.js`), franja «Tu habitual» (`habitual-strip.js`) y progreso de peso corporal (`bodyweight.js`). |
+| `js/views/progress/` | Partes de Progreso que solo usa `progress.js`: chip de tendencia (`trend.js`), franja «Tu habitual» (`habitual-strip.js`), progreso de peso corporal (`bodyweight.js`) y vista semanal (`weekly.js`). |
 | `js/services/habitual.js` | «Lo habitual» de un ejercicio: mejor serie de trabajo por sesión, mediana de las últimas 4 y el aviso de bajada de más de un 10 %. Puras, con pruebas. |
 | `js/services/session-plan.js` | Reglas puras del entreno en curso: descanso automático, título de una sesión, orden de la lista y siguiente paso de la rutina. |
 | `js/utils/meal-scanner.js` | Hoja de foto → resultado, edición de gramos y guardado de una comida. |
