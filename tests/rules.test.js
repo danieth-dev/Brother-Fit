@@ -165,3 +165,16 @@ test('estilo: Fit Display siempre lleva font-synthesis: none y sin italic ni pes
   }
   expectNone(bad, 'Cada uso de Fit Display debe llevar font-synthesis: none y un peso óptico real (300/400/600/700/900).');
 });
+
+/* Evita errores en tiempo de ejecución como db.del() cuando js/db.js exporta db.remove(). */
+test('código: toda llamada a db.<método>() usa un método real de js/db.js', () => {
+  const dbMethods = new Set(['add', 'put', 'get', 'getAll', 'remove', 'byIndex', 'mutate', 'dumpAll', 'restoreAll', 'clearAll']);
+  const bad = [];
+  for (const f of JS.filter((p) => p !== 'js/db.js')) {
+    const src = code(f);
+    for (const m of src.matchAll(/\bdb\.([a-zA-Z_$][\w$]*)\s*\(/g)) {
+      if (!dbMethods.has(m[1])) bad.push(`${f}: db.${m[1]}() no existe en js/db.js`);
+    }
+  }
+  expectNone(bad, 'Usa solo métodos reales de js/db.js (por ejemplo db.remove, no db.del).');
+});

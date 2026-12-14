@@ -5,6 +5,7 @@ import { isTimed, isTimedSet, formatTime } from '../../services/timed.js';
 import { stopwatchLabel } from './stopwatch.js';
 import { workoutTitle } from '../../services/session-plan.js';
 import { progressionCue, rirOfSet } from '../../services/progression.js';
+import { TEMPLATES, currentPlanSession, sessionTotalSets } from '../../services/templates.js';
 import { esc } from '../../utils/dom.js';
 import { formatShort, formatWeekdayShort } from '../../utils/dates.js';
 import { icons } from '../../utils/icons.js';
@@ -50,7 +51,101 @@ function repeatCard(pw, unidad) {
     </div>`;
 }
 
-export function idleMarkup(pastWorkouts, unidad, { showBia = true } = {}) {
+function templateOptionCard(tpl, activeId) {
+  const isCur = tpl.id === activeId;
+  const codes = tpl.sessions.map((s) => s.code).join(' · ');
+  return `
+    <div class="plan-option-card ${isCur ? 'is-active' : ''}">
+      <div class="plan-option-head">
+        <div>
+          <p class="plan-option-title">${esc(tpl.name)}</p>
+          <p class="plan-option-meta">${esc(tpl.freqLabel)} · Rotación ${esc(codes)}</p>
+        </div>
+        <button
+          type="button"
+          class="plan-option-btn"
+          data-action="${isCur ? 'clear-plan' : 'activate-plan'}"
+          data-template="${esc(tpl.id)}"
+        >
+          ${isCur ? 'Desactivar' : 'Activar'}
+        </button>
+      </div>
+      <p class="plan-option-desc">${esc(tpl.summary)}</p>
+    </div>`;
+}
+
+function activePlanCard(plan, planCur) {
+  const { template, session, index } = planCur;
+  const totalSets = sessionTotalSets(session);
+  const isDue = index === (plan.nextIndex ?? 0);
+  const pills = template.sessions.map((s, i) => `
+    <button
+      type="button"
+      class="plan-step-pill ${i === index ? 'is-selected' : ''}"
+      data-action="select-plan-step"
+      data-index="${i}"
+      aria-pressed="${i === index}"
+    >
+      <span class="plan-step-code">${esc(s.code)}</span>
+      <span class="plan-step-name">${esc(s.name)}</span>
+    </button>
+  `).join('');
+  const list = session.exercises.map((ex) => `
+    <li class="plan-ex-item">
+      <span class="plan-ex-name">${esc(ex.nombre)}</span>
+      <span class="plan-ex-sets num">${ex.series} ${ex.series === 1 ? 'serie' : 'series'}</span>
+    </li>
+  `).join('');
+  return `
+    <section class="plan-card" aria-label="Plan activo">
+      <div class="plan-card-head">
+        <span class="plan-kicker">${isDue ? 'Toca hoy · Rotación' : 'Rotación · Vista previa'}</span>
+        <div class="plan-card-actions">
+          <button type="button" class="plan-change-btn" data-action="toggle-plan-picker">Cambiar</button>
+          <button type="button" class="plan-change-btn plan-change-btn--muted" data-action="clear-plan">Quitar</button>
+        </div>
+      </div>
+      <div class="plan-steps" role="group" aria-label="Sesiones del plan">${pills}</div>
+      <div class="plan-session-head">
+        <h2 class="plan-session-title">${esc(session.code)} · ${esc(session.name)}</h2>
+        <p class="plan-session-sub">${esc(template.name)} · ${session.exercises.length} ejercicios · ${totalSets} series</p>
+      </div>
+      <ul class="plan-ex-list">${list}</ul>
+      <button
+        class="btn-start-hero"
+        data-action="start-plan"
+        data-template="${esc(template.id)}"
+        data-index="${index}"
+        type="button"
+        id="btn-start-plan"
+      >
+        ${icons.plus({ size: 22 })} Iniciar ${esc(session.code)} · ${esc(session.name)}
+      </button>
+    </section>`;
+}
+
+function planPickerSection(activeId, { picking = false } = {}) {
+  return `
+    <section class="plan-picker-section">
+      <div class="plan-picker-head">
+        <div>
+          <h2>${picking ? 'Elige un plan con rotación' : 'Planes con rotación (A · B · C)'}</h2>
+          <p>Si un día no puedes entrenar, la siguiente sesión sigue esperando su turno.</p>
+        </div>
+        ${picking ? '<button type="button" class="plan-change-btn" data-action="toggle-plan-picker">Volver</button>' : ''}
+      </div>
+      <div class="plan-options-list">
+        ${TEMPLATES.map((tpl) => templateOptionCard(tpl, activeId)).join('')}
+      </div>
+      ${picking && activeId ? `
+        <button type="button" class="btn-text-danger plan-clear-btn" data-action="clear-plan">
+          Quitar plan activo (entrenar libre)
+        </button>` : ''}
+    </section>`;
+}
+
+export function idleMarkup(pastWorkouts, unidad, { showBia = true, plan = null, previewIdx = null, pickingPlan = false } = {}) {
+  const planCur = currentPlanSession(plan, previewIdx);
   return `
     <header class="page-head">
       <div class="page-head-row">
@@ -63,10 +158,21 @@ export function idleMarkup(pastWorkouts, unidad, { showBia = true } = {}) {
     </header>
 
     <div class="workout-empty-view">
-      <button class="btn-start-hero" data-action="start" type="button" id="btn-start-empty">
-        ${icons.plus({ size: 22 })} Iniciar entrenamiento vacío
-      </button>
-      ${pastWorkouts.length ? `
+      ${pickingPlan
+        ? planPickerSection(plan?.templateId || null, { picking: true })
+        : planCur
+          ? `
+            ${activePlanCard(plan, planCur)}
+            <button class="btn-start-secondary" data-action="start" type="button" id="btn-start-empty">
+              ${icons.plus({ size: 18 })} Iniciar entrenamiento vacío
+            </button>
+          `
+          : `
+            <button class="btn-start-hero" data-action="start" type="button" id="btn-start-empty">
+              ${icons.plus({ size: 22 })} Iniciar entrenamiento vacío
+            </button>
+          `}
+      ${!pickingPlan && pastWorkouts.length ? `
         <section class="repeat-section">
           <div class="repeat-section-head">
             <h2>O empieza desde uno anterior</h2>
@@ -75,6 +181,7 @@ export function idleMarkup(pastWorkouts, unidad, { showBia = true } = {}) {
           <div class="repeat-list">${pastWorkouts.map((pw) => repeatCard(pw, unidad)).join('')}</div>
         </section>
       ` : ''}
+      ${!pickingPlan && !planCur ? planPickerSection(null) : ''}
     </div>`;
 }
 

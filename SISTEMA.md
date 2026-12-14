@@ -2,7 +2,7 @@
 
 Documento vivo del producto. Describe cómo está armado, dónde vive cada dato y qué no se puede romper. Cuando cambie el comportamiento, el esquema, una pantalla o la forma de publicar, este archivo se actualiza en el mismo cambio.
 
-Última revisión: 14 de diciembre de 2026. Base de datos versión 3. Caché de la app `v245`.
+Última revisión: 14 de diciembre de 2026. Base de datos versión 3. Caché de la app `v246`.
 
 ## Qué es
 
@@ -99,7 +99,7 @@ El día del peso corporal y el de una toma de creatina usan la misma hoja, con e
 | Ruta | Pantalla | Qué hace |
 | --- | --- | --- |
 | `#/` | Inicio | Creatina de hoy, la semana en siete días (amarillo si hubo entreno), tarjeta de entreno (empezar o continuar), anillo de calorías del día con enlace a Comidas y últimos entrenos. Cada entreno abre `#/history/:id`. |
-| `#/workout` | Entreno | Una sesión abierta. Si no hay ninguna, el botón la crea. Peso, reps, tipo de serie y esfuerzo; encima del peso, la sesión anterior completa, para repetirla o pasarla. Si ya la pasaste, lo dice y parte del último peso. Las series de hoy van en un pliegue. La lista de ejercicios pone primero los de hoy, y se recorta por nombre o por grupo muscular. Descanso, alta de ejercicio y corrección desde esa lista. |
+| `#/workout` | Entreno | Una sesión abierta. Si no hay ninguna, permite iniciar un entreno vacío, repetir uno anterior o activar una plantilla científica con rotación `A → B → C` (Full Body, Torso/Pierna, Empuje/Tirón/Pierna o En casa). Peso, reps, tipo de serie y esfuerzo; encima del peso, la sesión anterior completa, para repetirla o pasarla. Si ya la pasaste, lo dice y parte del último peso. Las series de hoy van en un pliegue. La lista de ejercicios pone primero los de hoy, y se recorta por nombre o por grupo muscular. Descanso, alta de ejercicio y corrección desde esa lista. |
 | `#/history` y `#/history/:id` | Historial | Lista por semanas con filtro por grupo muscular, y detalle. En el detalle se edita una serie (peso, reps, tipo, esfuerzo) y se enlaza al progreso del ejercicio. Borrar un entreno borra también sus series. |
 | `#/progress` y `#/progress/:id` | Progreso | Tres pestañas. Ejercicio: tarjeta limpia con acceso a anatomía, lo habitual (y hoy, si hay entreno), récords, gráfica con rango (`3M · 6M · 1A · Todo`) y variación sobre el tramo visible (`1RM estimado` —ajustado por RIR si existe, sin mezclar curvas— y `Peso máx.`; en peso corporal/tiempo: `Mejor serie`, `Total sesión` y `Lastre` si lo hay) e historial de las últimas 25 sesiones. Semanal: series efectivas (RIR 0–3) por grupo muscular (directas + indirectas ×0,5) y adherencia de las últimas 6 semanas. Peso: registro, gráfica y lista. |
 | `#/meals` | Comidas | Anillo de calorías y barras de proteína, carbos y grasa del día frente a la meta; objetivo (ganar, mantener, definir) que recalcula la meta con el último peso corporal; lista de comidas del día con su tipo y proteína (tocar una la edita); escanear foto, añadir a mano o pedir a Bía. |
@@ -134,6 +134,7 @@ Claves de `meta`:
 | `settings` | `{ descanso, descansoMode, unidad, pantallaEncendida, aguaRecordatorios, modCreatina, modComidas, modBia, tema, modo, creatinaCompacta, metaKcal, metaProteina, metaCarbos, metaGrasa, metaObjetivo }`. `unidad` es `kg` o `lb` (preferencia de pantalla). `pantallaEncendida` mantiene la pantalla activa durante un entreno con Screen Wake Lock (`js/utils/wake-lock.js`). `modCreatina`, `modComidas` y `modBia` (`true` por defecto) ocultan sus tarjetas, accesos y rutas (redirigiendo a `#/` con aviso) sin borrar ningún dato guardado. `tema` es `amarillo`, `azul` o `rosado`; `modo` es `oscuro`, `claro` o `sistema`. `metaObjetivo` es `ganar`, `mantener` o `definir`. La toma de creatina es siempre 5 g (`DOSE_G`). |
 | `waterReminders` | Plan del día: `{ fecha, items: [{ id, at, body, done }] }`. Avisos locales de agua tras la creatina. |
 | `activeWorkoutId` | Id de la sesión abierta. Se borra al terminar o si esa sesión ya está cerrada. |
+| `activePlan` | Plan de rotación activo opcional: `{ templateId, nextIndex }` (`js/services/templates.js`). Al terminar una sesión iniciada desde la plantilla, `finishWorkout()` avanza `nextIndex` en la misma transacción. |
 | `activeRest` | `{ restEnd, lastReps, start, rir, tipo }` del descanso en curso; `rir` y `tipo` explican un descanso alargado por esfuerzo; `start` sirve para dibujar cuánto queda en la hoja del descanso y falta en los guardados antes de la `v203`. Si ya venció, se borra al leerlo. |
 | `pendingRpe` | Pregunta abierta: `{ setId, mark, attempts, until }`. Se suelta al anotar, al vencer, al crear otra serie, al terminar o descartar, al borrar esa serie, al pasarla a calentamiento o al usar los botones. |
 | `rpeSeq` | Entero de la próxima marca. No vuelve a cero al cerrar la pregunta. Solo puede bajar si se importa un respaldo o se borra todo, porque esas dos acciones recargan la página y cortan la sesión de Bía. |

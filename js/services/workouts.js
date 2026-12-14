@@ -1,6 +1,9 @@
 /* Lógica de entrenamientos, ejercicios y progreso. Las vistas solo llaman a estas funciones. */
 import { swapRoutineExercise } from './session-plan.js';
+import { currentPlanSession, advancePlan, resolveTemplateSession } from './templates.js';
 import { db } from '../db.js';
+
+const ACTIVE_PLAN_KEY = 'activePlan';
 import { now } from '../utils/clock.js';
 import { emit, EVENTS } from '../utils/events.js';
 import { todayISO, startOfWeekISO, addDays } from '../utils/dates.js';
@@ -390,6 +393,51 @@ export async function getWorkoutExerciseSets(workoutId, exerciseId) {
   return { workout: w, sets: exSets };
 }
 
+/* Plan de entrenamiento activo con rotación A → B → C (guardado en meta.activePlan). */
+export async function getActivePlan() {
+  const row = await db.get('meta', ACTIVE_PLAN_KEY);
+  return row?.value || null;
+}
+
+export async function setActivePlan(templateId, nextIndex = 0) {
+  const cur = currentPlanSession({ templateId, nextIndex });
+  if (!cur) return null;
+  const plan = { templateId: cur.template.id, nextIndex: cur.index };
+  await db.put('meta', { key: ACTIVE_PLAN_KEY, value: plan });
+  return plan;
+}
+
+export async function clearActivePlan() {
+  await db.remove('meta', ACTIVE_PLAN_KEY);
+}
+
+/* Inicia un entreno guiado desde una sesión de plantilla sin alterar ningún entreno del historial. */
+export async function startWorkoutFromTemplate(templateId, sessionIndex = null) {
+  const existing = await getActiveWorkout();
+  if (existing) return existing;
+  const plan = await getActivePlan();
+  const cur = currentPlanSession({ templateId, nextIndex: sessionIndex ?? plan?.nextIndex ?? 0 }, sessionIndex);
+  if (!cur) return startWorkout();
+  const exs = await listExercises();
+  const { exerciseIds, plannedCounts } = resolveTemplateSession(cur.session, exs);
+  const w = {
+    fecha: todayISO(),
+    startedAt: now(),
+    finishedAt: null,
+    notas: '',
+    templateId: cur.template.id,
+    templateSessionIdx: cur.index,
+    ...(exerciseIds.length ? {
+      routineExercises: exerciseIds,
+      routineTitle: `${cur.session.code} · ${cur.session.name}`,
+      routinePlanned: plannedCounts,
+    } : {}),
+  };
+  w.id = await db.add('workouts', w);
+  await db.put('meta', { key: 'activeWorkoutId', value: w.id });
+  return w;
+}
+
 /* Sustituye un ejercicio de la rutina activa solo para la sesión de hoy, sin tocar el historial. */
 export async function replaceRoutineExercise(workoutId, oldExId, newExId, plannedCount = 0) {
   const w = await db.get('workouts', workoutId);
@@ -415,6 +463,16 @@ export async function finishWorkout(id) {
       tx.objectStore('workouts').put(w);
       meta.delete('activeWorkoutId');
       meta.delete(PENDING_KEY);
+      if (w.templateId) {
+        const planReq = meta.get(ACTIVE_PLAN_KEY);
+        planReq.onsuccess = () => {
+          const plan = planReq.result?.value;
+          if (plan && plan.templateId === w.templateId) {
+            const next = advancePlan(plan, w.templateSessionIdx);
+            if (next) meta.put({ key: ACTIVE_PLAN_KEY, value: next });
+          }
+        };
+      }
     };
   });
 }

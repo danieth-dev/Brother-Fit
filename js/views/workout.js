@@ -1,8 +1,9 @@
 /* Pantalla Entreno: empezar o repetir un entreno, anotar series, descanso y cierre.
  * Plantillas en workout/markup.js, reloj en workout/rest.js y estado en workout/session.js. */
 import {
-  getActiveWorkout, startWorkout, finishWorkout, finishWorkoutSummary, deleteWorkout, listExercises,
-  deleteSet, getWorkoutDetail, lastSessionSetsFor, prByExercise, muscleName, replaceRoutineExercise,
+  getActiveWorkout, startWorkout, startWorkoutFromTemplate, finishWorkout, finishWorkoutSummary,
+  deleteWorkout, listExercises, deleteSet, getWorkoutDetail, lastSessionSetsFor, prByExercise,
+  muscleName, replaceRoutineExercise, getActivePlan, setActivePlan, clearActivePlan,
   loadActiveRest, saveActiveRest, clearActiveRest, listWorkoutSummaries, getWorkoutExerciseSets,
 } from '../services/workouts.js';
 import { registerSet, setEffort, setTipo, skipRestClock } from '../services/effort.js';
@@ -34,7 +35,12 @@ const MAX_PESO_KG = 600;
 const PAST_WORKOUTS_SHOWN = 3;
 const SUMMARIES_TO_SCAN = 10;
 
+let previewPlanIdx = null;
+let pickingPlan = false;
+
 export async function render(el) {
+  previewPlanIdx = null;
+  pickingPlan = false;
   const w = await getActiveWorkout();
   if (w) await renderActive(el, w);
   else await renderIdle(el);
@@ -47,17 +53,58 @@ async function renderIdle(el) {
   setRestControls(null);
   clearActiveRest();
   syncWakeLock(false);
-  const summaries = await listWorkoutSummaries(SUMMARIES_TO_SCAN);
+  const [summaries, plan] = await Promise.all([
+    listWorkoutSummaries(SUMMARIES_TO_SCAN),
+    getActivePlan(),
+  ]);
   const pastWorkouts = summaries.filter((s) => s.finishedAt && s.totalSets > 0).slice(0, PAST_WORKOUTS_SHOWN);
-  el.innerHTML = idleMarkup(pastWorkouts, weightUnit(), { showBia: isModuleOn('modBia') });
+  el.innerHTML = idleMarkup(pastWorkouts, weightUnit(), {
+    showBia: isModuleOn('modBia'),
+    plan,
+    previewIdx: previewPlanIdx,
+    pickingPlan,
+  });
   delegate(el, {
     start: async (b) => {
       b.disabled = true;
+      previewPlanIdx = null;
+      pickingPlan = false;
       await startWorkout();
       await render(el);
     },
+    'start-plan': async (b) => {
+      b.disabled = true;
+      previewPlanIdx = null;
+      pickingPlan = false;
+      await startWorkoutFromTemplate(b.dataset.template, Number(b.dataset.index));
+      await render(el);
+    },
+    'select-plan-step': async (b) => {
+      previewPlanIdx = Number(b.dataset.index);
+      await renderIdle(el);
+    },
+    'toggle-plan-picker': async () => {
+      pickingPlan = !pickingPlan;
+      await renderIdle(el);
+    },
+    'activate-plan': async (b) => {
+      await setActivePlan(b.dataset.template, 0);
+      previewPlanIdx = null;
+      pickingPlan = false;
+      toast('Plan con rotación activado');
+      await renderIdle(el);
+    },
+    'clear-plan': async () => {
+      await clearActivePlan();
+      previewPlanIdx = null;
+      pickingPlan = false;
+      toast('Plan desactivado');
+      await renderIdle(el);
+    },
     repeat: async (b) => {
       b.disabled = true;
+      previewPlanIdx = null;
+      pickingPlan = false;
       await startWorkout(Number(b.dataset.id));
       await render(el);
     },
@@ -107,11 +154,18 @@ async function referenceSets(w, exId) {
 
 const setCounts = (groups) => new Map(groups.map((g) => [g.exercise.id, g.sets.length]));
 
-/* Series por ejercicio de la sesión que se repite: lo que pide la rutina (respetando sustituciones de hoy). */
+/* Series objetivo por ejercicio: desde la plantilla o la sesión repetida, respetando sustituciones de hoy. */
 async function plannedCounts(w) {
-  if (!w.routineExercises?.length || !w.fromWorkoutId) return new Map();
-  const from = await getWorkoutDetail(w.fromWorkoutId);
-  const counts = setCounts(from?.groups || []);
+  if (!w.routineExercises?.length) return new Map();
+  let counts = new Map();
+  if (w.routinePlanned) {
+    for (const [id, n] of Object.entries(w.routinePlanned)) {
+      counts.set(Number(id), Number(n));
+    }
+  } else if (w.fromWorkoutId) {
+    const from = await getWorkoutDetail(w.fromWorkoutId);
+    counts = setCounts(from?.groups || []);
+  }
   for (const [id, n] of Object.entries(w.routineSwaps || {})) {
     counts.set(Number(id), Number(n));
   }
@@ -392,6 +446,8 @@ function forgetActiveWorkout() {
   state.activeWorkoutId = null;
   state.activeExercise = null;
   session.restEnd = 0;
+  previewPlanIdx = null;
+  pickingPlan = false;
   setRestControls(null);
   clearActiveRest();
   syncWakeLock(false);

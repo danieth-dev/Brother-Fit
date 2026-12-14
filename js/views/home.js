@@ -1,5 +1,6 @@
 import { creatineSummary, toggleTodayIntake, DOSE_G } from '../services/creatine.js';
-import { getActiveWorkout, startWorkout, listWorkoutSummaries, weekStats, muscleName, getWorkoutDetail } from '../services/workouts.js';
+import { getActiveWorkout, startWorkout, startWorkoutFromTemplate, getActivePlan, listWorkoutSummaries, weekStats, muscleName, getWorkoutDetail } from '../services/workouts.js';
+import { currentPlanSession, sessionTotalSets } from '../services/templates.js';
 import { todayMealsSummary } from '../services/meals.js';
 import { isModuleOn } from '../store.js';
 import { triggerPhotoPicker } from '../utils/meal-scanner.js';
@@ -72,13 +73,15 @@ function startHomeTicker(el, active) {
 export async function render(el) {
   const showCreatine = isModuleOn('modCreatina');
   const showMeals = isModuleOn('modComidas');
-  const [cr, active, recent, week, food] = await Promise.all([
+  const [cr, active, plan, recent, week, food] = await Promise.all([
     showCreatine ? creatineSummary() : Promise.resolve(null),
     getActiveWorkout(),
+    getActivePlan(),
     listWorkoutSummaries(3),
     weekStats(),
     showMeals ? todayMealsSummary(todayISO()) : Promise.resolve(null),
   ]);
+  const planCur = !active ? currentPlanSession(plan) : null;
   const activeDetail = active ? await getWorkoutDetail(active.id) : null;
   const activeSetsCount = activeDetail?.totalSets || 0;
   const g = DOSE_G;
@@ -123,15 +126,23 @@ export async function render(el) {
         ${active ? '<span class="home-workout-badge">En curso</span>' : ''}
       </div>
       <div class="home-workout-card-body">
-        <h3 class="home-workout-card-title">${active ? esc(workoutTitle(activeDetail?.workout || active)) : 'Entrenamiento'}</h3>
+        <h3 class="home-workout-card-title">${active
+          ? esc(workoutTitle(activeDetail?.workout || active))
+          : planCur
+          ? `${esc(planCur.session.code)} · ${esc(planCur.session.name)}`
+          : 'Entrenamiento'}</h3>
         <p class="home-workout-card-sub">
           ${active
             ? `${activeSetsCount} ${activeSetsCount === 1 ? 'serie' : 'series'} · <span class="home-timer" id="home-elapsed">${formatDuration(now() - active.startedAt)}</span>`
+            : planCur
+            ? `${esc(planCur.template.name)} · ${planCur.session.exercises.length} ejercicios · ${sessionTotalSets(planCur.session)} series`
             : 'Listo para levantar · Registra tus series y pesos'}
         </p>
       </div>
       ${active
         ? `<a class="btn btn-primary btn-block btn-lg" href="#/workout" id="btn-continue-workout">${icons.dumbbell({ size: 20 })} Continuar entrenamiento</a>`
+        : planCur
+        ? `<button class="btn btn-primary btn-block btn-lg" data-action="start-plan" data-template="${esc(planCur.template.id)}" data-index="${planCur.index}" type="button" id="btn-start-workout">${icons.plus({ size: 20 })} Iniciar ${esc(planCur.session.code)} · ${esc(planCur.session.name)}</button>`
         : `<button class="btn btn-primary btn-block btn-lg" data-action="start" type="button" id="btn-start-workout">${icons.plus({ size: 20 })} Iniciar entrenamiento</button>`}
     </div>
 
@@ -245,6 +256,11 @@ export async function render(el) {
     start: async (btn) => {
       btn.disabled = true;
       await startWorkout();
+      go('/workout');
+    },
+    'start-plan': async (btn) => {
+      btn.disabled = true;
+      await startWorkoutFromTemplate(btn.dataset.template, Number(btn.dataset.index));
       go('/workout');
     },
     'scan-meal': () => {
