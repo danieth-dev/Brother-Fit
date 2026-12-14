@@ -24,7 +24,7 @@ export function groupForAnatomicalMuscle(label) {
   if (!s || /pectoral menor|serrato|antebrazo|braquiorradial|tibial|trapecio\s*\(porci[oó]n superior\)/.test(s)) return null;
   if (/pectoral mayor/.test(s)) return 'Pecho';
   if (/dorsal ancho|trapecio|romboides|redondo mayor|erector/.test(s)) return 'Espalda';
-  if (/cu[aá]driceps|isquiotibiales|gl[uú]teo|aductores|gemelos|s[oó]leo/.test(s)) return 'Piernas';
+  if (/cu[aá]driceps|isquiotibiales|gl[uú]teo|aductores|gemelos|gastrocnemio|s[oó]leo/.test(s)) return 'Piernas';
   if (/deltoides/.test(s)) return 'Hombros';
   if (/tr[ií]ceps/.test(s)) return 'Tríceps';
   if (/b[ií]ceps|braquial/.test(s)) return 'Bíceps';

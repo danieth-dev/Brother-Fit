@@ -1,0 +1,471 @@
+/* Fichas anatómicas del catálogo BASE (75 ejercicios). Módulo puro, sin DOM ni IndexedDB.
+ * Regla: solo nombres anatómicos reales (Terminologia Anatomica); nunca jerga ni mecánica de máquinas. */
+export const ANATOMY = {
+  // Pecho (15)
+  'Press banca': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción esternocostal',
+    secundarios: ['tríceps braquial', 'deltoides (porción anterior)'],
+    nota: 'Base de fuerza y volumen para todo el pectoral mayor, con mayor trabajo en su porción esternocostal; tríceps braquial y deltoides anterior acompañan el empuje.',
+  },
+  'Press inclinado con mancuernas': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción clavicular',
+    secundarios: ['deltoides (porción anterior)', 'tríceps braquial'],
+    nota: 'Desarrolla fuerza y masa en todo el pectoral mayor desplazando el énfasis hacia su porción clavicular, mientras el deltoides anterior y el tríceps braquial asisten y cada brazo estabiliza por separado.',
+  },
+  'Press inclinado con barra': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción clavicular',
+    secundarios: ['deltoides (porción anterior)', 'tríceps braquial'],
+    nota: 'Empuje en banco con respaldo elevado para cargar fuerte todo el pectoral mayor desplazando el énfasis hacia su porción clavicular, asistido por deltoides anterior y tríceps braquial.',
+  },
+  'Press con mancuernas': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción esternocostal',
+    secundarios: ['tríceps braquial', 'deltoides (porción anterior)'],
+    nota: 'Empuje horizontal independiente en cada brazo que permite un buen estiramiento del pectoral mayor, acompañado por tríceps braquial y deltoides anterior.',
+  },
+  'Press declinado': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción abdominal',
+    secundarios: ['tríceps braquial', 'deltoides (porción anterior)'],
+    nota: 'Trabaja todo el pectoral mayor orientando la línea de empuje hacia las porciones esternocostal y abdominal, con menor participación del deltoides anterior.',
+  },
+  'Aperturas': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción esternocostal',
+    secundarios: ['deltoides (porción anterior)'],
+    nota: 'Enfoca el estímulo en el pectoral mayor (porción esternocostal) llevándolo a un buen estiramiento, sin que el tríceps braquial se lleve la carga como en un press.',
+  },
+  'Peck Deck': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción esternocostal',
+    secundarios: ['deltoides (porción anterior)'],
+    nota: 'Aducción horizontal guiada en máquina que concentra el esfuerzo en el pectoral mayor sin requerir estabilidad de hombros ni participación importante del tríceps braquial.',
+  },
+  'Cruce de poleas': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción esternocostal',
+    secundarios: ['deltoides (porción anterior)'],
+    nota: 'Aducción horizontal con cables que mantiene resistencia en todo el recorrido del pectoral mayor, asistido por el deltoides anterior.',
+  },
+  'Press en poleas': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción esternocostal',
+    secundarios: ['deltoides (porción anterior)', 'tríceps braquial'],
+    nota: 'Empuje horizontal guiado por cables para trabajar el pectoral mayor con control en todo el recorrido, asistido por deltoides anterior y tríceps braquial.',
+  },
+  'Press Hammer': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción esternocostal',
+    secundarios: ['tríceps braquial', 'deltoides (porción anterior)'],
+    nota: 'Empuje convergente guiado en máquina que quita demanda de equilibrio para cargar con seguridad pectoral mayor, tríceps braquial y deltoides anterior.',
+  },
+  'Flexiones': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción esternocostal',
+    secundarios: ['tríceps braquial', 'deltoides (porción anterior)', 'serrato anterior', 'recto abdominal'],
+    nota: 'Empuje con tu propio peso que trabaja pectoral mayor y tríceps braquial mientras el serrato anterior estabiliza la escápula y el recto abdominal mantiene firme el tronco.',
+  },
+  'Flexiones diamante': {
+    principales: ['tríceps braquial'],
+    enfasis: null,
+    secundarios: ['pectoral mayor', 'deltoides (porción anterior)', 'serrato anterior', 'recto abdominal'],
+    nota: 'Variante con manos juntas que exige más extensión de codo al tríceps braquial con fuerte apoyo del pectoral mayor, mientras serrato anterior y recto abdominal estabilizan.',
+  },
+  'Flexiones inclinadas': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción esternocostal',
+    secundarios: ['tríceps braquial', 'deltoides (porción anterior)', 'serrato anterior', 'recto abdominal'],
+    nota: 'Con las manos apoyadas en una superficie elevada se reduce el porcentaje de peso corporal, ideal para progresar en pectoral mayor y tríceps braquial cuidando la técnica.',
+  },
+  'Flexiones declinadas': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción clavicular',
+    secundarios: ['deltoides (porción anterior)', 'tríceps braquial', 'serrato anterior', 'recto abdominal'],
+    nota: 'Al elevar los pies aumenta la carga sobre el tren superior y desplaza el énfasis hacia la porción clavicular del pectoral mayor y el deltoides anterior.',
+  },
+  'Flexiones abiertas': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción esternocostal',
+    secundarios: ['deltoides (porción anterior)', 'tríceps braquial', 'serrato anterior'],
+    nota: 'Con las manos ligeramente más separadas que los hombros se acentúa la aducción horizontal del pectoral mayor con menor palanca del tríceps braquial.',
+  },
+
+  // Espalda (11)
+  'Dominadas': {
+    principales: ['dorsal ancho'],
+    enfasis: null,
+    secundarios: ['bíceps braquial', 'redondo mayor', 'braquial', 'trapecio (porción inferior)'],
+    nota: 'Tirón vertical exigente para construir amplitud y fuerza en el dorsal ancho y redondo mayor, con apoyo del bíceps braquial, braquial y trapecio inferior.',
+  },
+  'Dominadas supinas': {
+    principales: ['dorsal ancho', 'bíceps braquial'],
+    enfasis: null,
+    secundarios: ['redondo mayor', 'braquial', 'trapecio (porción inferior)'],
+    nota: 'El agarre con palmas hacia ti coloca al bíceps braquial en mejor palanca para colaborar con el dorsal ancho y el redondo mayor en el tirón vertical.',
+  },
+  'Dominadas australianas': {
+    principales: ['dorsal ancho', 'trapecio (porción media)'],
+    enfasis: null,
+    secundarios: ['romboides', 'deltoides (porción posterior)', 'bíceps braquial'],
+    nota: 'Remo horizontal con tu propio peso bajo una barra baja: excelente para progresar hacia dominadas trabajando dorsal ancho, trapecio medio y romboides.',
+  },
+  'Remo con barra': {
+    principales: ['dorsal ancho', 'trapecio (porción media)'],
+    enfasis: null,
+    secundarios: ['romboides', 'deltoides (porción posterior)', 'bíceps braquial', 'erector de la columna'],
+    nota: 'Construye fuerza y densidad de espalda: dorsal ancho y trapecio medio lideran el tirón, los romboides (profundos) juntan las escápulas y el erector de la columna sostiene el tronco.',
+  },
+  'Jalón al pecho': {
+    principales: ['dorsal ancho'],
+    enfasis: null,
+    secundarios: ['redondo mayor', 'bíceps braquial', 'braquial', 'trapecio (porción inferior)'],
+    nota: 'Trabaja el mismo patrón vertical que las dominadas pero con peso graduable, enfocando el dorsal ancho, el redondo mayor y los flexores de codo.',
+  },
+  'Remo en polea baja': {
+    principales: ['dorsal ancho', 'trapecio (porción media)'],
+    enfasis: null,
+    secundarios: ['romboides', 'deltoides (porción posterior)', 'bíceps braquial', 'erector de la columna'],
+    nota: 'Tirón horizontal sentado con resistencia uniforme para dorsal ancho, trapecio medio y romboides, con apoyo del bíceps braquial.',
+  },
+  'Remo en máquina': {
+    principales: ['dorsal ancho', 'trapecio (porción media)'],
+    enfasis: null,
+    secundarios: ['romboides', 'deltoides (porción posterior)', 'bíceps braquial'],
+    nota: 'Con el pecho apoyado elimina la fatiga lumbar y permite concentrar el tirón en dorsal ancho, trapecio medio y romboides.',
+  },
+  'Remo unilateral': {
+    principales: ['dorsal ancho'],
+    enfasis: null,
+    secundarios: ['redondo mayor', 'deltoides (porción posterior)', 'trapecio (porción media)', 'bíceps braquial'],
+    nota: 'Trabaja un lado a la vez para corregir desbalances y llevar el codo pegado al cuerpo, concentrando el tirón en el dorsal ancho y el redondo mayor.',
+  },
+  'Remo T': {
+    principales: ['trapecio'],
+    enfasis: 'porción media',
+    secundarios: ['romboides', 'dorsal ancho', 'deltoides (porción posterior)', 'bíceps braquial'],
+    nota: 'Tirón horizontal con tronco estable que permite juntar con fuerza las escápulas, destacando el trapecio medio y los romboides (profundos) junto al dorsal ancho.',
+  },
+  'Pullover en polea': {
+    principales: ['dorsal ancho'],
+    enfasis: null,
+    secundarios: ['redondo mayor', 'tríceps braquial (cabeza larga)', 'pectoral mayor (porción abdominal)'],
+    nota: 'Extensión de hombro con brazos extendidos que solicita directamente al dorsal ancho y redondo mayor sin fatigar el bíceps braquial.',
+  },
+  'Encogimientos de hombros': {
+    principales: ['trapecio (porción superior)'],
+    enfasis: null,
+    secundarios: ['flexores del antebrazo'],
+    nota: 'Elevación escapular directa para fortalecer la porción superior del trapecio, con demanda de agarre en los flexores del antebrazo.',
+  },
+
+  // Piernas (19)
+  'Sentadilla': {
+    principales: ['cuádriceps', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['aductores', 'erector de la columna'],
+    nota: 'Ejercicio base de fuerza para el tren inferior: cuádriceps, glúteo mayor y aductores impulsan la subida mientras el erector de la columna estabiliza el tronco bajo la barra.',
+  },
+  'Sentadilla libre': {
+    principales: ['cuádriceps', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['aductores'],
+    nota: 'Patrón básico de flexión de rodilla y cadera con tu propio peso para ganar resistencia y control en cuádriceps, glúteo mayor y aductores.',
+  },
+  'Sentadilla búlgara': {
+    principales: ['cuádriceps', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['aductores', 'isquiotibiales'],
+    nota: 'Trabajo unilateral profundo con el pie trasero elevado que exige gran fuerza a cuádriceps y glúteo mayor en cada pierna por separado.',
+  },
+  'Sentadilla Hack': {
+    principales: ['cuádriceps'],
+    enfasis: null,
+    secundarios: ['glúteo mayor', 'aductores'],
+    nota: 'Máquina guiada con espalda apoyada que permite gran flexión de rodilla y alta estabilidad para cargar intensamente los cuádriceps.',
+  },
+  'Sentadilla Goblet': {
+    principales: ['cuádriceps', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['aductores', 'erector de la columna', 'recto abdominal'],
+    nota: 'Sostener la mancuerna frente al pecho facilita mantener el torso erguido y bajar profundo trabajando cuádriceps y glúteo mayor.',
+  },
+  'Prensa de piernas': {
+    principales: ['cuádriceps', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['aductores'],
+    nota: 'Permite cargar con intensidad cuádriceps, glúteo mayor y aductores con la espalda apoyada, reduciendo la fatiga lumbar frente a la sentadilla libre.',
+  },
+  'Prensa de piernas vertical': {
+    principales: ['cuádriceps', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['aductores'],
+    nota: 'Exige a los cuádriceps con gran flexión de rodilla y empuja fuerte con glúteo mayor y aductores al extender la cadera desde abajo.',
+  },
+  'Peso muerto': {
+    principales: ['glúteo mayor', 'isquiotibiales'],
+    enfasis: null,
+    secundarios: ['cuádriceps', 'erector de la columna', 'trapecio'],
+    nota: 'Fortalece toda la cadena posterior bajo carga alta: glúteo mayor e isquiotibiales extienden la cadera, los cuádriceps ayudan al despegar y el erector de la columna mantiene la espalda firme.',
+  },
+  'Peso muerto rumano': {
+    principales: ['isquiotibiales', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['erector de la columna'],
+    nota: 'Fortalece isquiotibiales y glúteo mayor con gran estiramiento en la bajada, mientras el erector de la columna mantiene la espalda neutra durante todo el recorrido.',
+  },
+  'Hip Thrust': {
+    principales: ['glúteo mayor'],
+    enfasis: null,
+    secundarios: ['isquiotibiales', 'cuádriceps'],
+    nota: 'Extensión de cadera con espalda apoyada que alcanza su máxima exigencia en acortamiento para cargar con seguridad el glúteo mayor.',
+  },
+  'Puente de glúteo': {
+    principales: ['glúteo mayor'],
+    enfasis: null,
+    secundarios: ['isquiotibiales'],
+    nota: 'Extensión de cadera desde el suelo con tu propio peso o carga sobre la pelvis para activar y fortalecer el glúteo mayor e isquiotibiales.',
+  },
+  'Zancadas': {
+    principales: ['cuádriceps', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['aductores'],
+    nota: 'Trabaja cada pierna por separado para mejorar equilibrio y fuerza en cuádriceps, glúteo mayor y aductores, mientras el glúteo medio estabiliza la cadera en cada paso.',
+  },
+  'Extensión de pierna': {
+    principales: ['cuádriceps'],
+    enfasis: 'recto femoral',
+    secundarios: [],
+    nota: 'Enfoca el trabajo directo en los cuádriceps; al estar sentado, el recto femoral participa más que en una sentadilla o prensa.',
+  },
+  'Curl femoral tumbado': {
+    principales: ['isquiotibiales'],
+    enfasis: null,
+    secundarios: ['gastrocnemio'],
+    nota: 'Flexión de rodilla boca abajo para entrenar directamente los isquiotibiales con la cadera extendida y apoyo ligero del gastrocnemio.',
+  },
+  'Curl femoral sentado': {
+    principales: ['isquiotibiales'],
+    enfasis: null,
+    secundarios: ['gastrocnemio'],
+    nota: 'Al flexionar la cadera sentado, estira los isquiotibiales desde el inicio del movimiento y genera un estímulo muy efectivo para su desarrollo.',
+  },
+  'Sentadilla péndulo': {
+    principales: ['cuádriceps', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['aductores'],
+    nota: 'Trayectoria guiada en arco con espalda apoyada que facilita bajar profundo y cargar fuerte cuádriceps, glúteo mayor y aductores.',
+  },
+  'Aductores en máquina': {
+    principales: ['aductores'],
+    enfasis: null,
+    secundarios: [],
+    nota: 'Aducción de cadera guiada para fortalecer de forma directa los aductores del muslo, claves en la estabilidad y en sentadillas pesadas.',
+  },
+  'Elevación de talones de pie': {
+    principales: ['gastrocnemio'],
+    enfasis: null,
+    secundarios: ['sóleo'],
+    nota: 'Con la rodilla extendida, el gastrocnemio trabaja en posición alargada y lidera la flexión plantar junto al sóleo.',
+  },
+  'Elevación de talones sentado': {
+    principales: ['sóleo'],
+    enfasis: null,
+    secundarios: ['gastrocnemio'],
+    nota: 'Con la rodilla flexionada disminuye la ventaja mecánica del gastrocnemio y el sóleo asume la mayor parte del empuje plantar.',
+  },
+
+  // Hombros (9)
+  'Press militar': {
+    principales: ['deltoides (porción anterior)'],
+    enfasis: null,
+    secundarios: ['deltoides (porción lateral)', 'tríceps braquial', 'trapecio (porción superior)'],
+    nota: 'Empuje vertical por encima de la cabeza para ganar fuerza en el deltoides anterior, con apoyo del deltoides lateral, el tríceps braquial y el trapecio superior.',
+  },
+  'Press Arnold': {
+    principales: ['deltoides (porción anterior)'],
+    enfasis: null,
+    secundarios: ['deltoides (porción lateral)', 'tríceps braquial', 'trapecio (porción superior)'],
+    nota: 'Empuje vertical con mancuernas y rotación suave que trabaja deltoides anterior y lateral en un recorrido amplio, asistido por el tríceps braquial.',
+  },
+  'Press de hombros en máquina': {
+    principales: ['deltoides (porción anterior)'],
+    enfasis: null,
+    secundarios: ['deltoides (porción lateral)', 'tríceps braquial', 'trapecio (porción superior)'],
+    nota: 'Empuje vertical guiado con respaldo que permite enfocar el esfuerzo en el deltoides anterior y tríceps braquial con alta estabilidad.',
+  },
+  'Elevaciones laterales': {
+    principales: ['deltoides (porción lateral)'],
+    enfasis: null,
+    secundarios: ['supraespinoso', 'deltoides (porción anterior)', 'trapecio (porción superior)'],
+    nota: 'Desarrolla la porción lateral del deltoides para dar anchura al hombro; el supraespinoso (profundo) inicia el movimiento y el trapecio superior estabiliza la cintura escapular.',
+  },
+  'Elevaciones laterales en polea': {
+    principales: ['deltoides (porción lateral)'],
+    enfasis: null,
+    secundarios: ['supraespinoso', 'deltoides (porción anterior)', 'trapecio (porción superior)'],
+    nota: 'Con cable desde la cadera ofrece resistencia desde el inicio del recorrido para trabajar con control la porción lateral del deltoides.',
+  },
+  'Elevaciones frontales': {
+    principales: ['deltoides (porción anterior)'],
+    enfasis: null,
+    secundarios: ['pectoral mayor (porción clavicular)'],
+    nota: 'Enfoca el esfuerzo al frente del hombro (deltoides anterior) con apoyo de la porción clavicular del pectoral mayor.',
+  },
+  'Pájaros': {
+    principales: ['deltoides (porción posterior)'],
+    enfasis: null,
+    secundarios: ['trapecio (porción media)', 'romboides', 'infraespinoso'],
+    nota: 'Abducción horizontal que dirige el trabajo a la porción posterior del deltoides, con asistencia de trapecio medio, romboides e infraespinoso.',
+  },
+  'Jalón a la cara': {
+    principales: ['deltoides (porción posterior)'],
+    enfasis: null,
+    secundarios: ['trapecio (porción media)', 'infraespinoso', 'redondo menor'],
+    nota: 'Fortalece la porción posterior del deltoides, el trapecio medio y los rotadores externos del hombro, ayudando a equilibrar la postura frente a tantos ejercicios de empuje.',
+  },
+  'Flexiones en pica': {
+    principales: ['deltoides (porción anterior)'],
+    enfasis: null,
+    secundarios: ['deltoides (porción lateral)', 'tríceps braquial', 'pectoral mayor (porción clavicular)', 'serrato anterior'],
+    nota: 'Empuje con cadera elevada que simula un press vertical usando tu peso corporal, enfocando el deltoides anterior y el tríceps braquial.',
+  },
+
+  // Bíceps (7)
+  'Curl de bíceps': {
+    principales: ['bíceps braquial'],
+    enfasis: null,
+    secundarios: ['braquial', 'braquiorradial'],
+    nota: 'Trabaja el bíceps braquial con la palma hacia arriba para aprovechar su función flexora y supinadora, acompañado por el braquial y el braquiorradial.',
+  },
+  'Curl martillo': {
+    principales: ['braquiorradial', 'braquial'],
+    enfasis: null,
+    secundarios: ['bíceps braquial'],
+    nota: 'El agarre neutro da mayor protagonismo al braquiorradial (antebrazo) y al braquial, sumando grosor al brazo junto al bíceps braquial.',
+  },
+  'Curl con barra Z': {
+    principales: ['bíceps braquial'],
+    enfasis: null,
+    secundarios: ['braquial', 'braquiorradial'],
+    nota: 'El ángulo semicerrado de la barra alivia la muñeca y permite cargar bien el bíceps braquial junto al braquial y braquiorradial.',
+  },
+  'Curl en banco predicador': {
+    principales: ['bíceps braquial'],
+    enfasis: null,
+    secundarios: ['braquial', 'braquiorradial'],
+    nota: 'Apoyar el brazo evita el impulso del tronco y exige control al bíceps braquial y al braquial sobre todo en la parte baja del recorrido.',
+  },
+  'Curl inclinado con mancuernas': {
+    principales: ['bíceps braquial'],
+    enfasis: null,
+    secundarios: ['braquial', 'braquiorradial'],
+    nota: 'Al llevar el codo detrás del torso en un banco recostado se estira la cabeza larga del bíceps braquial desde el inicio del movimiento.',
+  },
+  'Curl en polea': {
+    principales: ['bíceps braquial'],
+    enfasis: null,
+    secundarios: ['braquial', 'braquiorradial'],
+    nota: 'Flexión de codo con polea baja que mantiene una resistencia suave y controlada sobre el bíceps braquial en todo el rango.',
+  },
+  'Curl concentrado': {
+    principales: ['bíceps braquial'],
+    enfasis: null,
+    secundarios: ['braquial'],
+    nota: 'Al fijar el codo contra el muslo se elimina el balanceo y se concentra la flexión en el bíceps braquial y el braquial.',
+  },
+
+  // Tríceps (7)
+  'Fondos': {
+    principales: ['tríceps braquial'],
+    enfasis: null,
+    secundarios: [
+      'pectoral mayor (porción abdominal)',
+      'deltoides (porción anterior)',
+      'pectoral menor (estabilizador escapular)',
+    ],
+    nota: 'Empuje vertical potente para el tríceps braquial con fuerte apoyo de la porción abdominal del pectoral mayor y deltoides anterior; el pectoral menor (profundo) estabiliza la escápula.',
+  },
+  'Fondos en banco': {
+    principales: ['tríceps braquial'],
+    enfasis: null,
+    secundarios: ['deltoides (porción anterior)', 'pectoral mayor (porción abdominal)'],
+    nota: 'Variante accesible de empuje corporal con manos apoyadas detrás en un banco o silla para trabajar el tríceps braquial con control de hombros.',
+  },
+  'Extensión de tríceps': {
+    principales: ['tríceps braquial'],
+    enfasis: null,
+    secundarios: [],
+    nota: 'Trabaja de forma directa las tres cabezas del tríceps braquial con los brazos pegados al tronco y control total del codo.',
+  },
+  'Extensión de tríceps con cuerda': {
+    principales: ['tríceps braquial'],
+    enfasis: null,
+    secundarios: [],
+    nota: 'Extensión de codo en polea alta separando la cuerda al final para completar el recorrido del tríceps braquial con comodidad en muñecas.',
+  },
+  'Extensión sobre la cabeza en polea': {
+    principales: ['tríceps braquial'],
+    enfasis: 'cabeza larga',
+    secundarios: [],
+    nota: 'Con el hombro flexionado sobre la cabeza, estira la cabeza larga del tríceps braquial bajo la dirección del cable para favorecer su crecimiento.',
+  },
+  'Press francés': {
+    principales: ['tríceps braquial'],
+    enfasis: 'cabeza larga',
+    secundarios: [],
+    nota: 'Extensión de codo tumbado con barra o mancuernas que lleva la cabeza larga del tríceps braquial a un buen estiramiento con carga progresiva.',
+  },
+  'Copa': {
+    principales: ['tríceps braquial'],
+    enfasis: 'cabeza larga',
+    secundarios: [],
+    nota: 'Al llevar el brazo por encima de la cabeza, estira la cabeza larga del tríceps braquial desde el inicio y favorece su desarrollo.',
+  },
+
+  // Core (7)
+  'Plancha': {
+    principales: ['transverso del abdomen', 'recto abdominal'],
+    enfasis: null,
+    secundarios: ['oblicuos'],
+    nota: 'Entrena la estabilidad del tronco para resistir que la zona lumbar se arquee: trabajan en conjunto el transverso del abdomen (profundo), el recto abdominal y los oblicuos.',
+  },
+  'Plancha lateral': {
+    principales: ['oblicuos'],
+    enfasis: null,
+    secundarios: ['transverso del abdomen', 'recto abdominal'],
+    nota: 'Estabilidad lateral del tronco para evitar que la cadera caiga: exige trabajo isométrico sostenido a los oblicuos y al transverso del abdomen.',
+  },
+  'Crunch en polea': {
+    principales: ['recto abdominal'],
+    enfasis: null,
+    secundarios: ['oblicuos'],
+    nota: 'Fortalece el recto abdominal y los oblicuos flexionando el tronco contra una carga fácil de progresar con el tiempo.',
+  },
+  'Crunch abdominal': {
+    principales: ['recto abdominal'],
+    enfasis: null,
+    secundarios: ['oblicuos'],
+    nota: 'Flexión controlada de la columna dorsal desde el suelo para trabajar de forma directa el recto abdominal junto a los oblicuos.',
+  },
+  'Elevación de piernas colgado': {
+    principales: ['recto abdominal'],
+    enfasis: null,
+    secundarios: ['oblicuos', 'flexores del antebrazo'],
+    nota: 'Al retrovertir la pelvis elevando las piernas desde la barra se solicita con intensidad el recto abdominal y los oblicuos, además del agarre.',
+  },
+  'Abdominales en bicicleta': {
+    principales: ['recto abdominal', 'oblicuos'],
+    enfasis: null,
+    secundarios: ['transverso del abdomen'],
+    nota: 'Combina flexión y rotación controlada del tronco sin equipamiento para entrenar el recto abdominal y los oblicuos.',
+  },
+  'Rueda abdominal': {
+    principales: ['recto abdominal', 'transverso del abdomen'],
+    enfasis: null,
+    secundarios: ['oblicuos', 'dorsal ancho'],
+    nota: 'Antiextensión muy exigente: el recto abdominal y el transverso del abdomen frenan el arqueo lumbar mientras el dorsal ancho ayuda al volver.',
+  },
+};

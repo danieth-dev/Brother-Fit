@@ -5,6 +5,7 @@ import { icons } from './icons.js';
 import { toast } from './dom.js';
 import { muscleLineHtml } from './components.js';
 import { muscleAnatomy } from '../services/anatomy.js';
+import { searchTermsFor } from '../services/exercise-aliases.js';
 import { openAnatomySheet } from './anatomy-sheet.js';
 import { fold } from './text-match.js';
 import { bindSheetDrag } from './sheet-drag.js';
@@ -293,7 +294,8 @@ function optionButton(select, opt) {
   btn.className = 'picker-option';
   btn.setAttribute('role', 'option');
   btn.setAttribute('aria-selected', String(opt.value === select.value));
-  btn.dataset.find = fold(name);
+  btn.dataset.find = searchTermsFor(name);
+  btn.dataset.findName = fold(name);
   btn.dataset.name = name;
   btn.dataset.idx = String(opt.index);
   btn.dataset.grupo = opt.dataset.grupo || '';

@@ -72,12 +72,17 @@ function filterEntries(ui, q) {
     const grupo = btn.dataset.grupo || '';
     const groupOk = !ui.findGrupo || (ui.findGrupo === FILTRO_HOY ? btn.dataset.hoy === '1' : grupo === ui.findGrupo);
     const find = btn.dataset.find || '';
+    const findName = btn.dataset.findName || find;
     const ok = groupOk && (!q || find.includes(q));
     const entry = entryOf(btn);
     entry.hidden = !ok;
     btn.classList.remove('is-first');
     paintName(btn, ok ? q : '');
-    return { entry, btn, ok, idx: Number(btn.dataset.idx), score: q && ok ? matchScore(find, q) : 0 };
+    let score = 0;
+    if (q && ok) {
+      score = findName.includes(q) ? matchScore(findName, q) : matchScore(find, q) + 10;
+    }
+    return { entry, btn, ok, idx: Number(btn.dataset.idx), score };
   });
 }
 

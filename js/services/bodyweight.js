@@ -5,11 +5,18 @@
  * estima donde se levanta el cuerpo entero y hay peso corporal registrado. */
 
 /* Del catálogo, los que se hacen con el cuerpo. Los del atleta lo marcan con `corporal`. */
-const CATALOG_BODYWEIGHT = new Set(['Flexiones', 'Dominadas', 'Fondos', 'Plancha']);
+const CATALOG_BODYWEIGHT = new Set([
+  'Flexiones', 'Flexiones diamante', 'Flexiones inclinadas', 'Flexiones declinadas', 'Flexiones abiertas',
+  'Flexiones en pica',
+  'Dominadas', 'Dominadas supinas', 'Dominadas australianas',
+  'Fondos', 'Fondos en banco',
+  'Sentadilla libre', 'Puente de glúteo',
+  'Plancha', 'Plancha lateral', 'Elevación de piernas colgado', 'Abdominales en bicicleta', 'Rueda abdominal', 'Crunch abdominal',
+]);
 
 /* Parte del peso corporal que se levanta. Solo donde sube el cuerpo entero: ahí la estimación es
- * fiable. En flexiones depende mucho de la postura y no se estima. */
-const BODY_FRACTION = { Dominadas: 1, Fondos: 1 };
+ * fiable. En flexiones o variantes apoyadas depende mucho de la postura y no se estima. */
+const BODY_FRACTION = { Dominadas: 1, 'Dominadas supinas': 1, Fondos: 1 };
 
 const nombreDe = (ex) => String(ex?.nombre || '').trim();
 

@@ -9,6 +9,7 @@ import { bestWorkingSet, habitualFrom, isBelowHabitual, carriesMore } from './ha
 import { isBodyweight, loadWords } from './bodyweight.js';
 import { asMeasured, amountWords, holdPhrase } from './timed.js';
 import { muscleAnatomy, muscleFocus } from './anatomy.js';
+import { canonicalsForAlias } from './exercise-aliases.js';
 
 export { isCatalogExercise, muscleAnatomy, muscleFocus };
 
@@ -111,6 +112,12 @@ export function matchExercise(spoken, exercises) {
   const byWords = matchByWords(q, list);
   if (byWords.length === 1) return { status: 'one', exercise: byWords[0] };
   if (byWords.length > 1) return { status: 'many', exercises: byWords };
+  const aliasTargets = new Set(canonicalsForAlias(spoken).map(foldName));
+  if (aliasTargets.size) {
+    const byAlias = list.filter((e) => aliasTargets.has(foldName(e.nombre)));
+    if (byAlias.length === 1) return { status: 'one', exercise: byAlias[0] };
+    if (byAlias.length > 1) return { status: 'many', exercises: byAlias };
+  }
   return { status: 'none' };
 }
 

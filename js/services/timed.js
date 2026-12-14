@@ -6,7 +6,7 @@
 import { formatCountdown } from '../utils/dates.js';
 
 /* Del catálogo, los que se miden en tiempo. Los del atleta lo marcan con `medida: 'tiempo'`. */
-const CATALOG_TIMED = new Set(['Plancha']);
+const CATALOG_TIMED = new Set(['Plancha', 'Plancha lateral']);
 
 export const TIME_STEP_S = 5;
 export const MAX_SEGUNDOS = 3600;
