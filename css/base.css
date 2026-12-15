@@ -160,6 +160,9 @@ button, input, select {
 .view {
   animation: enter var(--dur-view) var(--ease-out);
 }
+.view.view--vt {
+  animation: none;
+}
 
 @keyframes enter {
   from {

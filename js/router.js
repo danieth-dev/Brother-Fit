@@ -81,8 +81,8 @@ export async function renderRoute() {
     return;
   }
 
-  // Evita doble fade (CSS .view + ::view-transition-new) durante la transición nativa.
-  section.classList.remove('view');
+  // Evita doble fade (CSS .view + ::view-transition-new) sin quitar la clase estructural .view.
+  section.classList.add('view--vt');
   try {
     const vt = document.startViewTransition(applySwap);
     vt.finished.finally(() => {

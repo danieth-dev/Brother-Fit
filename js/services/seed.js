@@ -1,4 +1,4 @@
-/* Catálogo base (75 ejercicios): gimnasio (máquinas, poleas, barras, mancuernas) y casa/calistenia.
+/* Catálogo base (81 ejercicios): gimnasio (máquinas, poleas, barras, mancuernas) y casa/calistenia.
  * En cada arranque se añaden los que falten; un nombre ya existente nunca se pisa ni se duplica. */
 import { db } from '../db.js';
 import { addExercise } from './workouts.js';
@@ -20,12 +20,18 @@ export const BASE = [
   ['Flexiones declinadas', 'Pecho'],
   ['Flexiones abiertas', 'Pecho'],
 
-  // Espalda (11)
+  // Espalda (17)
   ['Dominadas', 'Espalda'],
   ['Dominadas supinas', 'Espalda'],
   ['Dominadas australianas', 'Espalda'],
   ['Remo con barra', 'Espalda'],
   ['Jalón al pecho', 'Espalda'],
+  ['Jalón al pecho agarre abierto', 'Espalda'],
+  ['Jalón al pecho agarre cerrado', 'Espalda'],
+  ['Jalón al pecho agarre neutro', 'Espalda'],
+  ['Jalón al pecho agarre supino', 'Espalda'],
+  ['Jalón unilateral en polea', 'Espalda'],
+  ['Jalón en máquina', 'Espalda'],
   ['Remo en polea baja', 'Espalda'],
   ['Remo en máquina', 'Espalda'],
   ['Remo unilateral', 'Espalda'],
