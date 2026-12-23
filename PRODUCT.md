@@ -44,7 +44,7 @@ A diferencia de las aplicaciones de fitness convencionales (que exigen cuentas e
 
 ## Brand Commitments
 
-- **Identidad:** "Bía" — Energía deportiva de alto rendimiento, disciplina, potencia y precisión.
+- **Identidad:** «Bía» — *Entrena. Come. Descansa. Disfruta.* Inspirada en la personificación griega de la fuerza y la energía, orientada a un estilo de vida basado en 4 pilares (entrenamiento, nutrición, descanso y calma sin estrés). La versión 1.0 para Google Play (`com.danieth.bia`) se enfoca honestamente en lo que ya mide hoy (entrenamiento, progreso, anatomía, creatina y comidas), con IA totalmente opcional (clave propia).
 - **Paleta visual vinculante:** Negro carbón profundo y Amarillo eléctrico de alta energía (*Black & Electric Yellow*), evocando el equipamiento de fuerza profesional, discos de calibración y estética de alto impacto.
 - **Tono de voz:** Directo, conciso, motivador y claro. Sin rodeos ni jerga publicitaria superflua.
 

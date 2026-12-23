@@ -12,18 +12,12 @@ Bía es una PWA local-first que apunta a **Google Play Store** para usuarios ext
 
 ---
 
-## 1. Decisión de empaquetado: TWA vs. Capacitor
+## 1. Decisión de empaquetado tomada: Capacitor (`com.danieth.bia`)
 
-Antes de improvisar soluciones frágiles en web pura, evalúa las señales de `AGENTS.md`:
-
-- **TWA (Trusted Web Activity / Bubblewrap):** suficiente si Bía se publica tal cual (registro, creatina, comidas, voz, mapa anatómico) sin nuevas capacidades nativas bloqueantes.
-  - Requiere `/.well-known/assetlinks.json` publicado en el dominio HTTPS con la huella SHA-256 de firma de Play App Signing (añadir `.well-known/` a `.github/workflows/deploy.yml`).
-  - Requiere que `manifest.webmanifest` cumpla todos los criterios instalables de PWA (start_url, scope, display standalone, iconos `192`, `512` y `maskable-512`).
-- **Activar Capacitor (sobre el HTML/CSS/JS actual, sin reescribir la UI):** obligatorio en cuanto el lanzamiento necesite alguna de estas capacidades nativas confiables en Android:
-  - Temporizador de descanso persistente en segundo plano / notificación en pantalla de bloqueo.
-  - Google Play Billing (si se ofrece suscripción o plan con IA gestionada).
-  - Health Connect (peso corporal, sesiones).
-  - Háptica nativa, widgets o gestión fina de permisos del sistema.
+- **Cuenta Play Console:** personal (**Danieth**) → requiere **Prueba Cerrada con mínimo 12 testers durante 14 días continuos** antes de Producción.
+- **Identificador de paquete definitivo:** `com.danieth.bia` (irreversible tras el primer `.aab`).
+- **Empaquetado elegido:** **Capacitor** sobre el HTML/CSS/JS actual (sin reescribir la UI), para cumplir el gancho estrella del gimnasio (temporizador de descanso que avisa con pantalla bloqueada + recordatorios de agua reales con `@capacitor/local-notifications`), manejar el botón «Atrás» con `@capacitor/app` y tener offline embebido sin depender de `/.well-known/assetlinks.json` en GitHub Pages.
+- **Fase 1 (completada en `v250`):** eslogan oficial, UX BYOK opcional con salida «Seguir sin IA» y aviso no médico, registro manual de comidas como acción principal sin clave IA, Ajustes limpio en app instalada y política de privacidad actualizada con CSV.
 
 ---
 

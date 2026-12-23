@@ -20,42 +20,55 @@ function markup(config, provider, model) {
   const modelBtn = ({ id, label }) =>
     `<button type="button" class="agent-model-btn ${model === id ? 'is-active' : ''}" data-model="${id}">${label}</button>`;
   return `
-    <header class="page-head">
-      <h1>Bía · Voz en vivo</h1>
-      <p>Compañera técnica por voz. Elige tu motor de inteligencia artificial.</p>
-    </header>
-
-    <div class="agent-key-card">
-      <div class="agent-provider-tabs">
-        ${tab('gemini', 'Google Gemini (Recomendado)')}
-        ${tab('openai', 'OpenAI Realtime')}
-      </div>
-
-      <div id="section-prompt-gemini" ${provider === 'gemini' ? '' : 'hidden'}>
-        <p class="agent-key-desc">
-          Conexión de Google con voz <b>Aoede</b> (cálida y motivadora). Rápida y con uso gratuito para el día a día.
-        </p>
-        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="btn btn-block" id="btn-get-gemini-key">
-          ${icons.bolt({ size: 18 })} Obtener clave gratis en Google AI Studio
+    <div class="agent-setup-wrap">
+      <header class="agent-setup-head">
+        <a class="agent-back-btn" href="#/workout" aria-label="Volver a Entreno">
+          ${icons.chevronLeft({ size: 24 })}
         </a>
-        ${keyField({ id: 'agent-gemini-input', label: 'Clave de Gemini (AIza...)', value: config.geminiKey, placeholder: 'AIza...' })}
-      </div>
+        <div>
+          <h1 class="agent-setup-title">Bía · Asistente IA</h1>
+          <p class="agent-setup-sub">Opcional · usa tu propia clave de IA. Entreno, progreso, anatomía, creatina y comidas manuales funcionan completos sin configurar nada aquí.</p>
+        </div>
+      </header>
 
-      <div id="section-prompt-openai" ${provider === 'openai' ? '' : 'hidden'}>
-        <p class="agent-key-desc">
-          Voz <b>Coral</b>: cálida, segura y natural. Necesita una cuenta de OpenAI con saldo.
-        </p>
-        <p class="agent-key-label">Modelo de voz:</p>
-        <div class="agent-model-select">${OPENAI_VOICE_MODELS.map(modelBtn).join('')}</div>
-        <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" class="btn btn-block" id="btn-get-openai-key">
-          ${icons.bolt({ size: 18 })} Obtener clave en OpenAI Platform
+      <div class="agent-key-card">
+        <div class="agent-provider-tabs">
+          ${tab('gemini', 'Google Gemini')}
+          ${tab('openai', 'OpenAI Realtime')}
+        </div>
+
+        <div id="section-prompt-gemini" ${provider === 'gemini' ? '' : 'hidden'}>
+          <p class="agent-key-desc">
+            Conexión directa con tu clave de Google AI Studio (voz <b>Aoede</b>). Tu clave se guarda solo en este teléfono.
+          </p>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-block" id="btn-get-gemini-key">
+            ${icons.bolt({ size: 18 })} Abrir Google AI Studio
+          </a>
+          ${keyField({ id: 'agent-gemini-input', label: 'Clave de Gemini (AIza...)', value: config.geminiKey, placeholder: 'AIza...' })}
+        </div>
+
+        <div id="section-prompt-openai" ${provider === 'openai' ? '' : 'hidden'}>
+          <p class="agent-key-desc">
+            Voz <b>Coral</b>: cálida, segura y natural. Conexión directa con tu propia clave de OpenAI.
+          </p>
+          <p class="agent-key-label">Modelo de voz:</p>
+          <div class="agent-model-select">${OPENAI_VOICE_MODELS.map(modelBtn).join('')}</div>
+          <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" class="btn btn-block" id="btn-get-openai-key">
+            ${icons.bolt({ size: 18 })} Abrir OpenAI Platform
+          </a>
+          ${keyField({ id: 'agent-openai-input', label: 'Clave de OpenAI (sk-...)', value: config.openaiKey, placeholder: 'sk-...' })}
+        </div>
+
+        <button class="btn btn-primary btn-block agent-key-save" id="btn-save-key" type="button">
+          Guardar y conectar en vivo
+        </button>
+        <a class="btn btn-quiet btn-block agent-key-skip" href="#/workout">
+          Seguir sin IA
         </a>
-        ${keyField({ id: 'agent-openai-input', label: 'Clave de OpenAI (sk-...)', value: config.openaiKey, placeholder: 'sk-...' })}
+        <p class="agent-key-note">
+          Bía ofrece orientación general de entrenamiento y nutrición; no sustituye consejo médico. Puedes ocultar este módulo en <a href="#/settings">Ajustes › Módulos</a>.
+        </p>
       </div>
-
-      <button class="btn btn-primary btn-block agent-key-save" id="btn-save-key" type="button">
-        Guardar y conectar en vivo
-      </button>
     </div>`;
 }
 

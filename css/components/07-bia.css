@@ -138,8 +138,36 @@ body.in-agent-view #app .view {
 }
 
 /* API Key Setup Card */
+.agent-setup-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 18px calc(env(safe-area-inset-bottom, 0px) + 28px);
+}
+.agent-setup-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.agent-setup-title {
+  margin: 4px 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  font-synthesis: none;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.agent-setup-sub {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  line-height: 1.45;
+}
 .agent-key-card {
-  padding: 24px;
+  padding: 20px;
   border-radius: var(--r-lg);
   background: var(--surface);
   border: 1px solid var(--line);
@@ -154,6 +182,21 @@ body.in-agent-view #app .view {
 .agent-key-field,
 .agent-key-save {
   margin-top: 16px;
+}
+.agent-key-skip {
+  margin-top: 10px;
+}
+.agent-key-note {
+  margin: 14px 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+.agent-key-note a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
 }
 .agent-key-label {
   margin: 0 0 6px;

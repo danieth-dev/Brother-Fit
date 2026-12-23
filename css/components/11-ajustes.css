@@ -356,4 +356,21 @@
 .settings-btn-danger:hover {
   background: var(--red-dim);
 }
+.settings-about {
+  margin-top: 8px;
+  padding: 4px 8px 12px;
+  text-align: center;
+}
+.settings-about-brand {
+  margin: 0 0 4px;
+  font-size: var(--fs-xs-plus);
+  font-weight: 600;
+  color: var(--muted);
+}
+.settings-about-note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-dim);
+}
 

@@ -34,7 +34,7 @@ function formatRelativeBackup(ts) {
   if (days <= 0) {
     return {
       text: 'Último respaldo: hoy',
-      sub: `${fullDate} · Tu navegador no borrará los datos solo`,
+      sub: `${fullDate} · Tus datos se guardan solo en este teléfono`,
       isOld: false,
       hasBackup: true,
     };
@@ -42,14 +42,14 @@ function formatRelativeBackup(ts) {
   if (days === 1) {
     return {
       text: 'Último respaldo: ayer',
-      sub: `${fullDate} · Tu navegador no borrará los datos solo`,
+      sub: `${fullDate} · Tus datos se guardan solo en este teléfono`,
       isOld: false,
       hasBackup: true,
     };
   }
   return {
     text: `Último respaldo: hace ${days} días`,
-    sub: `${fullDate} · Tu navegador no borrará los datos solo`,
+    sub: `${fullDate} · Tus datos se guardan solo en este teléfono`,
     isOld: days >= 7,
     hasBackup: true,
   };
@@ -79,6 +79,9 @@ export async function render(el) {
   const modCreatina = isModuleOn('modCreatina');
   const modComidas = isModuleOn('modComidas');
   const modBia = isModuleOn('modBia');
+  const isInstalledApp = Boolean(window.Capacitor?.isNativePlatform?.())
+    || window.matchMedia?.('(display-mode: standalone)').matches
+    || window.navigator.standalone === true;
 
   el.innerHTML = `
     <header class="settings-head">
@@ -153,7 +156,7 @@ export async function render(el) {
           <div class="settings-row settings-row--static">
             <div class="settings-row-main">
               <span class="settings-row-label">Pantalla encendida al entrenar</span>
-              <span class="settings-row-sub">${wakeOk ? 'Evita que el teléfono se bloquee con un entreno abierto' : 'Tu navegador no permite mantener la pantalla encendida'}</span>
+              <span class="settings-row-sub">${wakeOk ? 'Evita que el teléfono se bloquee con un entreno abierto' : 'Este dispositivo no permite mantener la pantalla encendida'}</span>
             </div>
             <button
               type="button"
@@ -297,8 +300,8 @@ export async function render(el) {
 
           <button class="settings-row" type="button" id="btn-open-connection">
             <div class="settings-row-main">
-              <span class="settings-row-label">Conexión</span>
-              <span class="settings-row-sub">API key, proveedor y voz del asistente</span>
+              <span class="settings-row-label">Conexión (IA opcional)</span>
+              <span class="settings-row-sub">Tu clave de Gemini u OpenAI, proveedor y voz</span>
             </div>
             <div class="settings-row-val">
               ${icons.chevronRight({ size: 18 })}
@@ -355,9 +358,9 @@ export async function render(el) {
         </div>
       </section>
 
-      <!-- PWA Install Prompt si está disponible -->
+      <!-- PWA Install Prompt: solo en navegador, nunca cuando ya corre instalada -->
       ${
-        state.installPrompt
+        state.installPrompt && !isInstalledApp
           ? `
         <section class="settings-section">
           <h2 class="settings-section-title">Aplicación</h2>
@@ -426,6 +429,11 @@ export async function render(el) {
           </button>
         </div>
       </section>
+
+      <footer class="settings-about">
+        <p class="settings-about-brand">Bía · ${esc(APP_INFO.slogan)}</p>
+        <p class="settings-about-note">Orientación general de entrenamiento y nutrición; no sustituye consejo médico.</p>
+      </footer>
     </div>
   `;
 
@@ -472,7 +480,7 @@ export async function render(el) {
       if (perm === 'denied') {
         toast('El teléfono bloqueó las notificaciones. Actívalas en ajustes del sistema.');
       } else if (perm === 'unsupported') {
-        toast('Este navegador no soporta notificaciones locales.');
+        toast('Este dispositivo no admite notificaciones locales.');
       } else {
         await resumeWaterReminders();
         toast('Recordatorios de agua activados');

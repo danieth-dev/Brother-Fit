@@ -2,8 +2,9 @@ import { creatineSummary, toggleTodayIntake, DOSE_G } from '../services/creatine
 import { getActiveWorkout, startWorkout, startWorkoutFromTemplate, getActivePlan, listWorkoutSummaries, weekStats, muscleName, getWorkoutDetail } from '../services/workouts.js';
 import { currentPlanSession, sessionTotalSets } from '../services/templates.js';
 import { todayMealsSummary } from '../services/meals.js';
+import { getAgentConfig } from '../services/bia/config.js';
 import { isModuleOn } from '../store.js';
-import { triggerPhotoPicker } from '../utils/meal-scanner.js';
+import { triggerPhotoPicker, openMealResultSheet } from '../utils/meal-scanner.js';
 import { scheduleAfterCreatine, cancelWaterReminders } from '../services/water-reminders.js';
 import { delegate, toast, esc, fmtNum, go } from '../utils/dom.js';
 import { formatLong, formatMedium, todayISO, startOfWeekISO, addDays, formatDuration } from '../utils/dates.js';
@@ -73,14 +74,16 @@ function startHomeTicker(el, active) {
 export async function render(el) {
   const showCreatine = isModuleOn('modCreatina');
   const showMeals = isModuleOn('modComidas');
-  const [cr, active, plan, recent, week, food] = await Promise.all([
+  const [cr, active, plan, recent, week, food, aiCfg] = await Promise.all([
     showCreatine ? creatineSummary() : Promise.resolve(null),
     getActiveWorkout(),
     getActivePlan(),
     listWorkoutSummaries(3),
     weekStats(),
     showMeals ? todayMealsSummary(todayISO()) : Promise.resolve(null),
+    showMeals ? getAgentConfig().catch(() => null) : Promise.resolve(null),
   ]);
+  const hasAiKey = Boolean(aiCfg?.geminiKey || aiCfg?.openaiKey);
   const planCur = !active ? currentPlanSession(plan) : null;
   const activeDetail = active ? await getWorkoutDetail(active.id) : null;
   const activeSetsCount = activeDetail?.totalSets || 0;
@@ -175,9 +178,9 @@ export async function render(el) {
           </div>
         </div>
       </div>
-      <button type="button" class="home-food-scan-btn" data-action="scan-meal">
-        ${icons.camera({ size: 20 })}
-        Escanear comida
+      <button type="button" class="home-food-scan-btn" data-action="${hasAiKey ? 'scan-meal' : 'add-meal-manual'}">
+        ${hasAiKey ? icons.camera({ size: 20 }) : icons.plus({ size: 20 })}
+        ${hasAiKey ? 'Escanear comida' : 'Registrar comida'}
       </button>
     </div>
     ` : ''}
@@ -265,6 +268,12 @@ export async function render(el) {
     },
     'scan-meal': () => {
       triggerPhotoPicker({
+        onSaved: () => render(el),
+      });
+    },
+    'add-meal-manual': () => {
+      openMealResultSheet({
+        manualMode: true,
         onSaved: () => render(el),
       });
     },

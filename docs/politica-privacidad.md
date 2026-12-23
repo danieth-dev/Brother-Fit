@@ -1,6 +1,6 @@
 # Política de privacidad de Bía
 
-**Última actualización:** 13 de diciembre de 2026
+**Última actualización:** 23 de diciembre de 2026
 **Responsable:** Danieth, Venezuela
 **Contacto:** danieth.contact@gmail.com
 **Dirección pública:** https://danieth-dev.github.io/Brother-Fit/privacidad.html
@@ -34,7 +34,7 @@ Todo vive en el almacenamiento local del navegador de la app (`IndexedDB` y `loc
 | --- | --- | --- |
 | Micrófono | Al hablar con Bía | Escuchar lo que dices. No se graba ni se guarda audio en el teléfono. |
 | Fotos o cámara | Al escanear una comida | Elegir o tomar la foto del plato. La foto se reduce en el teléfono, se envía para el análisis y se descarta de inmediato. |
-| Notificaciones | Si activas los recordatorios de agua | Avisos locales tras la creatina. No hay notificaciones enviadas desde un servidor. |
+| Notificaciones | Si activas recordatorios de agua o alertas locales de descanso | Avisos locales tras la creatina o al terminar un descanso. No hay notificaciones enviadas desde un servidor. |
 
 ## 4. Qué se envía fuera del teléfono y a quién
 
@@ -57,9 +57,11 @@ Al analizar una comida, si el proveedor elegido falla y también guardaste una c
 
 Tu clave de API se guarda únicamente en tu teléfono y nunca se incluye en los archivos de respaldo.
 
-## 5. Respaldos
+## 5. Respaldos y exportación/importación CSV
 
-Si exportas un respaldo, la app genera un archivo JSON con tus datos locales (sin tus claves de IA) y tú decides dónde guardarlo o compartirlo (por ejemplo, tu correo o tu nube personal). A partir de ese momento, ese archivo queda bajo las condiciones del servicio donde lo almacenes.
+- Si exportas un respaldo, la app genera un archivo JSON con tus datos locales (sin tus claves de IA) y tú decides dónde guardarlo o compartirlo (por ejemplo, tu correo o tu nube personal).
+- También puedes exportar tus entrenamientos a un archivo CSV o importar un CSV exportado desde Strong, Hevy, FitNotes o Bía. La lectura e importación ocurren **100 % en tu teléfono**, sin subir el archivo a ningún servidor.
+- A partir del momento en que guardas o compartes un archivo exportado fuera de la app, queda bajo las condiciones del servicio donde lo almacenes.
 
 ## 6. Reportes de respuestas de Bía
 
@@ -90,7 +92,7 @@ Si cambia lo que Bía guarda, los permisos que solicita o la forma en que se con
 
 ## Anexo para Play Console — «Seguridad de los datos» (modelo actual sin servidor)
 
-Referencia directa para rellenar el formulario de Data Safety en Google Play Console para la versión actual (`v241`, clave BYOK del atleta).
+Referencia directa para rellenar el formulario de Data Safety en Google Play Console para la versión actual (`v250`, clave BYOK opcional del atleta, `com.danieth.bia`).
 
 | Tipo de dato (Play) | ¿Se recopila? | ¿Se comparte? | Notas |
 | --- | --- | --- | --- |

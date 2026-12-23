@@ -3,6 +3,7 @@
  * escáner IA por foto, integración con Bía y edición por comida. */
 
 import { todayMealsSummary, getMealById } from '../services/meals.js';
+import { getAgentConfig } from '../services/bia/config.js';
 import { calculateTargetsForGoal } from '../services/nutrition.js';
 import { latestWeight } from '../services/body.js';
 import { triggerPhotoPicker, openMealResultSheet } from '../utils/meal-scanner.js';
@@ -35,10 +36,12 @@ function largeCalorieRingSvg(kcal, targetKcal) {
 }
 
 export async function render(el) {
-  const [summary, lastW] = await Promise.all([
+  const [summary, lastW, aiCfg] = await Promise.all([
     todayMealsSummary(todayISO()),
     latestWeight().catch(() => null),
+    getAgentConfig().catch(() => null),
   ]);
+  const hasAiKey = Boolean(aiCfg?.geminiKey || aiCfg?.openaiKey);
   const pesoActualKg = lastW?.peso || null;
   const { meals, totals, targets, pct, remainingKcal, surplusKcal } = summary;
   const objText = OBJETIVO_LABELS[targets.objetivo] || OBJETIVO_LABELS.mantener;
@@ -136,7 +139,8 @@ export async function render(el) {
         </div>
       </div>
 
-      <!-- Botones de Acción -->
+      <!-- Botones de Acción (sin clave IA, el registro manual es la acción principal) -->
+      ${hasAiKey ? `
       <button type="button" class="meals-scan-primary-btn" data-action="scan-photo">
         ${icons.camera({ size: 24 })}
         Escanear comida
@@ -154,6 +158,25 @@ export async function render(el) {
           Añadir a mano
         </button>
       </div>
+      ` : `
+      <button type="button" class="meals-scan-primary-btn" data-action="add-manual">
+        ${icons.plus({ size: 24 })}
+        Añadir comida
+      </button>
+
+      <div class="meals-secondary-actions${isModuleOn('modBia') ? '' : ' meals-secondary-actions--single'}">
+        <button type="button" class="meals-sec-btn" data-action="scan-photo">
+          ${icons.camera({ size: 20 })}
+          Foto con IA
+        </button>
+        ${isModuleOn('modBia') ? `
+        <button type="button" class="meals-sec-btn" data-action="ask-fit">
+          ${icons.message({ size: 20 })}
+          Asistente Bía
+        </button>
+        ` : ''}
+      </div>
+      `}
 
       <!-- Lista de Comidas del Día -->
       <section>

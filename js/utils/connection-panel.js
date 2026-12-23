@@ -61,7 +61,7 @@ function providerSection(config, provider, model) {
       <div class="agent-rec-card conn-panel" id="conn-panel-gemini" ${provider === 'gemini' ? '' : 'hidden'}>
         <div>
           <span class="conn-panel-title">Gemini Live</span>
-          <span class="conn-panel-sub">Voz: <b class="conn-voice">Aoede</b> (cálida, motivadora y clara) · Uso gratuito</span>
+          <span class="conn-panel-sub">Voz: <b class="conn-voice">Aoede</b> · Conexión directa con tu clave</span>
         </div>
         ${keyField('conn-gemini-input', 'Clave de Google AI Studio', config.geminiKey, 'AIza...')}
         <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="conn-key-link">
@@ -102,7 +102,7 @@ export async function showConnectionPanel(agent, { onChange } = {}) {
   let model = config.openaiModel || OPENAI_VOICE_MODELS[0].id;
   const { sheet, close } = openAgentSheet({
     title: 'Conexión y clave',
-    subtitle: 'Voz en tiempo real con Gemini u OpenAI.',
+    subtitle: 'Opcional · conecta tu propia clave de Gemini u OpenAI (se guarda solo en este teléfono).',
     body: statusSection(agent) + providerSection(config, provider, model) + FOOTER,
   });
 
