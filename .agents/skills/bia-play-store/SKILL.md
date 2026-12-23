@@ -18,6 +18,8 @@ Bía es una PWA local-first que apunta a **Google Play Store** para usuarios ext
 - **Identificador de paquete definitivo:** `com.danieth.bia` (irreversible tras el primer `.aab`).
 - **Empaquetado elegido:** **Capacitor** sobre el HTML/CSS/JS actual (sin reescribir la UI), para cumplir el gancho estrella del gimnasio (temporizador de descanso que avisa con pantalla bloqueada + recordatorios de agua reales con `@capacitor/local-notifications`), manejar el botón «Atrás» con `@capacitor/app` y tener offline embebido sin depender de `/.well-known/assetlinks.json` en GitHub Pages.
 - **Fase 1 (completada en `v250`):** eslogan oficial, UX BYOK opcional con salida «Seguir sin IA» y aviso no médico, registro manual de comidas como acción principal sin clave IA, Ajustes limpio en app instalada y política de privacidad actualizada con CSV.
+- **Fase 2 (completada en `v251`):** proyecto `android/` generado con Capacitor (`com.danieth.bia`), `scripts/prepare-web.mjs`, `js/utils/native.js` (notificaciones locales reales de descanso con pantalla bloqueada y agua, botón «Atrás» cerrando hojas abiertas), `AndroidManifest.xml` con permisos mínimos sin `USE_EXACT_ALARM`, fondo OLED `#0A0A0A` e íconos adaptativos + splash propios de Bía.
+- **Fase 3 (siguiente):** configurar Android SDK/Studio, compilar `.aab` firmado, validar en dispositivo/emulador con `android-cli`, preparar capturas + gráfico `1024×500` y subir a Prueba Cerrada (12 testers / 14 días).
 
 ---
 

@@ -8,6 +8,7 @@ import { watchCalendars } from './utils/calendar.js';
 import { watchTimes } from './utils/time-sheet.js';
 import { watchSegs } from './utils/seg-swipe.js';
 import { initRestPill } from './utils/rest-pill.js';
+import { initNativeBridge, isNativeApp } from './utils/native.js';
 import { resumeWaterReminders } from './services/water-reminders.js';
 
 /* Pulsación larga: el navegador muestra menú de vínculo/compartir. En Bía no debe salir nunca. */
@@ -103,6 +104,7 @@ async function boot() {
     watchTimes(document.getElementById('app'));
     watchSegs(document.getElementById('app'));
     await initRestPill();
+    await initNativeBridge();
   } catch (err) {
     console.error(err);
     document.getElementById('app').innerHTML =
@@ -115,12 +117,13 @@ async function boot() {
   // Pide almacenamiento persistente para que el navegador no borre los datos por falta de espacio.
   navigator.storage?.persist?.();
 
-  if ('serviceWorker' in navigator) {
+  const native = isNativeApp();
+  if (!native && 'serviceWorker' in navigator) {
     const hadController = Boolean(navigator.serviceWorker.controller);
     let reloading = false;
     navigator.serviceWorker.register('./sw.js').then((reg) => {
       reg.update();
-      resumeWaterReminders();
+      resumeWaterReminders({ native: false });
     }).catch((e) => console.warn('SW no registrado:', e));
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadController || reloading) return;
@@ -128,11 +131,11 @@ async function boot() {
       window.location.reload();
     });
   } else {
-    resumeWaterReminders();
+    resumeWaterReminders({ native });
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') resumeWaterReminders();
+    if (document.visibilityState === 'visible') resumeWaterReminders({ native });
   });
 }
 

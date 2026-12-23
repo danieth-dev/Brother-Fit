@@ -65,6 +65,18 @@ Necesitas HTTPS. Las opciones gratuitas más simples:
 Después, en Android abre la URL con **Chrome**, menú ⋮ → **Instalar aplicación** (o el botón en *Ajustes* de la app).
 Quedará en la pantalla de inicio, a pantalla completa y funcionando sin internet.
 
+## Empaquetar para Android / Google Play (Capacitor)
+
+El paquete de Play Store es `com.danieth.bia` (`capacitor.config.json` y carpeta `android/`). La PWA sigue corriendo sin paso de compilación; para sincronizar los archivos web dentro del proyecto Android:
+
+```
+npm install
+npm run cap:sync
+npm run cap:open
+```
+
+`cap:sync` copia únicamente los archivos de la app web a `www/` (`scripts/prepare-web.mjs`) y actualiza `android/`. Desde Android Studio o Gradle se genera el `.aab` firmado para Play Console.
+
 ## Actualizar la app
 
 Edita los archivos y súbelos de nuevo. El service worker va a la red primero: con conexión sirve lo publicado

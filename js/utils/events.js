@@ -11,6 +11,8 @@ export const EVENTS = {
   SET_LOGGED: 'set-logged',
   /** detail: { restEnd, start } — el descanso empezó, cambió o se apagó (restEnd 0). */
   REST_CHANGED: 'rest-changed',
+  /** detail: { items } — el plan de recordatorios locales de agua cambió o se canceló. */
+  WATER_CHANGED: 'water-changed',
 };
 
 export function emit(type, detail) {

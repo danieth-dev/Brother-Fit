@@ -16,6 +16,7 @@ import { showMemoriesPanel } from '../utils/memories-panel.js';
 import { showConnectionPanel } from '../utils/connection-panel.js';
 import { exportBackup, exportWorkoutsCsv } from '../utils/backup-export.js';
 import { syncWakeLock, wakeLockSupported } from '../utils/wake-lock.js';
+import { isNativeApp, getNativeNotifyPermission, requestNativeNotifyPermission } from '../utils/native.js';
 import { APP_INFO } from '../app-info.js';
 
 function formatRelativeBackup(ts) {
@@ -72,14 +73,17 @@ export async function render(el) {
   const activeModeText = modeTextMap[s.modo] || 'Oscuro';
 
   // Notificaciones, pantalla encendida y módulos visibles
-  const notifState = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+  const native = isNativeApp();
+  const notifState = native
+    ? await getNativeNotifyPermission()
+    : (typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
   const waterActive = s.aguaRecordatorios !== false;
   const wakeActive = s.pantallaEncendida !== false;
   const wakeOk = wakeLockSupported();
   const modCreatina = isModuleOn('modCreatina');
   const modComidas = isModuleOn('modComidas');
   const modBia = isModuleOn('modBia');
-  const isInstalledApp = Boolean(window.Capacitor?.isNativePlatform?.())
+  const isInstalledApp = native
     || window.matchMedia?.('(display-mode: standalone)').matches
     || window.navigator.standalone === true;
 
@@ -476,13 +480,13 @@ export async function render(el) {
     const next = !waterActive;
     await saveSettings({ aguaRecordatorios: next });
     if (next) {
-      const perm = await ensureNotifyPermission();
+      const perm = native ? await requestNativeNotifyPermission() : await ensureNotifyPermission();
       if (perm === 'denied') {
         toast('El teléfono bloqueó las notificaciones. Actívalas en ajustes del sistema.');
       } else if (perm === 'unsupported') {
         toast('Este dispositivo no admite notificaciones locales.');
       } else {
-        await resumeWaterReminders();
+        await resumeWaterReminders({ native });
         toast('Recordatorios de agua activados');
       }
     } else {

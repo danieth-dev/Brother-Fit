@@ -2,7 +2,8 @@ import {
   creatineSummary, logIntake, toggleTodayIntake,
   clearIntakesOn, intakesForDate, DOSE_G, SATURATION_DAYS,
 } from '../services/creatine.js';
-import { scheduleAfterCreatine, cancelWaterReminders } from '../services/water-reminders.js';
+import { cancelWaterReminders } from '../services/water-reminders.js';
+import { scheduleWaterForToday } from '../utils/native.js';
 import { delegate, forms, toast, esc, num, fmtNum } from '../utils/dom.js';
 import { formatMonth, formatLong, formatShort, todayISO, toISO } from '../utils/dates.js';
 import { now } from '../utils/clock.js';
@@ -242,7 +243,7 @@ export async function render(el) {
     btn.disabled = true;
     const res = await toggleTodayIntake(g);
     if (res.taken) {
-      const water = await scheduleAfterCreatine(todayISO());
+      const water = await scheduleWaterForToday(todayISO());
       await render(el);
       toast('Creatina registrada');
       if (water.reason === 'denied') {
@@ -388,7 +389,7 @@ export async function render(el) {
         return;
       }
       await logIntake({ cantidad, fecha });
-      if (fecha === todayISO()) await scheduleAfterCreatine(fecha);
+      if (fecha === todayISO()) await scheduleWaterForToday(fecha);
       await render(el);
       toast('Creatina registrada');
     },

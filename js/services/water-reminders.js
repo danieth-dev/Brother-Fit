@@ -3,6 +3,7 @@ import { db } from '../db.js';
 import { state } from '../store.js';
 import { todayISO } from '../utils/dates.js';
 import { now } from '../utils/clock.js';
+import { emit, EVENTS } from '../utils/events.js';
 
 const META_KEY = 'waterReminders';
 const TAG = 'bf-agua';
@@ -139,17 +140,19 @@ export async function ensureNotifyPermission() {
   }
 }
 
-/** Tras registrar creatina de hoy. */
-export async function scheduleAfterCreatine(fecha = todayISO()) {
+/** Tras registrar creatina de hoy. En app nativa Capacitor, native: true salta la API web Notification. */
+export async function scheduleAfterCreatine(fecha = todayISO(), { native = false } = {}) {
   if (!enabled() || fecha !== todayISO()) return { ok: false, reason: 'off' };
-  if (!('Notification' in window)) return { ok: false, reason: 'unsupported' };
-
-  const perm = await ensureNotifyPermission();
-  if (perm !== 'granted') return { ok: false, reason: perm };
+  if (!native) {
+    if (!('Notification' in window)) return { ok: false, reason: 'unsupported' };
+    const perm = await ensureNotifyPermission();
+    if (perm !== 'granted') return { ok: false, reason: perm };
+  }
 
   const existing = await loadPlan();
   if (existing?.fecha === fecha && existing.items?.some((i) => !i.done)) {
-    armTimers(existing);
+    if (!native) armTimers(existing);
+    emit(EVENTS.WATER_CHANGED, { items: existing.items });
     return { ok: true, reason: 'already' };
   }
 
@@ -169,7 +172,8 @@ export async function scheduleAfterCreatine(fecha = todayISO()) {
 
   const plan = { fecha, items };
   await savePlan(plan);
-  armTimers(plan);
+  if (!native) armTimers(plan);
+  emit(EVENTS.WATER_CHANGED, { items: plan.items });
   return { ok: true, reason: 'scheduled', count: items.length };
 }
 
@@ -177,6 +181,7 @@ export async function scheduleAfterCreatine(fecha = todayISO()) {
 export async function cancelWaterReminders() {
   clearTimers();
   await savePlan(null);
+  emit(EVENTS.WATER_CHANGED, { items: [] });
   try {
     const reg = await swRegistration();
     const all = await reg?.getNotifications?.() || [];
@@ -187,17 +192,22 @@ export async function cancelWaterReminders() {
 }
 
 /** Al abrir la app: dispara vencidos y rearma pendientes. */
-export async function resumeWaterReminders() {
+export async function resumeWaterReminders({ native = false } = {}) {
   if (!enabled()) {
     clearTimers();
+    emit(EVENTS.WATER_CHANGED, { items: [] });
     return;
   }
   let plan = await loadPlan();
   if (!plan || plan.fecha !== todayISO()) {
     if (plan) await savePlan(null);
     clearTimers();
+    emit(EVENTS.WATER_CHANGED, { items: [] });
     return;
   }
-  plan = await fireDue(plan);
-  armTimers(plan);
+  if (!native) {
+    plan = await fireDue(plan);
+    armTimers(plan);
+  }
+  emit(EVENTS.WATER_CHANGED, { items: plan.items || [] });
 }

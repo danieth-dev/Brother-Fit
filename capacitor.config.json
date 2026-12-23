@@ -1,0 +1,13 @@
+{
+  "appId": "com.danieth.bia",
+  "appName": "Bía",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#FFE600"
+    }
+  }
+}

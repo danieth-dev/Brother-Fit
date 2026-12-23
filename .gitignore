@@ -3,8 +3,18 @@
 .agent/
 .vscode/
 node_modules/
+www/
 *.log
 test_live_tools.mjs
+
+# Firmas y claves locales de Android (nunca subir al repo)
+android/local.properties
+*.keystore
+*.jks
+android/app/release/
+android/app/build/
+android/.gradle/
+android/build/
 
 # Datos reales de prueba (no publicar)
 fixtures/

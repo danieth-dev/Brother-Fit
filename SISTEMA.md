@@ -2,7 +2,7 @@
 
 Documento vivo del producto. Describe cómo está armado, dónde vive cada dato y qué no se puede romper. Cuando cambie el comportamiento, el esquema, una pantalla o la forma de publicar, este archivo se actualiza en el mismo cambio.
 
-Última revisión: 23 de diciembre de 2026. Base de datos versión 3. Caché de la app `v250`.
+Última revisión: 23 de diciembre de 2026. Base de datos versión 3. Caché de la app `v251`.
 
 ## Qué es
 
@@ -86,7 +86,7 @@ flowchart TD
 7. Se observan `#app` para sustituir `<select>`, fechas y horas por hojas propias y para activar el arrastre de los `.seg`.
 8. El router pinta la ruta del hash.
 9. Se pide almacenamiento persistente para que el navegador no borre los datos por falta de espacio.
-10. Se registra `sw.js` y se reanudan los recordatorios de agua (también al volver la app a primer plano). Cuando un service worker nuevo toma el control, la página se recarga sola.
+10. Se inicializa el puente nativo opcional (`initNativeBridge()` en `js/utils/native.js`), que en Android/Capacitor conecta notificaciones locales de descanso y agua y el botón «Atrás». En web se registra `sw.js` (en app nativa Capacitor se omite porque los archivos ya van embebidos en el `.aab`) y se reanudan los recordatorios de agua (también al volver a primer plano). Cuando un service worker nuevo toma el control en web, la página se recarga sola.
 
 ## Pantallas
 
@@ -309,7 +309,7 @@ La isla de navegación sustituye una barra de borde a borde. El `viewport` permi
 
 Cada push a `main` dispara `.github/workflows/deploy.yml`. En GitHub, Settings → Pages tiene como fuente **GitHub Actions**: ese workflow es lo único que publica. Si se vuelve a «Deploy from a branch», GitHub publica además el repositorio entero sin pasar por las pruebas. Primero corre las pruebas de `tests/` con Node; si fallan, no se publica. Después copia solo la app a `_site/` (`index.html`, `manifest.webmanifest`, `sw.js`, `.nojekyll`, `css/`, `js/`, `fonts/`, `icons/`) y publica eso en GitHub Pages. No se publican los documentos, `rpe-test.html` ni las carpetas de agentes. Un archivo nuevo en la raíz se añade a esa lista; uno dentro de esas carpetas ya va incluido (y siempre se añade a `ASSETS` de `sw.js`).
 
-Para Play Store se eligió **Capacitor** sobre la PWA actual con `appId: "com.danieth.bia"` (cuenta personal Danieth), para ofrecer offline embebido sin depender de `assetlinks.json` y notificaciones locales reales de descanso con pantalla bloqueada y agua. La capa `android/` todavía está pendiente de inicializarse (Fase 2).
+Para Play Store se usa **Capacitor** sobre la PWA actual (`capacitor.config.json`, `appId: "com.danieth.bia"`, cuenta personal Danieth). `scripts/prepare-web.mjs` copia solo los archivos de la app web (idéntico a `deploy.yml`) a `www/` (ignorado en git) y `npm run cap:sync` los sincroniza en `android/` junto a los plugins `@capacitor/local-notifications` y `@capacitor/app`. `js/utils/native.js` usa `window.Capacitor?.Plugins` sin paso de compilación ni bundler, manteniendo intacta la PWA pura en GitHub Pages.
 
 `sw.js` va a la red primero y solo usa la copia local si no hay conexión. Al publicar se sube `VERSION`. Ese cambio de nombre de caché hace que el teléfono suelte la anterior. Para verlo: esperar a que Pages termine, cerrar la app desde las recientes y abrirla de nuevo. No se borran los datos del sitio para forzar la actualización: ahí están los entrenos.
 
@@ -357,11 +357,13 @@ Resuelto en la `v241`: política de privacidad definitiva para el modelo sin ser
 
 Resuelto en la `v250` (Fase 1 Play Store): `APP_INFO` incluye `appId: "com.danieth.bia"` y el eslogan oficial; la pantalla de clave de Bía (`key-setup.js`) tiene botón volver, scroll propio, «Seguir sin IA», aclaración BYOK opcional y aviso no médico; Inicio y Comidas priorizan el registro manual cuando no hay clave de IA; Ajustes oculta «Instalar» en modo app instalada/nativa y muestra pie de marca + aviso no médico; `docs/politica-privacidad.md` y `privacidad.html` incluyen exportación/importación CSV.
 
-Pendiente:
+Resuelto en la `v251` (Fase 2 Play Store): proyecto Android nativo inicializado con Capacitor (`com.danieth.bia`, `capacitor.config.json`, `scripts/prepare-web.mjs`, `android/`), puente nativo `js/utils/native.js` para notificaciones locales reales de descanso (pantalla bloqueada) y agua + botón «Atrás» cerrando hojas abiertas, permisos de `AndroidManifest.xml` alineados con la política de privacidad (sin `USE_EXACT_ALARM`), fondo WebView OLED `#0A0A0A` e íconos adaptativos + splash propios de Bía.
 
-- **Empaquetado Android con Capacitor (Fase 2):** inicializar Capacitor con `appId: "com.danieth.bia"`, generar `android/` y conectar notificaciones locales reales (descanso con pantalla bloqueada + agua), botón «Atrás» con hojas y permisos de micrófono/cámara.
+Pendiente (Fase 3 — Lanzamiento Play Console):
+
+- **Compilación y prueba en Android real:** instalar/configurar Android SDK (o Android Studio), compilar `.aab` firmado con Play App Signing y verificar en dispositivo/emulador (modo avión, descanso con pantalla bloqueada, botón Atrás, voz y cámara).
+- **Play Console y Prueba Cerrada:** cuenta personal exige prueba cerrada con mínimo 12 testers durante 14 días; completar Data Safety, Apps de salud, clasificación 16+, capturas, gráfico destacado (`1024×500`) y ficha honesta.
 - **Modelo de la IA a futuro:** la v1 sale sin servidor (clave BYOK opcional, 4A). Si más adelante se ofrece IA incluida con suscripción (4B), habrá que crear backend, cobro vía Play Billing y actualizar la política de privacidad.
-- **Play Console y Prueba Cerrada (Fase 3):** cuenta personal exige prueba cerrada con mínimo 12 testers durante 14 días; completar Data Safety, Apps de salud, clasificación 16+, capturas, gráfico destacado (`1024×500`) y ficha honesta.
 - Pruebas: la lógica pura y reglas de código tienen 135 pruebas en `tests/` (Node, corren en CI antes de publicar) y la de base de datos, 37 en `rpe-test.html` (navegador, a mano), incluidas la ida y vuelta del respaldo, el archivo dañado y borrar todo. Faltan pruebas automatizadas de interfaz.
 
 ## Mapa de archivos
@@ -448,10 +450,14 @@ Pendiente:
 | `js/utils/chart.js` | Gráfica SVG; opcionalmente una línea de referencia (`ref`) y el último punto hueco (`openLast`). |
 | `js/utils/anatomy-svg.js` | Geometría SVG (siluetas y zonas de vistas frontal, perfil y posterior) y etiquetas del mapa anatómico. |
 | `js/utils/anatomy-sheet.js` | Hoja inferior del mapa anatómico: interacción, encuadre unificado, zoom y giro. |
+| `js/utils/native.js` | Puente opcional para Capacitor (Android): notificaciones locales de descanso/agua y botón «Atrás». En web no hace nada. |
 | `js/utils/clock.js` | Reloj único. Las pruebas pueden adelantarlo. |
 | `js/utils/set-line.js` | Botones de esfuerzo en la serie ya hecha. |
+| `capacitor.config.json` | Configuración de Capacitor (`com.danieth.bia`, `webDir: "www"`, `androidScheme: "https"`). |
+| `scripts/prepare-web.mjs` | Copia solo los archivos de la app web a `www/` antes de `cap sync`. |
+| `android/` | Proyecto Android nativo de Capacitor (permisos, `MainActivity`, íconos adaptativos y splash OLED). |
 | `rpe-test.html` | Casos del esfuerzo, las herramientas de Bía y el respaldo sobre una base temporal. |
 | `tests/*.test.js` | Pruebas de lógica pura con `node:test`. `npm test`. |
 | `tests/rules.test.js` | Reglas de `AGENTS.md` comprobadas leyendo el código: capas, estilo, publicación y piezas únicas. |
-| `package.json` | Solo para las pruebas: `type: module` y el script `test`. Sin dependencias; no se publica. |
+| `package.json` | Pruebas con Node (`npm test`) y scripts de empaquetado Android con Capacitor (`cap:web`, `cap:sync`, `cap:open`). No se publica en GitHub Pages. |
 | `fonts/FitDisplay-*.woff2` | Familia Fit Display (Display, Condensed y Upright). Licencia en `fonts/OFL.txt`. |

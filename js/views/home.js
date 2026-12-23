@@ -5,7 +5,8 @@ import { todayMealsSummary } from '../services/meals.js';
 import { getAgentConfig } from '../services/bia/config.js';
 import { isModuleOn } from '../store.js';
 import { triggerPhotoPicker, openMealResultSheet } from '../utils/meal-scanner.js';
-import { scheduleAfterCreatine, cancelWaterReminders } from '../services/water-reminders.js';
+import { scheduleWaterForToday } from '../utils/native.js';
+import { cancelWaterReminders } from '../services/water-reminders.js';
 import { delegate, toast, esc, fmtNum, go } from '../utils/dom.js';
 import { formatLong, formatMedium, todayISO, startOfWeekISO, addDays, formatDuration } from '../utils/dates.js';
 import { icons } from '../utils/icons.js';
@@ -239,7 +240,7 @@ export async function render(el) {
       try {
         const res = await toggleTodayIntake(g);
         if (res.taken) {
-          const water = await scheduleAfterCreatine(todayISO());
+          const water = await scheduleWaterForToday(todayISO());
           await render(el);
           toast('Creatina registrada');
           if (water.reason === 'denied') {
