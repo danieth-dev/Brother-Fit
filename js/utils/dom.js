@@ -46,13 +46,58 @@ export function changes(root, handlers) {
 }
 
 let toastTimer;
+let toastAudioCtx = null;
 const TOAST_SHORT_MS = 2600;
 const TOAST_LONG_MS = 4200;
 const TOAST_ACTION_MS = 4800;
 const TOAST_WIDE_CHARS = 44;
 
+function primeToastAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!toastAudioCtx || toastAudioCtx.state === 'closed') toastAudioCtx = new Ctx();
+    if (toastAudioCtx.state === 'suspended') toastAudioCtx.resume().catch(() => {});
+    return toastAudioCtx;
+  } catch {
+    return null;
+  }
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', primeToastAudio, { once: true, passive: true });
+}
+
+/* Toque corto y limpio para confirmar acciones (check ascendente en ok; pulso grave en aviso). */
+function playToastCue(tone) {
+  if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+  try { navigator.vibrate?.(tone === 'ok' ? 12 : 24); } catch { /* sin vibración */ }
+  const ctx = primeToastAudio();
+  if (!ctx || ctx.state !== 'running') return;
+  try {
+    const t0 = ctx.currentTime;
+    const notes = tone === 'ok'
+      ? [[0, 740, 0.055, 0.09], [0.048, 1046.5, 0.095, 0.11]]
+      : [[0, 330, 0.075, 0.085]];
+    for (const [offset, freq, dur, peak] of notes) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0 + offset);
+      if (tone !== 'ok') osc.frequency.exponentialRampToValueAtTime(260, t0 + offset + dur);
+      gain.gain.setValueAtTime(0.0001, t0 + offset);
+      gain.gain.exponentialRampToValueAtTime(peak, t0 + offset + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + offset + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0 + offset);
+      osc.stop(t0 + offset + dur + 0.01);
+    }
+  } catch { /* sin audio */ }
+}
+
 /** @param {'ok'|'warn'|'danger'} [opts.tone] ok = check verde, warn = aviso acento, danger = alerta roja. */
-export function toast(msg, { actionLabel, onAction, ms, tone = 'ok' } = {}) {
+export function toast(msg, { actionLabel, onAction, ms, tone = 'ok', sound = true } = {}) {
   const el = document.getElementById('toast');
   if (!el) return;
   const text = String(msg ?? '');
@@ -95,6 +140,7 @@ export function toast(msg, { actionLabel, onAction, ms, tone = 'ok' } = {}) {
   el.hidden = true;
   void el.offsetWidth;
   el.hidden = false;
+  if (sound) playToastCue(tone);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hide, duration);
 }

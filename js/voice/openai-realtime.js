@@ -208,6 +208,9 @@ export class OpenAIRealtimeTransport {
       case 'input_audio_buffer.speech_stopped':
         this.#hooks.setUserSpeaking(false);
         return;
+      case 'conversation.item.input_audio_transcription.completed':
+        if (msg.transcript?.trim()) this.#hooks.emit('user_message', msg.transcript.trim());
+        return;
       case 'response.output_item.done':
         if (msg.item?.type === 'function_call') await this.#answerToolCall(msg.item);
         return;

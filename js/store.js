@@ -10,6 +10,7 @@ export const DEFAULTS = {
   modCreatina: true,
   modComidas: true,
   modBia: true,
+  biaAutoConectar: true,
   tema: 'amarillo',
   modo: 'oscuro',
   creatinaCompacta: false,

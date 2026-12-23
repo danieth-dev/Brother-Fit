@@ -6,7 +6,7 @@
 import { state, saveSettings, isModuleOn } from '../store.js';
 import { importData, lastBackup, clearAllData, previewCsvImport, commitCsvImport } from '../services/backup.js';
 import { ensureNotifyPermission, cancelWaterReminders, resumeWaterReminders } from '../services/water-reminders.js';
-import { getActiveAgent } from '../voice/fit-agent.js';
+import { getActiveAgent, ensureWorkoutAgent } from '../voice/fit-agent.js';
 import { toast, esc, num } from '../utils/dom.js';
 import { formatCountdown } from '../utils/dates.js';
 import { REST_ZONES, RIR_BONUS, WARMUP_ZONES } from '../services/session-plan.js';
@@ -83,6 +83,7 @@ export async function render(el) {
   const modCreatina = isModuleOn('modCreatina');
   const modComidas = isModuleOn('modComidas');
   const modBia = isModuleOn('modBia');
+  const biaAuto = s.biaAutoConectar !== false;
   const isInstalledApp = native
     || window.matchMedia?.('(display-mode: standalone)').matches
     || window.navigator.standalone === true;
@@ -311,6 +312,23 @@ export async function render(el) {
               ${icons.chevronRight({ size: 18 })}
             </div>
           </button>
+
+          <div class="settings-row settings-row--static">
+            <div class="settings-row-main">
+              <span class="settings-row-label">Conectar al iniciar entreno</span>
+              <span class="settings-row-sub">Lista para avisarte en los descansos (micrófono apagado)</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              class="settings-switch"
+              id="switch-bia-autoconnect"
+              aria-checked="${biaAuto ? 'true' : 'false'}"
+              aria-label="Conectar Bía automáticamente al iniciar un entreno"
+            >
+              <span class="settings-switch-thumb"></span>
+            </button>
+          </div>
         </div>
       </section>
       ` : ''}
@@ -529,6 +547,15 @@ export async function render(el) {
   // 4. Abrir Conexión y API key
   el.querySelector('#btn-open-connection')?.addEventListener('click', () => {
     showConnectionPanel(getActiveAgent(), { onChange: () => render(el) });
+  });
+
+  // 4b. Switch de auto-conexión al entrenar
+  el.querySelector('#switch-bia-autoconnect')?.addEventListener('click', async () => {
+    const next = !biaAuto;
+    await saveSettings({ biaAutoConectar: next });
+    if (next && state.activeWorkoutId) ensureWorkoutAgent().catch(() => {});
+    toast(next ? 'Bía se conectará al iniciar cada entreno' : 'Conexión automática de Bía desactivada');
+    await render(el);
   });
 
   // 5. Crear respaldo

@@ -219,7 +219,7 @@
     <p>Solo se envía información fuera del teléfono cuando usas a la asistente Bía o el análisis de comidas. Sin esas funciones, nada sale de tu dispositivo.</p>
     <ul>
       <li><strong>Al hablar o escribir con Bía:</strong> lo que dices (texto o audio, según el proveedor) y el contexto necesario para responderte bien: perfil, rutina, recuerdos, entrenos recientes, peso corporal y resumen de comidas del día. Cuando Bía consulta o registra algo, el resultado también se envía al modelo.</li>
-      <li><strong>Reconocimiento de voz:</strong> con Gemini, la app usa el reconocimiento de voz del navegador/sistema (Chrome / Android), que procesa el audio en servidores de <strong>Google</strong>. Con OpenAI, el audio viaja directo a <strong>OpenAI</strong>.</li>
+      <li><strong>Audio de voz en directo:</strong> cuando activas el micrófono en Bía, el audio viaja cifrado en tiempo real directamente al proveedor de IA elegido (<strong>Google Gemini Live</strong> por WebSocket u <strong>OpenAI Realtime</strong> por WebRTC) para transcribirlo y responderte. Bía no graba ni guarda archivos de audio en el teléfono.</li>
       <li><strong>Al analizar una comida:</strong> la foto reducida (alrededor de 50 KB) o el texto escrito y tu aclaración opcional.</li>
     </ul>
     <p><strong>Conexión directa con tu propia clave:</strong> los datos viajan cifrados (HTTPS / WSS / WebRTC) directamente desde tu teléfono al proveedor que elegiste (<strong>Google Gemini</strong> u <strong>OpenAI</strong>), usando tu propia clave de API. El responsable de Bía no opera ningún servidor intermedio ni recibe tus datos. Cada proveedor trata las solicitudes bajo sus propias condiciones:</p>

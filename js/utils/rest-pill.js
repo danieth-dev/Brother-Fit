@@ -3,12 +3,14 @@
  * algo que ofrecer («Siguiente», «Terminar sesión»), lo añade al lado y tocar el reloj abre
  * la hoja del descanso; fuera de Entreno, tocarla vuelve a Entreno.
  * Solo dibuja: cuándo acaba el descanso y qué pasa entonces lo decide Entreno. */
-import { loadActiveRest } from '../services/workouts.js';
+import { loadActiveRest, clearActiveRest } from '../services/workouts.js';
+import { state } from '../store.js';
+import { getActiveAgent } from '../voice/fit-agent.js';
 import { on, EVENTS } from './events.js';
 import { now } from './clock.js';
 import { formatCountdown } from './dates.js';
 import { icons } from './icons.js';
-import { esc } from './dom.js';
+import { esc, toast } from './dom.js';
 import { openRestSheet, refreshRestSheet } from './rest-sheet.js';
 
 const TICK_MS = 1000;
@@ -22,6 +24,44 @@ let rest = { restEnd: 0, start: 0 };
 let controls = null;
 let tickId = null;
 let actionHtml = '';
+let cueCtx = null;
+let lastCuedEnd = 0;
+
+function primeCueAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!cueCtx) cueCtx = new Ctx();
+    if (cueCtx.state === 'suspended') cueCtx.resume().catch(() => {});
+  } catch { /* sin audio */ }
+}
+
+function playRestDoneCue() {
+  const biaSpeaking = Boolean(getActiveAgent()?.connected);
+  try { navigator.vibrate?.(biaSpeaking ? [90] : [140, 80, 200]); } catch { /* ok */ }
+  if (!biaSpeaking) {
+    try {
+      primeCueAudio();
+      if (cueCtx) {
+        const t0 = cueCtx.currentTime;
+        for (const [offset, freq] of [[0, 880], [0.16, 1318.5]]) {
+          const osc = cueCtx.createOscillator();
+          const gain = cueCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0 + offset);
+          gain.gain.setValueAtTime(0.0001, t0 + offset);
+          gain.gain.exponentialRampToValueAtTime(0.22, t0 + offset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + offset + 0.14);
+          osc.connect(gain);
+          gain.connect(cueCtx.destination);
+          osc.start(t0 + offset);
+          osc.stop(t0 + offset + 0.15);
+        }
+      }
+    } catch { /* ok */ }
+  }
+  toast('Descanso terminado', { tone: 'ok', sound: false });
+}
 
 const secondsLeft = () => Math.max(0, (rest.restEnd - now()) / 1000);
 const onWorkout = () => location.hash === WORKOUT_HASH || location.hash.startsWith(`${WORKOUT_HASH}/`);
@@ -68,8 +108,14 @@ function mount() {
   actionBtn.addEventListener('click', () => controls?.onAction?.());
 }
 
-function setRest({ restEnd = 0, start = 0 } = {}) {
+function setRest({ restEnd = 0, start = 0, expired = false } = {}) {
+  const prevEnd = rest.restEnd;
   rest = { restEnd, start: start || now() };
+  if (restEnd > now()) primeCueAudio();
+  if (expired && prevEnd > 0 && prevEnd !== lastCuedEnd && document.visibilityState === 'visible') {
+    lastCuedEnd = prevEnd;
+    playRestDoneCue();
+  }
   paint();
 }
 
@@ -85,14 +131,32 @@ function onTimeTap() {
   });
 }
 
+function handlePillExpired(endedAt) {
+  lastCuedEnd = endedAt;
+  playRestDoneCue();
+  if (!onWorkout()) {
+    clearActiveRest({ expired: true });
+    const agent = getActiveAgent();
+    if (agent?.connected) {
+      agent.muteMic?.();
+      const exName = state.activeExercise?.nombre || 'tu ejercicio';
+      agent.triggerCheckIn(`El descanso terminó. Una frase: sigue ${exName}. Después escuchá.`);
+    }
+  }
+}
+
 function paint() {
   if (!pill) return;
   const left = secondsLeft();
   const active = left > 0;
+  const wasTicking = Boolean(tickId);
   pill.hidden = !active;
   document.body.classList.toggle('has-rest-pill', active);
   if (!active) {
     stopTick();
+    if (wasTicking && rest.restEnd > 0 && rest.restEnd !== lastCuedEnd && document.visibilityState === 'visible') {
+      handlePillExpired(rest.restEnd);
+    }
     refreshRestSheet();
     return;
   }

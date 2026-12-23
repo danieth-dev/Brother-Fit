@@ -133,7 +133,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 23 de diciembre de 2026 (caché `v251`).
+Última revisión: 23 de diciembre de 2026 (caché `v252`).
 
 ## 1. Idea
 
@@ -341,13 +341,13 @@ Los archivos se cargan en orden numérico y **ese orden es la cascada**: una reg
 | Silencioso | `.btn-quiet` | Transparente, texto `--muted`, borde `--line`. |
 | Peligro | `.btn-danger` | Transparente con borde y texto `--red`; relleno rojo al confirmar. |
 | Compacto | `.btn-sm` | Alto 48 px, `--r-sm`, `--fs-sm`. |
-| Botón icono | `.btn-x`, `.head-link` | 48×48 (44 en cabecera), sin borde hasta el hover. |
+| Botón icono | `.btn-x`, `.head-link`, `.bot-antenna` | 48×48 (44 en cabecera), sin borde hasta el hover. En el icono de Bía (`icons.bot`), la punta de la antena (`.bot-antenna`) se atenúa en reposo y se ilumina en `--primary` (escala `1.45`) cuando `.head-link.is-bia-online` indica sesión activa. |
 | Campo | `.field` | Etiqueta en mayúsculas `--fs-xs`; input de 48 px, `--surface-2`, `--r-sm`, cifras tabulares. Foco: borde `--primary` y halo del acento. |
 | Lista nativa | `.picker-*` | Los `<select>`, fechas y horas no abren el menú del sistema: abren una hoja propia (`js/utils/picker.js`, `calendar.js`, `time-sheet.js`). |
 | Hoja inferior | `.picker-sheet` y similares | Panel `--surface` de hasta 560 px, esquinas superiores `--r-xl`, barrita de 44×5 px, vive en `document.body`. Confirmaciones con `js/utils/confirm-sheet.js`. |
 | Segmento | `.seg` + `.seg-thumb` | Fondo `--surface`, padding 4 px, `--r-md`; la opción activa es una pastilla `--primary` que se arrastra. |
 | Isla de navegación | `.tabbar` | Flotante abajo, `--surface-elevated`, borde `--line-strong`, desenfoque 12 px. Pestaña activa en `--primary`. Se oculta dentro de la pantalla de la asistente. |
-| Aviso | `#toast` | Píldora flotante adaptativa (`width: max-content`, `--r-full`, o `--r-lg` en textos largos/con acción) de la misma familia que la isla: `--surface-elevated`, borde neutro `--line-strong`, desenfoque 12 px y `--shadow-lg` (sin brillo de color). Lleva icono semántico a la izquierda (`ok` verde, `warn` acento, `danger` rojo con borde `--red`), cierra al tocar y dura ~2,6 s en avisos cortos (4,2–4,8 s en largos o con acción). |
+| Aviso | `#toast` | Píldora flotante adaptativa (`width: max-content`, `--r-full`, o `--r-lg` en textos largos/con acción) de la misma familia que la isla: `--surface-elevated`, borde neutro `--line-strong`, desenfoque 12 px y `--shadow-lg` (sin brillo de color). Lleva icono semántico a la izquierda (`ok` verde, `warn` acento, `danger` rojo con borde `--red`), sonido check breve por Web Audio y micro-vibración táctil, cierra al tocar y dura ~2,6 s en avisos cortos (4,2–4,8 s en largos o con acción). |
 | Fila y tarjeta | `.row`, `.form-card`, `.recent-workout-card` | `--surface`, `--r-xl` (16 px en recientes), `--shadow-sm`, sin borde salvo en recientes. |
 | Chip | `.chip`, `.chip-ok`, `.chip-warn` | Píldora de 12 px; verde para hecho, acento para aviso. |
 | Disco de creatina | `.plate` | Disco olímpico en Inicio: aros concéntricos del acento (`--c`) sobre ranuras oscuras, hasta 248 px. Integra estado (`Registrar`/`✓ Tomada`), dosis y hora en 12 h (`5 g · 3:41 p. m.`) y `% saturado`; `.plate.done` cambia `--c` a `--green`. Debajo lleva una sola píldora táctil `.home-creatine-link` con la racha y el acceso «Ver creatina ›». |

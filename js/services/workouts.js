@@ -70,9 +70,9 @@ export async function saveActiveRest(restEnd, lastReps, { start = now(), rir = n
   emit(EVENTS.REST_CHANGED, { restEnd, start, lastReps, rir, tipo, timed });
 }
 
-export async function clearActiveRest() {
+export async function clearActiveRest({ expired = false } = {}) {
   await db.remove('meta', REST_KEY);
-  emit(EVENTS.REST_CHANGED, { restEnd: 0, start: 0 });
+  emit(EVENTS.REST_CHANGED, { restEnd: 0, start: 0, expired });
 }
 
 /** Alarga o acorta el descanso en curso. rir, si llega, es el esfuerzo que explica el cambio.

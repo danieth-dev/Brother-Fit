@@ -164,6 +164,7 @@ async function renderLiveChat(el, config) {
   bindHeader(el, agent, config);
 
   if (online) {
+    if (agent.isLiveMode && agent.isMuted) agent.unmuteMic();
     setStatus(agent.isLiveMode ? 'Escuchando...' : 'En línea', true);
     enableControls(true);
     if (agent.isLiveMode) syncAction();

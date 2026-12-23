@@ -13,6 +13,8 @@ export const EVENTS = {
   REST_CHANGED: 'rest-changed',
   /** detail: { items } — el plan de recordatorios locales de agua cambió o se canceló. */
   WATER_CHANGED: 'water-changed',
+  /** detail: { connected } — cambió el estado de conexión en vivo de Bía. */
+  AGENT_STATUS: 'agent-status',
 };
 
 export function emit(type, detail) {

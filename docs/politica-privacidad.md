@@ -43,7 +43,7 @@ Solo se envía información fuera del teléfono cuando usas a la asistente Bía 
 **Qué se envía:**
 
 - **Al hablar o escribir con Bía:** lo que dices (como texto o audio, según el proveedor) y el contexto necesario para responderte bien: tu perfil, tu rutina, tus recuerdos, tus entrenos recientes, tu peso corporal y el resumen de tus comidas del día. Cuando Bía consulta o anota algo (una serie, la creatina, una comida), el resultado de esa consulta también se envía al modelo.
-- **Reconocimiento de voz:** con Gemini, la app usa el reconocimiento de voz del navegador/sistema (Chrome / Android), que procesa el audio en los servidores de **Google** para convertirlo en texto. Con OpenAI, el audio va directo a **OpenAI**.
+- **Audio de voz en directo:** cuando activas el micrófono en Bía, el audio viaja cifrado en tiempo real directamente al proveedor de IA elegido (**Google Gemini Live** por WebSocket u **OpenAI Realtime** por WebRTC) para transcribirlo y responderte. Bía no graba ni guarda archivos de audio en el teléfono.
 - **Al analizar una comida:** la foto reducida (alrededor de 50 KB) o el texto que escribiste, y la aclaración si la añades.
 
 **A quién se envía (clave propia del atleta):**
@@ -97,7 +97,7 @@ Referencia directa para rellenar el formulario de Data Safety en Google Play Con
 | Tipo de dato (Play) | ¿Se recopila? | ¿Se comparte? | Notas |
 | --- | --- | --- | --- |
 | Salud y fitness → Actividad física | Sí, opcional (solo si se usa Bía) | Con el proveedor de IA elegido (Google u OpenAI) | Entrenos, peso y comidas enviados como contexto al proveedor elegido por el usuario. No se usa para publicidad ni analítica. |
-| Audio → Grabaciones de voz | Sí, opcional (solo al hablar con Bía) | Google (reconocimiento de voz) u OpenAI | Procesamiento efímero; la app no almacena grabaciones. |
+| Audio → Grabaciones de voz | Sí, opcional (solo al activar el micrófono con Bía) | Proveedor de IA elegido (Google u OpenAI) | Flujo efímero en tiempo real; la app no almacena grabaciones. |
 | Fotos y videos → Fotos | Sí, opcional (solo al escanear comida) | Proveedor de IA elegido | Imagen comprimida en memoria; nunca se guarda. |
 | Información personal → Nombre | Opcional | Proveedor de IA elegido, como contexto | Solo si el atleta escribe su nombre en Recuerdos/Perfil. |
 | Ubicación, contactos, pagos, identificadores de dispositivo | No | No | — |

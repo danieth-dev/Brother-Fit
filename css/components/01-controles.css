@@ -42,6 +42,19 @@
   color: var(--text);
   -webkit-touch-callout: none;
 }
+.bot-antenna {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.45;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+.head-link.is-bia-online .bot-antenna {
+  fill: var(--primary);
+  opacity: 1;
+  transform: scale(1.45);
+}
 .page-head p {
   margin-top: 6px;
   color: var(--muted);

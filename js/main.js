@@ -9,6 +9,7 @@ import { watchTimes } from './utils/time-sheet.js';
 import { watchSegs } from './utils/seg-swipe.js';
 import { initRestPill } from './utils/rest-pill.js';
 import { initNativeBridge, isNativeApp } from './utils/native.js';
+import { ensureWorkoutAgent } from './voice/fit-agent.js';
 import { resumeWaterReminders } from './services/water-reminders.js';
 
 /* Pulsación larga: el navegador muestra menú de vínculo/compartir. En Bía no debe salir nunca. */
@@ -135,7 +136,10 @@ async function boot() {
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') resumeWaterReminders({ native });
+    if (document.visibilityState === 'visible') {
+      resumeWaterReminders({ native });
+      if (state.activeWorkoutId) ensureWorkoutAgent().catch(() => {});
+    }
   });
 }
 

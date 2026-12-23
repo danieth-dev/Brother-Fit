@@ -11,8 +11,8 @@ import { EVENTS, on } from './events.js';
 import { now } from './clock.js';
 import { go } from './dom.js';
 
-const REST_CHANNEL_ID = 'bia-rest';
 const WATER_CHANNEL_ID = 'bia-water';
+const LEGACY_REST_CHANNEL_ID = 'bia-rest';
 const REST_NOTIF_ID = 1001;
 const WATER_NOTIF_IDS = [2001, 2002, 2003, 2004];
 
@@ -69,14 +69,9 @@ async function ensureChannels(ln) {
   if (channelsReady || !ln?.createChannel) return;
   channelsReady = true;
   try {
-    await ln.createChannel({
-      id: REST_CHANNEL_ID,
-      name: 'Descanso entre series',
-      description: 'Aviso cuando termina tu tiempo de descanso en Entreno',
-      importance: 4,
-      visibility: 1,
-      vibration: true,
-    });
+    await ln.deleteChannel?.({ id: LEGACY_REST_CHANNEL_ID });
+  } catch { /* ok */ }
+  try {
     await ln.createChannel({
       id: WATER_CHANNEL_ID,
       name: 'Recordatorio de agua',
@@ -94,9 +89,33 @@ async function cancelIds(ln, ids) {
   try { await ln.removeDeliveredNotifications?.({ notifications }); } catch { /* ok */ }
 }
 
-async function syncNativeRest(restEnd) {
+async function syncNativeRest(restEnd, { expired = false } = {}) {
+  const restAlarm = getPlugin('RestAlarm');
   const ln = getPlugin('LocalNotifications');
-  if (!ln) return;
+  if (!restAlarm && !ln) return;
+  /* Si el descanso venció de forma natural, no borramos la notificación recién entregada. */
+  if (expired && !(restEnd > now())) return;
+
+  if (restAlarm) {
+    try { await restAlarm.cancel({ clearDelivered: true }); } catch { /* ok */ }
+    if (ln) await cancelIds(ln, [REST_NOTIF_ID]);
+    if (!(restEnd > now())) return;
+
+    const perm = await requestNativeNotifyPermission();
+    if (perm !== 'granted') return;
+    if (ln) await ensureChannels(ln);
+
+    const exName = state.activeExercise?.nombre || '';
+    const body = exName
+      ? `Siguiente serie de ${exName}`
+      : 'Toca tu siguiente serie en Bía';
+
+    try {
+      await restAlarm.schedule({ at: Math.round(restEnd), body });
+    } catch { /* ok */ }
+    return;
+  }
+
   await cancelIds(ln, [REST_NOTIF_ID]);
   if (!(restEnd > now())) return;
 
@@ -115,7 +134,7 @@ async function syncNativeRest(restEnd) {
         id: REST_NOTIF_ID,
         title: 'Descanso terminado',
         body,
-        channelId: REST_CHANNEL_ID,
+        channelId: WATER_CHANNEL_ID,
         schedule: { at: new Date(restEnd), allowWhileIdle: true },
         extra: { route: '/workout' },
       }],
@@ -193,7 +212,7 @@ export async function initNativeBridge() {
   initialized = true;
 
   on(EVENTS.REST_CHANGED, (detail) => {
-    syncNativeRest(detail?.restEnd || 0);
+    syncNativeRest(detail?.restEnd || 0, { expired: Boolean(detail?.expired) });
   });
   on(EVENTS.WATER_CHANGED, (detail) => {
     syncNativeWater(detail?.items || []);

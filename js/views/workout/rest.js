@@ -21,7 +21,7 @@ export function stopRest() {
 
 function onRestOver(el, onAdvance) {
   session.restEnd = 0;
-  clearActiveRest();
+  clearActiveRest({ expired: true });
   getActiveAgent()?.muteMic();
   const next = session.pendingNextEx;
   session.pendingNextEx = null;

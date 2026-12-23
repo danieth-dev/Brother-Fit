@@ -8,9 +8,10 @@ import {
 } from '../services/workouts.js';
 import { registerSet, setEffort, setTipo, skipRestClock } from '../services/effort.js';
 import { restSeconds, restLabel, orderExercises, nextRoutineStep, routineComplete, ROUTINE_DONE } from '../services/session-plan.js';
-import { getActiveAgent } from '../voice/fit-agent.js';
+import { getActiveAgent, ensureWorkoutAgent } from '../voice/fit-agent.js';
 import { state, saveSettings, isModuleOn, weightUnit } from '../store.js';
 import { delegate, forms, changes, toast, esc, num, go } from '../utils/dom.js';
+import { on, EVENTS } from '../utils/events.js';
 import { formatDuration } from '../utils/dates.js';
 import { now } from '../utils/clock.js';
 import { icons } from '../utils/icons.js';
@@ -37,6 +38,21 @@ const SUMMARIES_TO_SCAN = 10;
 let previewPlanIdx = null;
 let pickingPlan = false;
 
+function watchAgentStatus(el) {
+  if (el._unsubAgent) el._unsubAgent();
+  el._unsubAgent = on(EVENTS.AGENT_STATUS, ({ connected }) => {
+    if (!el.isConnected) {
+      el._unsubAgent?.();
+      el._unsubAgent = null;
+      return;
+    }
+    const link = el.querySelector('.head-link[href="#/agent"]');
+    if (!link) return;
+    link.classList.toggle('is-bia-online', Boolean(connected));
+    link.setAttribute('aria-label', connected ? 'Bía (en línea)' : 'Bía');
+  });
+}
+
 export async function render(el) {
   previewPlanIdx = null;
   pickingPlan = false;
@@ -59,10 +75,12 @@ async function renderIdle(el) {
   const pastWorkouts = summaries.filter((s) => s.finishedAt && s.totalSets > 0).slice(0, PAST_WORKOUTS_SHOWN);
   el.innerHTML = idleMarkup(pastWorkouts, weightUnit(), {
     showBia: isModuleOn('modBia'),
+    biaOnline: Boolean(getActiveAgent()?.connected),
     plan,
     previewIdx: previewPlanIdx,
     pickingPlan,
   });
+  watchAgentStatus(el);
   delegate(el, {
     start: async (b) => {
       b.disabled = true;
@@ -220,9 +238,12 @@ async function renderActive(el, w) {
   const unidad = weightUnit();
   const todayIds = new Set(d.groups.map((g) => g.exercise.id));
 
-  getActiveAgent()?.sendContext(
+  const sendOpenContext = (agent) => agent?.sendContext(
     `Si no nombra otro, la serie abierta es ${d.currentEx?.nombre}, número ${d.nextSetNum}. No lo digas. Si nombra un ejercicio, usa ese.`
   );
+  const activeAgent = getActiveAgent();
+  if (activeAgent?.connected) sendOpenContext(activeAgent);
+  else ensureWorkoutAgent().then((agent) => { if (agent?.connected) sendOpenContext(agent); }).catch(() => {});
 
   el.innerHTML = activeMarkup({
     ...d,
@@ -231,12 +252,14 @@ async function renderActive(el, w) {
     orderedExs: orderExercises(d.exs, d.groups.map((g) => g.exercise.id), w.routineExercises || []),
     inRoutine: Boolean(w.routineExercises?.length),
     showBia: isModuleOn('modBia'),
+    biaOnline: Boolean(activeAgent?.connected),
     unidad,
     elapsed: formatDuration(now() - w.startedAt),
     draftTipo: session.draftTipo,
     draftRir: session.draftRir,
     todayLog: todayLogMarkup(d.groups, unidad, { open: session.todayLogOpen, openEffortId: session.openEffortId }),
   });
+  watchAgentStatus(el);
 
   el.querySelector('.today-log')?.addEventListener('toggle', (e) => {
     session.todayLogOpen = e.currentTarget.open;
@@ -292,6 +315,7 @@ async function advanceTo(el, exs, id) {
 async function finishFlow(w) {
   if (!(await confirmFinish(w))) return;
   await tellBiaWorkoutDone(w);
+  getActiveAgent()?.disconnectWhenIdle();
   await finishWorkout(w.id);
   forgetActiveWorkout();
   await maybePromptBackup();
@@ -475,8 +499,10 @@ async function saveSetNow(el, f, d) {
   session.draftTipo = 'trabajo';
   session.draftRir = null;
 
-  // El descanso empezó: el micrófono se abre para hablar con Bía durante la pausa.
-  getActiveAgent()?.unmuteMic();
+  // Desbloquea el audio tras el toque y, si la voz en directo está activa, reabre el micrófono.
+  const agent = getActiveAgent();
+  agent?.unlockAudio();
+  if (agent?.isLiveMode) agent.unmuteMic();
 
   const prevPR = d.pr?.maxPeso ?? 0;
   if (saved?.aviso) toast(saved.aviso);
@@ -572,6 +598,7 @@ function bindActive(el, d) {
     finish: () => finishFlow(w),
     discard: async () => {
       if (!(await confirmDiscard(w, d.groups))) return;
+      getActiveAgent()?.disconnect();
       await deleteWorkout(w.id);
       forgetActiveWorkout();
       await rerender();

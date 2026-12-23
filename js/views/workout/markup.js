@@ -144,7 +144,11 @@ function planPickerSection(activeId, { picking = false } = {}) {
     </section>`;
 }
 
-export function idleMarkup(pastWorkouts, unidad, { showBia = true, plan = null, previewIdx = null, pickingPlan = false } = {}) {
+const biaLink = (showBia, biaOnline) => (showBia
+  ? `<a class="head-link${biaOnline ? ' is-bia-online' : ''}" href="#/agent" aria-label="${biaOnline ? 'Bía (en línea)' : 'Bía'}">${icons.bot({ size: 22 })}</a>`
+  : '');
+
+export function idleMarkup(pastWorkouts, unidad, { showBia = true, biaOnline = false, plan = null, previewIdx = null, pickingPlan = false } = {}) {
   const planCur = currentPlanSession(plan, previewIdx);
   return `
     <header class="page-head">
@@ -153,7 +157,7 @@ export function idleMarkup(pastWorkouts, unidad, { showBia = true, plan = null, 
           <h1>Entreno</h1>
           <p class="workout-status-idle">Sin entrenamiento en curso</p>
         </div>
-        ${showBia ? `<a class="head-link" href="#/agent" aria-label="Bía">${icons.bot({ size: 22 })}</a>` : ''}
+        ${biaLink(showBia, biaOnline)}
       </div>
     </header>
 
@@ -398,7 +402,7 @@ export function activeMarkup(v) {
     <header class="page-head">
       <div class="page-head-row">
         <h1>Entreno</h1>
-        ${v.showBia !== false ? `<a class="head-link" href="#/agent" aria-label="Bía">${icons.bot({ size: 22 })}</a>` : ''}
+        ${biaLink(v.showBia !== false, Boolean(v.biaOnline))}
       </div>
       <p class="workout-status"><span class="status-dot" aria-hidden="true"></span>En curso · <span class="elapsed" id="elapsed">${v.elapsed}</span></p>
     </header>

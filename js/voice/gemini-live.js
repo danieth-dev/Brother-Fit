@@ -64,8 +64,11 @@ export class GeminiLiveTransport {
 
       ws.onerror = () => fail('Error al conectar con Gemini Live');
 
-      ws.onclose = () => {
+      ws.onclose = (ev) => {
         this.#ready = false;
+        if (ev?.code && ev.code !== 1000) {
+          console.warn('Gemini Live cerrado:', ev.code, ev.reason || '');
+        }
         if (!settled) {
           fail('No se pudo conectar con Gemini Live');
           return;
@@ -94,6 +97,16 @@ export class GeminiLiveTransport {
     this.#sendTurn(text, true);
   }
 
+  /* Envía audio PCM16 a 16 kHz en tiempo real (campo audio; mediaChunks está obsoleto). */
+  sendAudioChunk(base64Pcm) {
+    if (!base64Pcm) return;
+    this.#send({
+      realtimeInput: {
+        audio: { mimeType: 'audio/pcm;rate=16000', data: base64Pcm },
+      },
+    });
+  }
+
   /* Cierra el flujo de audio al silenciar el micrófono. */
   endAudioStream() {
     this.#send({ realtimeInput: { audioStreamEnd: true } });
@@ -108,6 +121,7 @@ export class GeminiLiveTransport {
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_VOICE } } },
         },
         systemInstruction: { parts: [{ text: systemInstruction }] },
+        inputAudioTranscription: {},
         outputAudioTranscription: {},
         tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
       },
@@ -126,6 +140,7 @@ export class GeminiLiveTransport {
   async #handleMessage(msg) {
     const sc = msg.serverContent;
     if (sc) {
+      if (sc.inputTranscription?.text) this.#hooks.emit('user_transcript_chunk', sc.inputTranscription.text);
       /* part.text en modo audio es pensamiento o una llamada escrita, no lo que Bía dice. */
       for (const part of sc.modelTurn?.parts ?? []) {
         if (part.inlineData?.data) this.#hooks.playAudio(part.inlineData.data);
