@@ -67,14 +67,11 @@ test('capas: un servicio no toca el DOM', () => {
   expectNone(bad, 'Un servicio recibe y devuelve datos; para avisar a una pantalla usa emit().');
 });
 
-/* Excepción conocida: units.js lee la unidad elegida de store.js (SISTEMA.md → Deuda técnica). */
-const PURE_EXCEPTIONS = new Set(['js/utils/units.js → js/store.js']);
-
 test('capas: las utilidades puras no dependen de interfaz ni servicios', () => {
   const bad = [];
   for (const f of PURE_UTILS) {
     for (const dep of importsOf(f)) {
-      if (!PURE_UTILS.includes(dep) && !PURE_EXCEPTIONS.has(`${f} → ${dep}`)) bad.push(`${f} → ${dep}`);
+      if (!PURE_UTILS.includes(dep)) bad.push(`${f} → ${dep}`);
     }
     if (/\b(document|window)\./.test(code(f))) bad.push(`${f} usa el DOM`);
   }
@@ -177,4 +174,37 @@ test('código: toda llamada a db.<método>() usa un método real de js/db.js', (
     }
   }
   expectNone(bad, 'Usa solo métodos reales de js/db.js (por ejemplo db.remove, no db.del).');
+});
+
+/* Evita definiciones duplicadas de un mismo selector en css/components/. */
+test('estilo: sin selectores de primer nivel repetidos en css/components/', () => {
+  const seen = new Map();
+  for (const f of CSS.filter((p) => p.startsWith('css/components/')).sort()) {
+    const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
+    let depth = 0;
+    let buf = '';
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (ch === '{') {
+        const sel = buf.trim().replace(/\s+/g, ' ');
+        if (depth === 0 && sel && !sel.startsWith('@')) {
+          for (const part of sel.split(',').map((s) => s.trim()).filter(Boolean)) {
+            if (!seen.has(part)) seen.set(part, []);
+            seen.get(part).push(f);
+          }
+        }
+        depth++;
+        buf = '';
+      } else if (ch === '}') {
+        depth = Math.max(0, depth - 1);
+        buf = '';
+      } else {
+        buf += ch;
+      }
+    }
+  }
+  const bad = [...seen.entries()]
+    .filter(([, files]) => files.length > 1)
+    .map(([sel, files]) => `${sel} (${files.join(', ')})`);
+  expectNone(bad, 'Unifica cada selector en un solo bloque para no dispersar reglas por la cascada.');
 });

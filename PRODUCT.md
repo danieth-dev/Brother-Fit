@@ -36,10 +36,10 @@ A diferencia de las aplicaciones de fitness convencionales (que exigen cuentas e
 ## Capabilities and Constraints
 
 - **PWA Offline-First:** Funciona de inmediato sin conexión a internet mediante Service Worker y almacenamiento persistente en IndexedDB.
-- **Gestión local y respaldo:** Exportación e importación segura de respaldos atómicos en formato JSON.
-- **Temporizador activo:** Cuenta regresiva de descanso según las repeticiones o fija en Ajustes, en una cápsula sobre la navegación.
-- **Cálculo analítico:** Estimación de 1RM en tiempo real mediante la ecuación Epley: `peso × (1 + reps / 30)`.
-- **Asistente de voz y memoria persistente (Bía):** Conexión en tiempo real con Gemini Multimodal Live API mediante WebSockets y memoria a largo plazo en IndexedDB (`agentMemory`), con llamadas a herramientas automáticas (`guardar_recuerdo`, `listar_recuerdos`, `borrar_recuerdo`).
+- **Gestión local y respaldo:** Exportación e importación segura de respaldos atómicos en formato JSON, además de exportación CSV e importación aditiva desde Strong, Hevy, FitNotes y Bía CSV.
+- **Temporizador activo:** Cuenta regresiva de descanso según las repeticiones posibles y el esfuerzo (RIR) o fija en Ajustes, en una cápsula sobre la navegación.
+- **Cálculo analítico:** Estimación de 1RM en tiempo real mediante Epley y 1RM ajustado por RIR, volumen efectivo semanal y «lo habitual» (mediana de 4 sesiones).
+- **Asistente de voz y memoria persistente (Bía):** Conexión en tiempo real con Gemini Live (WebSocket) u OpenAI Realtime (WebRTC) con clave propia del atleta (BYOK), memoria a largo plazo en IndexedDB (`agentMemory`) y herramientas automáticas sobre entrenos, creatina, peso y comidas.
 - **Restricción técnica:** No depende de backend ni autenticación remota; la persistencia depende del almacenamiento del navegador/dispositivo, por lo que se prioriza la retención persistente del sistema de archivos (`navigator.storage.persist()`).
 
 ## Brand Commitments
@@ -51,8 +51,8 @@ A diferencia de las aplicaciones de fitness convencionales (que exigen cuentas e
 ## Evidence on Hand
 
 - Código base funcional implementado en `js/` con arquitectura desacoplada (`views → services → db`).
-- Esquema de base de datos IndexedDB estructurado en 7 almacenes (`exercises`, `workouts`, `sets`, `supplements`, `bodyMetrics`, `meta`, `agentMemory`).
-- Catálogo base de ejercicios categorizados por grupo muscular (Pecho, Espalda, Piernas, Hombros, Brazos).
+- Esquema de base de datos IndexedDB estructurado en 8 almacenes (`exercises`, `workouts`, `sets`, `supplements`, `bodyMetrics`, `meta`, `agentMemory`, `meals`).
+- Catálogo base de 81 ejercicios (gimnasio y casa) categorizados por grupo muscular (Pecho, Espalda, Piernas, Hombros, Bíceps, Tríceps, Core) con fichas anatómicas y mapa SVG interactivo.
 
 ## Product Principles
 

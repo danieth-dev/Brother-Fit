@@ -83,7 +83,7 @@ test('muscleFocus y muscleAnatomy resuelven sin tildes ni mayúsculas y omiten p
 });
 
 test('cada músculo listado en principales y secundarios tiene zona real en el SVG', () => {
-  const sheetCode = readFileSync(new URL('../js/utils/anatomy-sheet.js', import.meta.url), 'utf8');
+  const sheetCode = readFileSync(new URL('../js/utils/anatomy-svg.js', import.meta.url), 'utf8');
   const svgZones = new Set([...sheetCode.matchAll(/\['([a-z-]+)',/g)].map((m) => m[1]));
 
   for (const [nombre] of BASE) {
@@ -95,7 +95,7 @@ test('cada músculo listado en principales y secundarios tiene zona real en el S
       const mapped = zonesForLabel(label);
       assert.ok(mapped.length > 0, `El músculo "${label}" de "${nombre}" no tiene zona mapeada en anatomy.js`);
       for (const zoneId of mapped) {
-        assert.ok(svgZones.has(zoneId), `La zona "${zoneId}" de "${nombre}" no existe en anatomy-sheet.js`);
+        assert.ok(svgZones.has(zoneId), `La zona "${zoneId}" de "${nombre}" no existe en anatomy-svg.js`);
       }
     }
   }
@@ -117,7 +117,7 @@ test('cada músculo listado en principales y secundarios tiene zona real en el S
 
 function extractSheetConst(src, name) {
   const m = src.match(new RegExp(`const ${name} =([\\s\\S]*?);\\r?\\n`));
-  assert.ok(m, `Falta constante ${name} en anatomy-sheet.js`);
+  assert.ok(m, `Falta constante ${name} en anatomy-svg.js`);
   return Function(`return (${m[1]})`)();
 }
 
@@ -182,7 +182,7 @@ function distToPoly(px, py, poly) {
 }
 
 test('todo músculo dibujado en el SVG es interactivo, tiene etiqueta y queda dentro de su silueta', () => {
-  const sheetCode = readFileSync(new URL('../js/utils/anatomy-sheet.js', import.meta.url), 'utf8');
+  const sheetCode = readFileSync(new URL('../js/utils/anatomy-svg.js', import.meta.url), 'utf8');
   assert.equal(sheetCode.includes('anat-passive-muscles'), false, 'No debe haber músculos pasivos sin interacción en el SVG');
 
   const bodyPoly = sampleSvgPolys(extractSheetConst(sheetCode, 'BODY_SILHOUETTE'), 24)[0];

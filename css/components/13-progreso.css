@@ -29,10 +29,6 @@
   border-radius: var(--r-md);
   box-shadow: none;
   pointer-events: none;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s ease, height 0.2s ease;
-}
-.seg.progress-tabs.seg--dragging .seg-thumb {
-  transition: none;
 }
 html[data-modo="claro"] .seg.progress-tabs .seg-thumb {
   background: var(--seg-on);
@@ -211,15 +207,16 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   font-synthesis: none;
   color: var(--muted);
 }
-.habitual-sub,
-.habitual-note {
+.habitual-sub {
   margin: 0;
   font-size: var(--fs-xs);
   color: var(--muted);
 }
 .habitual-note {
+  margin: 0;
   font-size: var(--fs-xs-plus);
   line-height: 1.45;
+  color: var(--muted);
 }
 .habitual-alert {
   margin: 8px 0 0;

@@ -73,6 +73,10 @@ export const state = {
 
 export const isModuleOn = (key) => state.settings[key] !== false;
 
+export function weightUnit() {
+  return state.settings?.unidad === 'lb' ? 'lb' : 'kg';
+}
+
 export async function loadSettings() {
   const row = await db.get('meta', 'settings');
   state.settings = { ...DEFAULTS, ...(row?.value || {}) };

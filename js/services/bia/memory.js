@@ -45,12 +45,15 @@ export async function saveAthleteProfile(patch) {
 /* Semana vacía: el atleta escribe qué entrena cada día. Un día sin grupo es descanso. */
 const WEEK_DAYS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 
+const cleanRoutine = (list) => list.map(({ dia, grupo }) => ({ dia, grupo: grupo || '' }));
+
 export async function loadWeeklyRoutine() {
   const row = await db.get('meta', 'weeklyRoutine');
-  return row?.value || WEEK_DAYS.map((dia) => ({ dia, grupo: '' }));
+  return row?.value ? cleanRoutine(row.value) : WEEK_DAYS.map((dia) => ({ dia, grupo: '' }));
 }
 
 export async function saveWeeklyRoutine(routine) {
-  await db.put('meta', { key: 'weeklyRoutine', value: routine });
-  return routine;
+  const cleaned = cleanRoutine(routine);
+  await db.put('meta', { key: 'weeklyRoutine', value: cleaned });
+  return cleaned;
 }

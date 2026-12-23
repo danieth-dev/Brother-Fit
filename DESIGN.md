@@ -133,7 +133,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 14 de diciembre de 2026 (caché `v248`).
+Última revisión: 23 de diciembre de 2026 (caché `v249`).
 
 ## 1. Idea
 
@@ -236,7 +236,7 @@ Cada grupo tiene un color fijo, igual en los dos modos, para el punto (`.dot`, `
 | Cardio | `#00c49f` |
 | Otro | `#a8a8a8` (y no se muestra el nombre del grupo) |
 
-Son los tokens `--muscle-pecho`, `--muscle-espalda`, `--muscle-piernas`, `--muscle-hombros`, `--muscle-brazos` (Bíceps y Brazos), `--muscle-triceps`, `--muscle-core`, `--muscle-cardio` y `--muscle-otro`. Las rutinas semanales guardadas antes de la `v189` traen además un `dot` con su hex; las nuevas no, y su punto usa `--line-strong`. Ver «Deuda conocida».
+Son los tokens `--muscle-pecho`, `--muscle-espalda`, `--muscle-piernas`, `--muscle-hombros`, `--muscle-brazos` (Bíceps y Brazos), `--muscle-triceps`, `--muscle-core`, `--muscle-cardio` y `--muscle-otro`. La rutina semanal en Recuerdos reutiliza `.muscle-dot[data-g]` con estos mismos tokens (sin hex guardados; los días de descanso o sin grupo usan `--line-strong`).
 
 ## 3. Tipografía
 
@@ -304,7 +304,7 @@ Profundidad con sombras neutras de contacto, nunca de color: `--shadow-sm` (fila
 - **Momentos calibrados:** encaje breve del disco de creatina (`.plate.done`), entrada y pulso final (≤5 s) en la cápsula del descanso (`.rest-pill--urgent`), badge «Completada» en Entreno, trazado SVG de curvas (`.chart .line` con `pathLength="100"`), llenado GPU (`scaleX`/`scaleY`) de barras semanales y despliegue suave de grupos anatómicos (`interpolate-size: allow-keywords` + `::details-content`).
 - Respuesta al tocar: `transform: scale(0.98)` en botones, `0.92` en la isla; transiciones de color de 140–160 ms.
 - Hojas: suben en 250 ms con la misma curva; el fondo se oscurece a negro al 72 %. Se cierran arrastrando la barrita o el título (`js/utils/sheet-drag.js`). Mientras dura el gesto, la barrita se enciende con `--primary` y se ensancha unos 8 px; al soltar vuelve a `--line-strong` en 150 ms. El panel lleva `.is-sheet-dragging` durante el arrastre, así que el efecto sale también si se agarra desde el título. Todas las hojas usan el mismo código y los mismos umbrales (cierra pasados 130 px o el 28 % del alto, o con un tirón rápido). Vale para todas las hojas que se arrastran: listas, fecha, hora, confirmación, reporte, editor de ejercicio, Recuerdos y Conexión.
-- Pastilla del segmento: 200 ms; sigue al dedo mientras se arrastra (`js/utils/seg-swipe.js`).
+- Pastilla del segmento: 200 ms; sigue al dedo mientras se arrastra (`js/utils/seg-swipe.js`) y solo anima al cambiar de opción o soltar el arrastre (`.seg--animate`), nunca al montar una pantalla ni al redimensionar.
 - `prefers-reduced-motion: reduce` deja todas las animaciones y transiciones en 0,01 ms.
 
 ## 7. Iconos
@@ -387,14 +387,16 @@ Los archivos se cargan en orden numérico y **ese orden es la cascada**: una reg
 
 **No**
 - Hex o `rgba()` del acento dentro de un componente: rompe azul, rosado y modo claro.
-- `style="..."` en el HTML que generan las vistas: el estilo va en una clase. Única excepción: un **dato** que el CSS no puede conocer, pasado como variable (`style="--pct: 40%"` para el ancho de una barra, `--dot` para el color guardado de un día de la rutina). Mostrar u ocultar se hace con el atributo `hidden`, nunca con `style.display`.
+- `style="..."` en el HTML que generan las vistas: el estilo va en una clase. Única excepción: un **dato** que el CSS no puede conocer, pasado como variable (`style="--pct: 40%"` para el ancho de una barra). Mostrar u ocultar se hace con el atributo `hidden`, nunca con `style.display`.
 - `!important` para ganar a otra regla: se corrige la especificidad. Los únicos `!important` están en `css/base.css`: `[hidden]` y movimiento reducido. Una regla general que no debe ganar a las de cada componente usa `:where()` para pesar menos.
 - Degradados de color, sombras de color, emojis o iconos de otra librería.
 - Texto blanco sobre el acento en modo oscuro.
 
 ## 11. Deuda conocida
 
-Medida el 15 de noviembre de 2026. Cada cambio que toque una de estas zonas la deja mejor, y esta lista se actualiza.
+Medida y saneada el 23 de diciembre de 2026 (`v249`). No queda deuda visual pendiente en la tabla; cada nueva regla o limpieza queda protegida por `tests/rules.test.js`.
+
+Resuelto en la `v249`: se eliminó el soporte de hex `dot` en la rutina semanal (ahora colorea cada día por grupo muscular mediante `.muscle-dot[data-g]` con los tokens `--muscle-*` y limpia `dot` al leer/guardar `weeklyRoutine`); se consolidaron los 11 selectores repetidos en `css/components/` (`.field`, `.time-period button`, `.effort-label`, `.agent-bubble-bot`, `.btn-text-danger`, `.aspecto-mini-line-*`, `.habitual-note`) y se añadió una prueba automática en `tests/rules.test.js` para impedir duplicados nuevos.
 
 Resuelto en la `v204`: los decimales se escriben con coma («17,5 kg») en toda la pantalla: `fmtNum` dejaba el punto en récords, comparativa y gráficas.
 
@@ -407,11 +409,6 @@ Resuelto en la `v192`: 13 y 15 px entraron a la escala como `--fs-xs-plus` y `--
 Resuelto en la `v191`: los 89 `style="…"` del JS pasaron a clases, `hidden` o variables de dato (quedan 6, todos `--pct`/`--dot`); los colores fijos del JS (macros, anillos, estados, chevrons) pasaron a tokens (`--macro-*`, `.ring-progress`, `.settings-dot--*`, `.icon-muted`, `.icon-ok`); 118 `font-size` que coincidían exactamente con la escala pasaron a token; y `components.css` se partió en 14 archivos por sección, en el mismo orden. Se comprobó comparando los estilos calculados de cada elemento antes y después en todas las pantallas, en oscuro y claro.
 
 Resuelto: el amarillo escrito a mano en `components.css` (22 usos que dejaban bordes y halos amarillos con acento azul o rosado) pasó a tokens del acento en la `v186`, y se borró el bloque `.tema-pick`, que no se usaba.
-
-| Problema | Hoy | Meta |
-| --- | --- | --- |
-| `dot` con hex en rutinas semanales guardadas antes de la `v189` | Datos viejos en `meta` | La rutina coloreada por grupo con `--muscle-*`, sin hex guardado |
-| Selectores repetidos (`.field`…) en distintos puntos de la cascada | Varios | Una sola definición por selector |
 
 ## 12. Cómo se mantiene
 

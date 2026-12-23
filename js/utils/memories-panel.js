@@ -5,6 +5,7 @@ import {
   loadAthleteProfile, saveAthleteProfile, loadWeeklyRoutine, saveWeeklyRoutine,
 } from '../services/bia/memory.js';
 import { listWorkoutSummaries } from '../services/workouts.js';
+import { inferMuscleGroup } from '../services/muscle-groups.js';
 import { icons } from './icons.js';
 import { toast, esc, go } from './dom.js';
 import { askConfirm } from './confirm-sheet.js';
@@ -50,13 +51,19 @@ function profileRow([field, label], profile) {
     </div>`;
 }
 
+function routineGroup(text) {
+  if (!text) return '';
+  const g = inferMuscleGroup(text);
+  return g && g !== 'Otro' ? g : '';
+}
+
 function routineRow(r, i) {
-  const dot = r.dot && r.grupo ? ` style="--dot: ${esc(r.dot)}"` : '';
+  const g = routineGroup(r.grupo);
   return `
     <div class="agent-rec-row" data-index="${i}">
       <div class="agent-rec-day-main">
         <span class="agent-rec-day">${esc(r.dia)}</span>
-        <span class="agent-rec-day-dot"${dot}></span>
+        <span class="muscle-dot agent-rec-day-dot"${g ? ` data-g="${esc(g)}"` : ''} aria-hidden="true"></span>
         <span class="agent-rec-day-text${r.grupo ? '' : ' is-empty'}">${esc(r.grupo || 'Descanso')}</span>
       </div>
       ${pencil('edit-routine', `data-index="${i}"`, `Editar ${esc(r.dia)}`)}
@@ -227,10 +234,16 @@ export async function showMemoriesPanel(agent, { onChange } = {}) {
       const idx = Number(btn.dataset.index);
       const row = btn.closest('.agent-rec-row');
       const textEl = row.querySelector('.agent-rec-day-text');
+      const dotEl = row.querySelector('.agent-rec-day-dot');
       inlineEdit(row, routine[idx].grupo, [btn, textEl], async (value) => {
         routine[idx].grupo = value;
         await saveWeeklyRoutine(routine);
         setEmptyText(textEl, value || 'Descanso', !value);
+        if (dotEl) {
+          const g = routineGroup(value);
+          if (g) dotEl.dataset.g = g;
+          else delete dotEl.dataset.g;
+        }
         toast(value ? 'Rutina actualizada' : 'Día marcado como descanso');
       }, { short: true });
     },

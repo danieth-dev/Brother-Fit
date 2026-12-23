@@ -1,7 +1,7 @@
 /* Pantalla Entreno: empezar o repetir un entreno, anotar series, descanso y cierre.
  * Plantillas en workout/markup.js, reloj en workout/rest.js y estado en workout/session.js. */
 import {
-  getActiveWorkout, startWorkout, startWorkoutFromTemplate, finishWorkout, finishWorkoutSummary,
+  getActiveWorkout, startWorkout, startWorkoutFromTemplate, finishWorkout,
   deleteWorkout, listExercises, deleteSet, getWorkoutDetail, lastSessionSetsFor, prByExercise,
   muscleName, replaceRoutineExercise, getActivePlan, setActivePlan, clearActivePlan,
   loadActiveRest, saveActiveRest, clearActiveRest, listWorkoutSummaries, getWorkoutExerciseSets,
@@ -9,21 +9,20 @@ import {
 import { registerSet, setEffort, setTipo, skipRestClock } from '../services/effort.js';
 import { restSeconds, restLabel, orderExercises, nextRoutineStep, routineComplete, ROUTINE_DONE } from '../services/session-plan.js';
 import { getActiveAgent } from '../voice/fit-agent.js';
-import { saveMemory } from '../services/bia/memory.js';
-import { creatineSummary } from '../services/creatine.js';
-import { state, saveSettings, isModuleOn } from '../store.js';
+import { state, saveSettings, isModuleOn, weightUnit } from '../store.js';
 import { delegate, forms, changes, toast, esc, num, go } from '../utils/dom.js';
 import { formatDuration } from '../utils/dates.js';
 import { now } from '../utils/clock.js';
 import { icons } from '../utils/icons.js';
 import { bindExerciseEdit, openExerciseEditor } from '../utils/exercise-editor.js';
 import { askConfirm } from '../utils/confirm-sheet.js';
-import { weightUnit, toKg, fmtWeight, fmtVolume } from '../utils/units.js';
+import { toKg, fmtWeight } from '../utils/units.js';
 import { syncSegThumb } from '../utils/seg-swipe.js';
 import { maybePromptBackup } from '../utils/backup-nudge.js';
 import { session, setActiveExercise, resetSession } from './workout/session.js';
 import { idleMarkup, activeMarkup, todayLogMarkup, weightStep } from './workout/markup.js';
 import { startTicker, stopRest } from './workout/rest.js';
+import { confirmFinish, tellBiaWorkoutDone, confirmDiscard } from './workout/finish.js';
 import { setRestControls } from '../utils/rest-pill.js';
 import { openPicker } from '../utils/picker.js';
 import { syncWakeLock } from '../utils/wake-lock.js';
@@ -242,7 +241,7 @@ async function renderActive(el, w) {
   el.querySelector('.today-log')?.addEventListener('toggle', (e) => {
     session.todayLogOpen = e.currentTarget.open;
   });
-  prefillWeight(el, d.targetSet, isBodyweight(d.currentEx));
+  prefillWeight(el, d.targetSet, isBodyweight(d.currentEx), unidad);
   syncSubmit(el);
   watchSubmitInputs(el);
   scrollTargetRefCard(el);
@@ -300,10 +299,10 @@ async function finishFlow(w) {
 }
 
 /* El peso de la serie a superar; en peso corporal sin sesión anterior, 0 (solo el cuerpo). */
-function prefillWeight(el, targetSet, corporal) {
+function prefillWeight(el, targetSet, corporal, unidad) {
   const input = el.querySelector('form[data-form="set"] input[name="peso"]');
   if (!input || input.value) return;
-  if (targetSet) input.value = fmtWeight(targetSet.peso);
+  if (targetSet) input.value = fmtWeight(targetSet.peso, unidad);
   else if (corporal) input.value = '0';
 }
 
@@ -407,41 +406,6 @@ function syncDraftControls(el) {
 
 /* ---------- Terminar o descartar ---------- */
 
-async function confirmFinish(w) {
-  const pre = await finishWorkoutSummary(w.id);
-  const u = weightUnit();
-  return askConfirm({
-    title: '¿Terminar el entreno?',
-    body: 'Se guardará en tu historial y verás el progreso.',
-    stats: [
-      { value: String(pre.totalSets), label: pre.totalSets === 1 ? 'serie' : 'series' },
-      { value: formatDuration(now() - w.startedAt), label: 'duración', mono: true },
-      { value: fmtVolume(pre.volumenTotal, u) || '0', label: `${u} movidos` },
-    ],
-    confirmLabel: 'Terminar y guardar',
-    cancelLabel: 'Seguir entrenando',
-    danger: false,
-    stacked: true,
-  });
-}
-
-/* Bía recuerda la sesión y, si falta, recuerda la creatina al despedirse. */
-async function tellBiaWorkoutDone(w) {
-  const summary = await finishWorkoutSummary(w.id);
-  if (summary.totalSets <= 0) return;
-  const u = weightUnit();
-  const vol = fmtVolume(summary.volumenTotal, u);
-  const fecha = new Date(now()).toLocaleDateString('es');
-  await saveMemory(`Sesión completada el ${fecha}: ${summary.detalles}. Volumen total: ${vol} ${u} en ${summary.totalSets} series.`);
-  if (isModuleOn('modBia')) {
-    let cierre = `La sesión de entrenamiento ha finalizado. Resumen: ${summary.totalSets} series, volumen total ${vol} ${u}.`;
-    if (isModuleOn('modCreatina') && !(await creatineSummary()).tomadaHoy) {
-      cierre += ' Creatina de hoy: no tomada. Al despedirte, dilo en una sola frase y no lo repitas.';
-    }
-    getActiveAgent()?.sendContext(cierre);
-  }
-}
-
 function forgetActiveWorkout() {
   state.activeWorkoutId = null;
   state.activeExercise = null;
@@ -451,23 +415,6 @@ function forgetActiveWorkout() {
   setRestControls(null);
   clearActiveRest();
   syncWakeLock(false);
-}
-
-function confirmDiscard(w, groups) {
-  const n = groups.reduce((sum, g) => sum + g.sets.length, 0);
-  const dur = esc(formatDuration(now() - w.startedAt));
-  return askConfirm({
-    title: '¿Descartar este entreno?',
-    bodyHtml: n
-      ? `Se ${n === 1 ? 'perderá la' : 'perderán las'} <strong>${n} ${n === 1 ? 'serie guardada' : 'series guardadas'}</strong> (${dur}). Esta acción no se puede deshacer.`
-      : `Se borrará este entreno sin series (${dur}). Esta acción no se puede deshacer.`,
-    confirmLabel: 'Descartar entreno',
-    cancelLabel: 'Cancelar',
-    variant: 'alert',
-    icon: 'trash',
-    stacked: true,
-    safeFirst: true,
-  });
 }
 
 /* ---------- Guardar una serie ---------- */
@@ -485,8 +432,9 @@ async function saveSet(el, f, d) {
 }
 
 async function saveSetNow(el, f, d) {
+  const unidad = weightUnit();
   const exerciseId = Number(f.elements.exerciseId.value);
-  const peso = toKg(num(f.elements.peso.value));
+  const peso = toKg(num(f.elements.peso.value), unidad);
   const timed = timedForm(f);
   const segundos = timed ? parseTime(f.elements.segundos.value) : null;
   const reps = timed ? 0 : parseInt(f.elements.reps.value, 10);
@@ -532,7 +480,7 @@ async function saveSetNow(el, f, d) {
 
   const prevPR = d.pr?.maxPeso ?? 0;
   if (saved?.aviso) toast(saved.aviso);
-  else if (peso > prevPR && prevPR > 0) toast(`Nuevo récord: ${fmtWeight(peso)} ${weightUnit()}`);
+  else if (peso > prevPR && prevPR > 0) toast(`Nuevo récord: ${fmtWeight(peso, unidad)} ${unidad}`);
   await render(el);
 }
 

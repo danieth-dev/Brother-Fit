@@ -11,6 +11,7 @@ import * as agent from './views/agent.js';
 import * as meals from './views/meals.js';
 import { isModuleOn } from './store.js';
 import { esc, go, toast } from './utils/dom.js';
+import { syncSegsIn } from './utils/seg-swipe.js';
 
 const MODULE_GUARD = {
   creatine: { key: 'modCreatina', name: 'Creatina' },
@@ -64,6 +65,7 @@ export async function renderRoute() {
 
   const applySwap = () => {
     app.replaceChildren(section);
+    syncSegsIn(section);
     window.scrollTo(0, 0);
     document.title = routeKey === 'agent' ? 'Bía' : `${titleOf[routeKey]} · Bía`;
     document.body.classList.toggle('in-agent-view', name === 'agent');

@@ -2,7 +2,7 @@
  * Cada herramienta devuelve un objeto que el modelo lee; nunca toca el DOM.
  * Para que Entreno se entere de un cambio, se emite un aviso (utils/events.js). */
 
-import { state } from '../../store.js';
+import { state, weightUnit } from '../../store.js';
 import { queryWorkoutHistoryForFit } from './context.js';
 import { deleteMemory, loadAllMemories, saveAthleteProfile, saveMemory } from './memory.js';
 import { addBodyWeight, latestWeight } from '../body.js';
@@ -79,7 +79,7 @@ export async function executeToolCall(name, rawArgs) {
 
     let peso = null;
     const said = Number(args.peso);
-    const saidKg = Number.isFinite(said) ? toKg(said) : NaN;
+    const saidKg = Number.isFinite(said) ? toKg(said, weightUnit()) : NaN;
     const hasAdded = Number.isFinite(saidKg) && saidKg > 0 && saidKg <= 600;
     if (args.corporal === true) {
       peso = hasAdded ? saidKg : 0;
@@ -174,7 +174,7 @@ export async function executeToolCall(name, rawArgs) {
   }
   if (name === 'registrar_peso_corporal') {
     const rawPeso = Number(args.peso);
-    const pesoKg = Math.round(toKg(rawPeso) * 10) / 10;
+    const pesoKg = Math.round(toKg(rawPeso, weightUnit()) * 10) / 10;
     if (!Number.isFinite(pesoKg) || pesoKg < 20 || pesoKg > 300) {
       return { ok: false, error: 'Peso corporal fuera de rango válido.' };
     }

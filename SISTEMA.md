@@ -2,7 +2,7 @@
 
 Documento vivo del producto. Describe cómo está armado, dónde vive cada dato y qué no se puede romper. Cuando cambie el comportamiento, el esquema, una pantalla o la forma de publicar, este archivo se actualiza en el mismo cambio.
 
-Última revisión: 14 de diciembre de 2026. Base de datos versión 3. Caché de la app `v248`.
+Última revisión: 23 de diciembre de 2026. Base de datos versión 3. Caché de la app `v249`.
 
 ## Qué es
 
@@ -203,15 +203,7 @@ El 1RM ajustado es otra métrica, `peso * (1 + (reps + (10 - rpe)) / 30)`. Solo 
 
 `rpe-test.html` corre estos casos contra la base `brother-fit-rpe-test` y un reloj que se puede adelantar. No registra el service worker y no abre `brother-fit`.
 
-El catálogo inicial, por grupo:
-
-- Pecho: Press banca, Press inclinado con mancuernas, Aperturas, Press en poleas, Press Hammer, Flexiones
-- Espalda: Dominadas, Remo con barra, Jalón al pecho, Peso muerto, Remo unilateral, Remo T, Jalón a la cara
-- Piernas: Sentadilla, Prensa de piernas, Prensa de piernas vertical, Peso muerto rumano, Zancadas, Extensión de pierna, Sentadilla péndulo
-- Hombros: Press militar, Elevaciones laterales, Elevaciones frontales
-- Bíceps: Curl de bíceps, Curl martillo
-- Tríceps: Fondos, Extensión de tríceps, Copa
-- Core: Plancha, Crunch en polea
+El catálogo inicial (`BASE` en `js/services/seed.js`) trae **81 ejercicios** de gimnasio (barras, mancuernas, máquinas, poleas) y casa/calistenia, cada uno con ficha anatómica (`js/services/anatomy-catalog.js`) y sinónimos populares (`js/services/exercise-aliases.js`), repartidos en 7 grupos: Pecho (14), Espalda (17), Piernas (19), Hombros (9), Bíceps (7), Tríceps (8) y Core (7).
 
 Grupos que el atleta puede elegir al crear uno: Pecho, Espalda, Piernas, Hombros, Bíceps, Tríceps, Core, Cardio, Otro.
 
@@ -309,9 +301,9 @@ Las claves se escriben en «Conexión y clave» y quedan en `meta.geminiApiKey` 
 
 ## Interfaz
 
-Tokens en `css/tokens.css`. Fondo `#07080a`, texto `#f8fafc`, amarillo `#ffe600`. Hay modo claro (`data-modo="claro"`, fondo `#edf0f5`) y acentos azul y rosado (`data-tema`); `meta[name="theme-color"]` sigue al modo efectivo. El anillo y las barras de Comidas usan verde (`#10B981`), fuera de la paleta de acento. Fugaz One es solo la voz de los títulos, en peso 400, para que el navegador no invente una negrita. Números, etiquetas, cuerpo y el reloj usan la fuente de interfaz o la monoespaciada.
+Tokens en `css/tokens.css`. Fondo `#0a0a0a`, texto `#ffffff`, amarillo `#ffe600`. Hay modo claro (`data-modo="claro"`, fondo `#edf0f5`) y acentos azul y rosado (`data-tema`); `meta[name="theme-color"]` sigue al modo efectivo (`#07080a` o `#edf0f5`). El anillo y las barras de Comidas usan verde (`#10B981`), fuera de la paleta de acento. La tipografía de títulos, métricas héroe, etiquetas y botones primarios usa la familia local **Fit Display** (`FitDisplay-*.woff2`, pesos reales con `font-synthesis: none`); el cuerpo, listas y chat usan la fuente de interfaz del sistema (`--font`), y el cronómetro de sesión la monoespaciada (`--font-mono`).
 
-La isla de navegación sustituye una barra de borde a borde. El zoom con dos dedos está cerrado en el viewport. `html` y `body` no encadenan el scroll; las listas de la hoja y la de recuerdos de Bía sí se desplazan, con `overscroll-behavior: contain`.
+La isla de navegación sustituye una barra de borde a borde. El `viewport` permite pellizco para accesibilidad (WCAG 1.4.4) y los controles usan `touch-action: manipulation` para evitar zoom accidental por doble toque. `html` y `body` no encadenan el scroll; las listas de la hoja y la de recuerdos de Bía sí se desplazan, con `overscroll-behavior: contain`.
 
 ## Publicación
 
@@ -343,9 +335,9 @@ Medida el 15 de noviembre de 2026 contra las reglas de `AGENTS.md`. No se añade
 
 **Capas**
 
-Las vistas no abren IndexedDB y ningún servicio toca el DOM; `tests/rules.test.js` lo comprueba en cada `npm test`.
+Las vistas no abren IndexedDB, ningún servicio toca el DOM y ninguna utilidad pura depende de `store.js`, vistas o servicios; `tests/rules.test.js` lo comprueba en cada `npm test` sin excepciones.
 
-- `js/utils/units.js` es una utilidad pura pero lee la unidad elegida de `store.js` (`weightUnit()`), que a su vez abre la base. Corregirlo exige pasar la unidad a cada llamada. Es la única excepción que admite la prueba de capas.
+Resuelto en la `v249`: `weightUnit()` pasó a `js/store.js` y `js/utils/units.js` quedó 100 % pura (sin importar `store.js`); se eliminó la única excepción de capas que admitía `tests/rules.test.js`. Además se extrajo el catálogo/CRUD de ejercicios a `js/services/exercises.js`, la geometría SVG del mapa a `js/utils/anatomy-svg.js`, la pestaña de peso corporal a `js/views/progress/body-tab.js` y el cierre/descarte de Entreno a `js/views/workout/finish.js`: ningún módulo JS supera ya el umbral de ~600 líneas.
 
 Resuelto en la `v216`: `units.js` ya no importa `dom.js` (`fmtNum` vive en `units.js` y `dom.js` lo reexporta) y el conmutador kg / lb (`unitSegHtml`) pasó a `utils/components.js`. La línea «grupo · músculos» sale solo de `muscleLineHtml()` en `components.js`: Entreno, la lista de ejercicios y Progreso la comparten (antes Progreso tenía su copia y no recibió el arreglo de una sola línea).
 
@@ -355,9 +347,7 @@ Resuelto en la `v187`: «Borrar todo» pasa por `clearAllData()` del servicio de
 
 **Tamaño y responsabilidades**
 
-| Archivo | Líneas | Mezcla |
-| --- | --- | --- |
-| `js/services/workouts.js` | 645 | Catálogo de ejercicios, entrenos, series, récords y progreso. El siguiente corte: el catálogo de ejercicios aparte. |
+Sin archivos JS por encima de ~600 líneas tras la división de `workouts.js`, `anatomy-sheet.js`, `progress.js` y `workout.js` en la `v249`.
 
 **Antes de Play Store**
 
@@ -371,7 +361,7 @@ Pendiente:
 - **Modelo de la IA a futuro.** La versión actual funciona sin servidor (clave propia del atleta, 4A). Si más adelante se ofrece IA incluida con suscripción (4B), habrá que crear backend, cobro vía Play Billing y actualizar la política de privacidad.
 - **Formularios de Play Console:** seguridad de los datos (Data safety, con anexo listo en `docs/politica-privacidad.md`), declaración de apps de salud y fitness, clasificación de contenido.
 - **Ficha de la tienda:** capturas, ícono de 512 px, gráfico destacado de 1024×500, textos.
-- Pruebas: la lógica pura tiene 119 pruebas en `tests/` (Node, corren en CI antes de publicar) y la de base de datos, 37 en `rpe-test.html` (navegador, a mano), incluidas la ida y vuelta del respaldo, el archivo dañado y borrar todo. Faltan pruebas automatizadas de interfaz.
+- Pruebas: la lógica pura y reglas de código tienen 135 pruebas en `tests/` (Node, corren en CI antes de publicar) y la de base de datos, 37 en `rpe-test.html` (navegador, a mano), incluidas la ida y vuelta del respaldo, el archivo dañado y borrar todo. Faltan pruebas automatizadas de interfaz.
 
 ## Mapa de archivos
 
@@ -392,10 +382,11 @@ Pendiente:
 | `js/db.js` | IndexedDB. |
 | `js/store.js` | Ajustes en memoria. |
 | `js/router.js` | Rutas. |
-| `js/services/workouts.js` | Ejercicios, sesiones, series, descanso, PR y 1RM ajustado. |
+| `js/services/exercises.js` | Catálogo, normalización, búsqueda por nombre y CRUD de ejercicios. |
+| `js/services/workouts.js` | Sesiones, series, descanso, planes con rotación, PR y 1RM ajustado (reexporta el catálogo de `exercises.js`). |
 | `js/services/effort.js` | Tipo de serie, pregunta de esfuerzo y marcas. |
-| `js/services/seed.js` | Catálogo base de 75 ejercicios (gimnasio y casa) que no pisa lo ya creado. |
-| `js/services/anatomy-catalog.js` | Fichas anatómicas de los 75 ejercicios del catálogo (`ANATOMY`). |
+| `js/services/seed.js` | Catálogo base de 81 ejercicios (gimnasio y casa) que no pisa lo ya creado. |
+| `js/services/anatomy-catalog.js` | Fichas anatómicas de los 81 ejercicios del catálogo (`ANATOMY`). |
 | `js/services/exercise-aliases.js` | Sinónimos populares de gimnasio y casa para el buscador y la voz de Bía. |
 | `js/services/body.js` | Peso corporal. |
 | `js/services/creatine.js` | Tomas y saturación. |
@@ -420,11 +411,11 @@ Pendiente:
 | `js/services/weekly-volume.js` | Series efectivas semanales (RIR 0–3) por grupo muscular (directas e indirectas ×0,5) y adherencia de 6 semanas. |
 | `js/views/*.js` | Una pantalla por archivo: home, workout, history, progress, creatine, meals, agent, settings, appearance. |
 | `js/views/agent/` | Partes de la pantalla Bía: alta de la clave (`key-setup.js`), plantilla (`chat-markup.js`), lista de mensajes y reportes (`messages.js`) y tarjetas de herramientas (`chat-cards.js`). |
-| `js/views/workout/` | Partes de la pantalla Entreno que solo usa `workout.js`: estado entre repintados (`session.js`), plantillas (`markup.js`) y reloj de la sesión y fin del descanso (`rest.js`). |
+| `js/views/workout/` | Partes de la pantalla Entreno que solo usa `workout.js`: estado entre repintados (`session.js`), plantillas (`markup.js`), reloj de la sesión y fin del descanso (`rest.js`), cronómetro por tiempo (`stopwatch.js`) y cierre/descarte (`finish.js`). |
 | `js/services/timed.js` | Ejercicios por tiempo: cuáles son, leer y escribir «0:45», el esfuerzo en segundos y la serie leída como medida. Puras, con pruebas. |
 | `js/services/bodyweight.js` | Ejercicios de peso corporal: cuáles son, carga estimada, peso corporal de una fecha, resumen de sesión en reps y la carga en palabras. Puras, con pruebas. |
 | `js/services/bodyweight-progress.js` | Progreso de un ejercicio de peso corporal: sesiones en reps y carga estimada con el peso corporal de cada fecha. |
-| `js/views/progress/` | Partes de Progreso que solo usa `progress.js`: chip de tendencia (`trend.js`), franja «Tu habitual» (`habitual-strip.js`), progreso de peso corporal (`bodyweight.js`) y vista semanal (`weekly.js`). |
+| `js/views/progress/` | Partes de Progreso que solo usa `progress.js`: chip de tendencia (`trend.js`), franja «Tu habitual» (`habitual-strip.js`), progreso de peso corporal (`bodyweight.js`), pestaña de peso corporal (`body-tab.js`) y vista semanal (`weekly.js`). |
 | `js/services/habitual.js` | «Lo habitual» de un ejercicio: mejor serie de trabajo por sesión, mediana de las últimas 4 y el aviso de bajada de más de un 10 %. Puras, con pruebas. |
 | `js/services/session-plan.js` | Reglas puras del entreno en curso: descanso automático, título de una sesión, orden de la lista y siguiente paso de la rutina. |
 | `js/utils/meal-scanner.js` | Hoja de foto → resultado, edición de gramos y guardado de una comida. |
@@ -454,10 +445,12 @@ Pendiente:
 | `js/utils/rest-pill.js` | Cápsula del descanso sobre la isla: cuenta atrás, barra y la acción de la rutina que le pasa Entreno (`setRestControls`). |
 | `js/utils/rest-sheet.js` | Hoja del descanso: −15 s, +30 s, la acción de la rutina y «Saltar descanso». |
 | `js/utils/chart.js` | Gráfica SVG; opcionalmente una línea de referencia (`ref`) y el último punto hueco (`openLast`). |
+| `js/utils/anatomy-svg.js` | Geometría SVG (siluetas y zonas de vistas frontal, perfil y posterior) y etiquetas del mapa anatómico. |
+| `js/utils/anatomy-sheet.js` | Hoja inferior del mapa anatómico: interacción, encuadre unificado, zoom y giro. |
 | `js/utils/clock.js` | Reloj único. Las pruebas pueden adelantarlo. |
 | `js/utils/set-line.js` | Botones de esfuerzo en la serie ya hecha. |
 | `rpe-test.html` | Casos del esfuerzo, las herramientas de Bía y el respaldo sobre una base temporal. |
 | `tests/*.test.js` | Pruebas de lógica pura con `node:test`. `npm test`. |
 | `tests/rules.test.js` | Reglas de `AGENTS.md` comprobadas leyendo el código: capas, estilo, publicación y piezas únicas. |
 | `package.json` | Solo para las pruebas: `type: module` y el script `test`. Sin dependencias; no se publica. |
-| `fonts/FugazOne-Regular.ttf` | Títulos. Licencia en `fonts/OFL.txt`. |
+| `fonts/FitDisplay-*.woff2` | Familia Fit Display (Display, Condensed y Upright). Licencia en `fonts/OFL.txt`. |

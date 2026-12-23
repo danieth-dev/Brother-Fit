@@ -11,8 +11,9 @@ Esta skill concentra las reglas anatómicas, geométricas y de verificación de 
 
 - `js/services/anatomy.js`: módulo **puro** (sin DOM ni IndexedDB). Define `ANATOMY`, `muscleAnatomy()`, `muscleFocus()`, `anatomySummaryForFit()`, `anatomyZones()` y `zonesForLabel()`.
 - `js/services/seed.js`: catálogo `BASE`. Todo ejercicio en `BASE` **debe** tener entrada en `ANATOMY`.
-- `js/utils/anatomy-sheet.js`: hoja modal (`openAnatomySheet`) con el SVG 2.5D en 3 vistas (`frontal`, `perfil`, `posterior`), zonas interactivas, encuadre automático unificado, zoom/pan por `viewBox` y deslizamiento horizontal.
-- `css/components/14-anatomia.css`: estilos y tokens del diagrama (colores por rol, modo oscuro/claro, los 3 acentos, `non-scaling-stroke`).
+- `js/utils/anatomy-svg.js`: geometría SVG 2.5D en 3 vistas (`frontal`, `perfil`, `posterior`), siluetas, zonas interactivas y `ZONE_LABELS`.
+- `js/utils/anatomy-sheet.js`: hoja modal (`openAnatomySheet`), encuadre automático unificado, zoom/pan por `viewBox` y deslizamiento horizontal.
+- `css/components/04-series-descanso.css`: estilos y tokens del diagrama (colores por rol, modo oscuro/claro, los 3 acentos, `non-scaling-stroke`).
 - `tests/logic-anatomy.test.js`: suite automática que valida nomenclatura, longitud de línea compacta, correspondencia 1:1 con zonas SVG, interactividad y contención geométrica dentro de la silueta.
 
 ## 2. Reglas de nomenclatura y rigor biomecánico
@@ -29,7 +30,7 @@ Esta skill concentra las reglas anatómicas, geométricas y de verificación de 
    - La línea compacta generada por `muscleFocus(nombre)` no puede superar **32 caracteres** (validado por prueba automática).
    - La `nota` debe superar 20 caracteres, explicar con claridad qué hace el ejercicio y reforzar el concepto de énfasis frente a aislamiento cuando corresponda.
 
-## 3. Reglas del SVG interactivo (`js/utils/anatomy-sheet.js`)
+## 3. Reglas del SVG interactivo (`js/utils/anatomy-svg.js` y `js/utils/anatomy-sheet.js`)
 
 1. **Coordenadas y simetría.**
    - Las siluetas frontal y posterior usan eje central `x = 0` proyectado a `BODY_CX = 96` mediante `placePath(d, cx, flip)` y `pair(d, cx)`.
@@ -42,7 +43,7 @@ Esta skill concentra las reglas anatómicas, geométricas y de verificación de 
    - Los músculos profundos (`pec-menor`, `transverso`, `romboides`) llevan la marca de profundidad para mostrarse solo cuando participan en el ejercicio.
 3. **Contención geométrica y trazos.**
    - Ningún polígono muscular puede salirse de su silueta (`BODY_SILHOUETTE` o perfil), salvo la tolerancia de trazo validada por `tests/logic-anatomy.test.js`.
-   - El contorno corporal y muscular usa `vector-effect: non-scaling-stroke` en CSS (`14-anatomia.css`) para no engordar ni tapar zonas al hacer zoom.
+   - El contorno corporal y muscular usa `vector-effect: non-scaling-stroke` en CSS (`04-series-descanso.css`) para no engordar ni tapar zonas al hacer zoom.
    - La cápsula de inspección del músculo tocado se muestra debajo de la figura para que el dedo nunca la tape.
 4. **Encuadre, zoom y gestos.**
    - El encuadre inicial (`computeUnifiedFrame()`) centra el bloque vertical activo manteniendo un centro estable entre `Frontal`, `Perfil` y `Posterior`.
@@ -53,8 +54,8 @@ Esta skill concentra las reglas anatómicas, geométricas y de verificación de 
 ## 4. Procedimiento al agregar o editar un ejercicio o zona
 
 1. **Datos:** editar `ANATOMY` en `js/services/anatomy.js` (y `zonesForLabel` si se añade un músculo o porción nueva).
-2. **SVG (si aplica):** añadir o ajustar la zona en `js/utils/anatomy-sheet.js` y su etiqueta en `ZONE_LABELS`.
-3. **Estilos (si aplica):** editar solo `css/components/14-anatomia.css` usando tokens de `css/tokens.css` (cero hex, cero `rgba()` del acento a mano).
+2. **SVG (si aplica):** añadir o ajustar la zona en `js/utils/anatomy-svg.js` y su etiqueta en `ZONE_LABELS`.
+3. **Estilos (si aplica):** editar solo `css/components/04-series-descanso.css` usando tokens de `css/tokens.css` (cero hex, cero `rgba()` del acento a mano).
 4. **Pruebas automáticas obligatorias:**
    ```powershell
    npm test

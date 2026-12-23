@@ -21,13 +21,13 @@
   background: var(--primary);
   box-shadow: var(--shadow-sm);
   pointer-events: none;
+  transition: none;
+}
+.seg.seg--animate:not(.seg--dragging) .seg-thumb {
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s ease, height 0.2s ease;
 }
 .seg.seg--dragging {
   touch-action: none;
-}
-.seg.seg--dragging .seg-thumb {
-  transition: none;
 }
 .seg.seg--swipeable button {
   position: relative;
@@ -90,10 +90,6 @@
   border-radius: var(--r-md);
   box-shadow: none;
   pointer-events: none;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s ease, height 0.2s ease;
-}
-.seg.metric-seg.seg--dragging .seg-thumb {
-  transition: none;
 }
 html[data-modo="claro"] .seg.metric-seg .seg-thumb {
   background: var(--seg-on);
@@ -226,6 +222,9 @@ html[data-modo="claro"] .seg.metric-seg:not(:has(.seg-thumb)) button[aria-presse
 .seg.tipo-seg button[aria-pressed="true"] {
   color: var(--primary-ink);
   font-weight: 800;
+}
+.seg.tipo-seg:not(.seg--swipeable) button[aria-pressed="true"] {
+  background: var(--primary);
 }
 
 .seg.tipo-seg button[aria-pressed="false"]:hover {

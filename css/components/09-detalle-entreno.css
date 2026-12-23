@@ -444,10 +444,6 @@ html[data-modo="claro"] .seg.editor-tipo-seg {
   border-radius: 8px;
   box-shadow: none;
   pointer-events: none;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s ease, height 0.2s ease;
-}
-.seg.editor-tipo-seg.seg--dragging .seg-thumb {
-  transition: none;
 }
 html[data-modo="claro"] .seg.editor-tipo-seg .seg-thumb {
   background: var(--seg-on);
@@ -558,19 +554,14 @@ html[data-modo="claro"] .editor-rir-btn:not([aria-pressed="true"]) {
   justify-content: space-between;
   padding: 2px 0 0;
 }
-.btn-text-danger {
+.editor-actions-row .btn-text-danger {
+  min-height: 44px;
   height: 44px;
   padding: 0 4px;
-  border: none;
-  background: transparent;
-  color: var(--red);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
   transition: opacity 0.15s ease;
 }
-.btn-text-danger:hover {
+.editor-actions-row .btn-text-danger:hover {
+  background: transparent;
   opacity: 0.8;
   text-decoration: underline;
 }

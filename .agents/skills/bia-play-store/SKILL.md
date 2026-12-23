@@ -27,21 +27,18 @@ Antes de improvisar soluciones frágiles en web pura, evalúa las señales de `A
 
 ---
 
-## 2. Bloqueadores obligatorios antes de enviar a revisión en Play Console
+## 2. Estado de cumplimiento antes de enviar a revisión en Play Console
 
-Comprueba estos archivos del repositorio uno por uno:
+Comprueba estos puntos del repositorio uno por uno:
 
-1. **Datos del editor (`js/app-info.js`):**
-   - `supportEmail` no puede estar vacío (correo público de soporte y reportes de Bía).
-   - `privacyUrl` debe apuntar a una URL pública HTTPS estable y accesible sin login.
-2. **Política de privacidad (`docs/politica-privacidad.md`):**
-   - Quitar el aviso de «BORRADOR» y completar todos los corchetes `[fecha]`, `[responsable]`, `[país]`, `[correo]`, `[13/16]`.
-   - Elegir explícitamente **4A** (clave BYOK del usuario) o **4B** (servidor proxy propio) y borrar la alternativa no usada.
-   - Publicar una versión HTML/pública en la URL de `privacyUrl` y añadirla a `.github/workflows/deploy.yml` si vive en GitHub Pages.
-   - Verificar que sigue siendo fiel al código real: **las fotos de comida nunca se guardan**, la clave de IA no sale en respaldos, el borrado total funciona en **Ajustes → Zona de riesgo → Borrar todos los datos**.
-3. **Modelo de acceso a la IA para usuarios externos:**
-   - Si se mantiene BYOK (4A), explicar claramente el flujo sin fricción y que la app funciona 100 % útil sin configurar IA (registro, creatina, peso, comidas manuales, mapa muscular).
-   - Si se cobra por acceso a IA gestionada en Android, usar **Google Play Billing** (requisito de políticas de pagos de Play).
+1. **Datos del editor (`js/app-info.js`) — Resuelto (`v241`):**
+   - `supportEmail` (`danieth.contact@gmail.com`) y `privacyUrl` (`https://danieth-dev.github.io/Brother-Fit/privacidad.html`) configurados y enlazados en Ajustes.
+2. **Política de privacidad (`docs/politica-privacidad.md` y `privacidad.html`) — Resuelto (`v241`):**
+   - Política definitiva para el modelo **4A** (sin servidor, clave BYOK del atleta, edad mínima 16 años) publicada en `privacidad.html` (incluida en `.github/workflows/deploy.yml` y `sw.js`).
+   - Mantenerla sincronizada si cambia lo que se guarda o se envía: **las fotos de comida nunca se guardan**, la clave de IA no sale en respaldos y el borrado total funciona en **Ajustes → Zona de riesgo → Borrar todos los datos**.
+3. **Modelo de acceso a la IA para usuarios externos (decisión de producto):**
+   - En v1 (BYOK / 4A), asegurar que la app comunica con claridad que funciona 100 % útil sin configurar IA (registro, creatina, peso, comidas manuales, mapa muscular).
+   - Si en el futuro se ofrece IA gestionada con suscripción (4B), implementar backend, **Google Play Billing** y actualizar la política de privacidad.
 
 ---
 
@@ -61,9 +58,9 @@ Usa como base el anexo de `docs/politica-privacidad.md` y confirma en el código
 
 ## 4. Calidad técnica Android / PWA antes de generar el `.aab`
 
-1. **Manifiesto e iconos:**
+1. **Manifiesto, iconos y viewport:**
    - `manifest.webmanifest` válido, `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png` (zona segura 40 % radio, fondo `#07080a`).
-   - Revisar `index.html` `<meta name="viewport">`: evaluar quitar `maximum-scale=1, user-scalable=no` si impide accesibilidad/zoom de texto (WCAG 1.4.4 / auditorías Lighthouse y Play Accessibility).
+   - `<meta name="viewport">` en `index.html` ya permite pellizco accesible (`v240`, WCAG 1.4.4) con `touch-action: manipulation` en controles.
 2. **Offline real:**
    - Probar arranque en modo avión tras primera visita: toda la app, fuentes `FitDisplay-*.woff2`, iconos y SVG deben responder desde `sw.js` sin 404.
 3. **Pruebas en dispositivo/emulador Android (con `android-cli`):**

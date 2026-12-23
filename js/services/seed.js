@@ -1,7 +1,7 @@
 /* Catálogo base (81 ejercicios): gimnasio (máquinas, poleas, barras, mancuernas) y casa/calistenia.
  * En cada arranque se añaden los que falten; un nombre ya existente nunca se pisa ni se duplica. */
 import { db } from '../db.js';
-import { addExercise } from './workouts.js';
+import { addExercise } from './exercises.js';
 
 export const BASE = [
   // Pecho (14)

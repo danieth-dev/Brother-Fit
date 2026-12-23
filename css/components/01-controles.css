@@ -169,6 +169,26 @@
   border-color: var(--red);
   color: var(--on-color);
 }
+.btn-text-danger {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--red);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.btn-text-danger:hover {
+  background: var(--red-dim);
+}
+.btn-text-danger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.3);
+}
 .btn-confirm.btn-danger:active {
   filter: brightness(0.92);
 }
@@ -237,6 +257,7 @@
 }
 
 .field {
+  position: relative;
   display: block;
 }
 .field > span {
@@ -566,9 +587,6 @@
 }
 
 /* El <select> nativo del teléfono no hereda la paleta. El disparador y la hoja sí. */
-.field {
-  position: relative;
-}
 .field select.picker-native,
 .field input.picker-native {
   position: absolute;
@@ -718,8 +736,7 @@ body.picker-open {
   font-size: var(--fs-xs);
   font-weight: 700;
 }
-.time-step button,
-.time-period button {
+.time-step button {
   min-height: 52px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
@@ -743,8 +760,15 @@ body.picker-open {
   margin-top: 12px;
 }
 .time-period button {
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
   font-family: var(--font);
   font-size: var(--fs-base);
+  font-weight: 700;
+  cursor: pointer;
 }
 .time-period button[aria-pressed="true"] {
   background: var(--primary);

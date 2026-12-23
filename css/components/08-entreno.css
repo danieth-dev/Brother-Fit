@@ -55,26 +55,6 @@
   background: var(--surface-2);
   border-color: var(--muted);
 }
-.btn-text-danger {
-  min-height: 48px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--red);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.btn-text-danger:hover {
-  background: var(--red-dim);
-}
-.btn-text-danger:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.3);
-}
 
 /* ---------- Pantalla de lanzamiento de entrenamiento (Entreno sin iniciar) ---------- */
 .workout-status-idle {

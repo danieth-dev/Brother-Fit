@@ -2,6 +2,7 @@
  * Un toque (también con un poco de temblor) sigue eligiendo la opción. */
 
 const BOUND = new WeakSet();
+const LAST_ACTIVE = new WeakMap();
 const RESIZE_OBSERVER = typeof ResizeObserver === 'function'
   ? new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -33,25 +34,34 @@ function ensureThumb(seg) {
   return thumb;
 }
 
-export function syncSegThumb(seg) {
+/* Solo anima cuando cambia la opción elegida (o al soltar un arrastre), nunca al montar o redimensionar. */
+export function syncSegThumb(seg, { animate = null } = {}) {
   if (!(seg instanceof HTMLElement) || !seg.classList.contains('seg')) return;
   const thumb = ensureThumb(seg);
   const btns = buttonsOf(seg);
   const active = btns.find((b) => b.getAttribute('aria-pressed') === 'true') || btns[0];
   if (!active) {
     thumb.hidden = true;
+    LAST_ACTIVE.delete(seg);
     return;
   }
   if (!seg.isConnected || active.offsetWidth === 0) {
     requestAnimationFrame(() => {
-      if (seg.isConnected && active.offsetWidth > 0) syncSegThumb(seg);
+      if (seg.isConnected && active.offsetWidth > 0) syncSegThumb(seg, { animate: false });
     });
     return;
+  }
+  const prev = LAST_ACTIVE.get(seg);
+  if (animate === false || prev == null) {
+    seg.classList.remove('seg--animate');
+  } else if (animate === true || prev !== active) {
+    seg.classList.add('seg--animate');
   }
   thumb.hidden = false;
   thumb.style.width = `${active.offsetWidth}px`;
   thumb.style.height = `${active.offsetHeight}px`;
   thumb.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+  LAST_ACTIVE.set(seg, active);
 }
 
 function placeThumb(seg, x, y, w, h) {
@@ -138,13 +148,13 @@ function thumbLayout(btns, centerX, centerY = null) {
 
 function bindSeg(seg) {
   if (BOUND.has(seg)) {
-    syncSegThumb(seg);
+    syncSegThumb(seg, { animate: false });
     return;
   }
   BOUND.add(seg);
   seg.classList.add('seg--swipeable');
   ensureThumb(seg);
-  syncSegThumb(seg);
+  syncSegThumb(seg, { animate: false });
 
   const mo = new MutationObserver(() => {
     if (!seg.classList.contains('seg--dragging')) syncSegThumb(seg);
@@ -240,13 +250,13 @@ function bindSeg(seg) {
       const target = btns[idx];
       const curBtn = btns[activeIndex(btns)];
       if (target && target !== curBtn) target.click();
-      else syncSegThumb(seg);
+      else syncSegThumb(seg, { animate: true });
       swallowClick = true;
       clearTimeout(swallowTimer);
       swallowTimer = setTimeout(() => { swallowClick = false; }, 50);
     } else {
       /* Toque o gesto corto: deja pasar el click nativo al botón. */
-      syncSegThumb(seg);
+      syncSegThumb(seg, { animate: didDrag });
     }
     axis = null;
     didDrag = false;
@@ -274,10 +284,10 @@ function bindSeg(seg) {
   seg.addEventListener('click', onClickCapture, true);
   RESIZE_OBSERVER?.observe(seg);
 
-  requestAnimationFrame(() => syncSegThumb(seg));
+  requestAnimationFrame(() => syncSegThumb(seg, { animate: false }));
 }
 
-function scan(root) {
+export function syncSegsIn(root) {
   const base = root instanceof Element ? root : document;
   if (base.classList?.contains('seg')) bindSeg(base);
   base.querySelectorAll?.('.seg').forEach(bindSeg);
@@ -285,12 +295,12 @@ function scan(root) {
 
 export function watchSegs(root) {
   const el = root || document.getElementById('app') || document.body;
-  scan(el);
+  syncSegsIn(el);
   new MutationObserver((records) => {
     for (const rec of records) {
       for (const node of rec.addedNodes) {
         if (node.nodeType !== 1) continue;
-        scan(node);
+        syncSegsIn(node);
       }
       if (rec.type === 'attributes' && rec.target instanceof Element) {
         const seg = rec.target.closest?.('.seg');
@@ -305,6 +315,6 @@ export function watchSegs(root) {
     attributeFilter: ['aria-pressed', 'disabled'],
   });
   window.addEventListener('resize', () => {
-    el.querySelectorAll?.('.seg').forEach(syncSegThumb);
+    el.querySelectorAll?.('.seg').forEach((seg) => syncSegThumb(seg, { animate: false }));
   }, { passive: true });
 }

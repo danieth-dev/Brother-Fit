@@ -1,13 +1,12 @@
 /* Instrucciones de sistema de Bía: personaje, forma de hablar, reglas y contexto del atleta. */
 
-import { state } from '../../store.js';
+import { state, weightUnit } from '../../store.js';
 import { getBodyMetricsContextForFit, getRecentWorkoutsForFit } from './context.js';
 import { loadAllMemories, loadAthleteProfile, loadWeeklyRoutine } from './memory.js';
 import { latestWeight } from '../body.js';
 import { getMealsContextForFit } from '../meals.js';
 import { getActiveWorkout } from '../workouts.js';
 import { anatomySummaryForFit } from '../anatomy.js';
-import { weightUnit } from '../../utils/units.js';
 
 export async function buildSystemInstruction() {
   const [memories, recentWorkoutsCtx, profile, routine, mealsCtx, bodyCtx, activeWorkout] = await Promise.all([

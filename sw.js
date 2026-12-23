@@ -1,7 +1,7 @@
 /* Service worker de Bía.
  * Con red responde lo publicado y guarda una copia. Sin red usa esa copia.
  * Sube VERSION al publicar para que el teléfono suelte la caché anterior. */
-const VERSION = 'v248';
+const VERSION = 'v249';
 const CACHE = `brother-ft-${VERSION}`;
 
 const ASSETS = [
@@ -45,6 +45,7 @@ const ASSETS = [
   './js/utils/sheet-drag.js',
   './js/utils/rest-pill.js',
   './js/utils/rest-sheet.js',
+  './js/utils/anatomy-svg.js',
   './js/utils/anatomy-sheet.js',
   './js/utils/backup-nudge.js',
   './js/utils/clock.js',
@@ -61,6 +62,7 @@ const ASSETS = [
   './js/utils/image.js',
   './js/utils/report-sheet.js',
   './js/utils/wake-lock.js',
+  './js/services/exercises.js',
   './js/services/workouts.js',
   './js/services/anatomy.js',
   './js/services/anatomy-catalog.js',
@@ -104,11 +106,13 @@ const ASSETS = [
   './js/views/workout/markup.js',
   './js/views/workout/rest.js',
   './js/views/workout/stopwatch.js',
+  './js/views/workout/finish.js',
   './js/views/history.js',
   './js/views/progress.js',
   './js/views/progress/trend.js',
   './js/views/progress/habitual-strip.js',
   './js/views/progress/bodyweight.js',
+  './js/views/progress/body-tab.js',
   './js/views/progress/weekly.js',
   './js/views/creatine.js',
   './js/views/meals.js',

@@ -5,7 +5,7 @@
 import { icons } from './icons.js';
 import { fmtNum, esc } from './dom.js';
 import { formatLong, formatTime12 } from './dates.js';
-import { weightUnit } from './units.js';
+import { weightUnit } from '../store.js';
 
 /** Conmutador kg / lb. */
 export function unitSegHtml(unit = weightUnit(), action = 'unidad') {

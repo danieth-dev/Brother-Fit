@@ -19,7 +19,8 @@ import {
 } from '../utils/dates.js';
 import { icons } from '../utils/icons.js';
 import { askConfirm } from '../utils/confirm-sheet.js';
-import { weightUnit, fmtWeight, fmtVolume, fromKg, toKg, weightStep } from '../utils/units.js';
+import { weightUnit } from '../store.js';
+import { fmtWeight, fmtVolume, fromKg, toKg, weightStep } from '../utils/units.js';
 import { isBodyweight } from '../services/bodyweight.js';
 import { isTimedSet, formatTime, TIME_STEP_S, HOLD_LABELS } from '../services/timed.js';
 import { syncSegThumb } from '../utils/seg-swipe.js';
