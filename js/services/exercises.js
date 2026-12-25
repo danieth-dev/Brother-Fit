@@ -127,6 +127,13 @@ const CATALOG_RENAMES = new Map([
   ['extension de triceps', 'Extensión de tríceps en polea'],
   ['remo unilateral', 'Remo unilateral con mancuerna'],
   ['pajaros', 'Elevaciones posteriores con mancuernas'],
+  ['press declinado', 'Press declinado con barra'],
+  ['sentadilla', 'Sentadilla con barra'],
+  ['elevaciones laterales', 'Elevaciones laterales con mancuernas'],
+  ['elevaciones frontales', 'Elevaciones frontales con mancuernas'],
+  ['curl de biceps', 'Curl de bíceps con mancuernas'],
+  ['peso muerto rumano', 'Peso muerto rumano con barra'],
+  ['sentadilla goblet', 'Sentadilla copa'],
 ]);
 
 export async function sanitizeExercises() {

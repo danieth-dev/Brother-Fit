@@ -1,8 +1,8 @@
-/* Fichas anatómicas del catálogo BASE (84 ejercicios). Módulo puro, sin DOM ni IndexedDB.
+/* Fichas anatómicas del catálogo BASE (90 ejercicios). Módulo puro, sin DOM ni IndexedDB.
  * Regla: solo nombres anatómicos reales (Terminologia Anatomica); nunca jerga ni mecánica de máquinas.
  * Cada nota responde en lenguaje claro para qué sirve la variante y una pista práctica para sentirla bien. */
 export const ANATOMY = {
-  // Pecho (15 + 1 diamante en Tríceps)
+  // Pecho (16 + 1 diamante en Tríceps)
   'Press banca': {
     principales: ['pectoral mayor'],
     enfasis: 'porción esternocostal',
@@ -27,11 +27,17 @@ export const ANATOMY = {
     secundarios: ['tríceps braquial', 'deltoides (porción anterior)'],
     nota: 'Da un recorrido más amplio que la barra y corrige diferencias entre brazos; baja hasta sentir un estiramiento cómodo en el pectoral mayor sin rebotar.',
   },
-  'Press declinado': {
+  'Press declinado con barra': {
     principales: ['pectoral mayor'],
     enfasis: 'porción abdominal',
     secundarios: ['tríceps braquial', 'deltoides (porción anterior)'],
-    nota: 'Orienta el empuje hacia la porción abdominal del pectoral mayor quitando algo de carga al hombro; mantén las escápulas firmes contra el banco.',
+    nota: 'Permite mover buena carga orientando el empuje hacia la porción abdominal del pectoral mayor y quitando tensión al hombro; baja la barra con control hacia la parte baja del esternón.',
+  },
+  'Press declinado con mancuernas': {
+    principales: ['pectoral mayor'],
+    enfasis: 'porción abdominal',
+    secundarios: ['tríceps braquial', 'deltoides (porción anterior)'],
+    nota: 'Da más recorrido que la barra y trabaja cada brazo por separado con énfasis en la porción abdominal del pectoral mayor; mantén las escápulas firmes contra el banco al bajar.',
   },
   'Aperturas planas con mancuernas': {
     principales: ['pectoral mayor'],
@@ -204,12 +210,12 @@ export const ANATOMY = {
     nota: 'Fortalece de forma directa la parte alta del trapecio; sube los hombros en vertical hacia las orejas con una pausa breve arriba, sin hacer círculos.',
   },
 
-  // Piernas (19)
-  'Sentadilla': {
+  // Piernas (22)
+  'Sentadilla con barra': {
     principales: ['cuádriceps', 'glúteo mayor'],
     enfasis: null,
     secundarios: ['aductores', 'erector de la columna'],
-    nota: 'Pilar de fuerza para todo el tren inferior; mantén el pie bien apoyado, empuja las rodillas en línea con las puntas y baja controlado hasta donde tu postura siga firme.',
+    nota: 'Pilar de fuerza con barra para todo el tren inferior; mantén el pie bien apoyado, empuja las rodillas en línea con las puntas y baja controlado hasta donde tu postura siga firme.',
   },
   'Sentadilla sin peso': {
     principales: ['cuádriceps', 'glúteo mayor'],
@@ -217,11 +223,17 @@ export const ANATOMY = {
     secundarios: ['aductores'],
     nota: 'Opción accesible en casa o para calentar y ganar resistencia sin equipo; controla la bajada en 2 segundos manteniendo los talones apoyados.',
   },
+  'Sentadilla con mancuernas': {
+    principales: ['cuádriceps', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['aductores', 'erector de la columna', 'flexores del antebrazo'],
+    nota: 'Sostener dos mancuernas a los costados evita cargar peso sobre los hombros y facilita subir peso respecto a la sentadilla copa; mantén el pecho erguido y las rodillas alineadas con las puntas.',
+  },
   'Sentadilla búlgara': {
     principales: ['cuádriceps', 'glúteo mayor'],
     enfasis: null,
     secundarios: ['aductores', 'isquiotibiales'],
-    nota: 'Gran estímulo unilateral con mucha menos carga lumbar que la barra; el peso va casi todo en la pierna delantera y el pie trasero solo da equilibrio.',
+    nota: 'Gran estímulo unilateral con alta estabilidad de cadera (glúteo medio) y menos carga lumbar que la barra; sirve sin peso, con 1 mancuerna apoyándote o con 2: torso erguido carga más cuádriceps y leve inclinación suma glúteo mayor.',
   },
   'Sentadilla Hack': {
     principales: ['cuádriceps'],
@@ -229,11 +241,11 @@ export const ANATOMY = {
     secundarios: ['glúteo mayor', 'aductores'],
     nota: 'Máquina guiada con espalda apoyada que deja doblar mucho la rodilla para exprimir los cuádriceps con seguridad; controla bien el fondo sin rebotar.',
   },
-  'Sentadilla Goblet': {
+  'Sentadilla copa': {
     principales: ['cuádriceps', 'glúteo mayor'],
     enfasis: null,
-    secundarios: ['aductores', 'erector de la columna', 'recto abdominal'],
-    nota: 'Sostener la mancuerna pegada al pecho ayuda a mantener el torso erguido y bajar profundo, ideal para aprender la sentadilla o entrenar con poco material.',
+    secundarios: ['aductores', 'erector de la columna', 'recto abdominal (estabilizador del tronco)'],
+    nota: 'Sostener una sola mancuerna pegada al pecho con ambas manos ayuda a mantener el torso erguido y bajar profundo, ideal para aprender la sentadilla o entrenar con poco material.',
   },
   'Prensa de piernas': {
     principales: ['cuádriceps', 'glúteo mayor'],
@@ -253,17 +265,29 @@ export const ANATOMY = {
     secundarios: ['cuádriceps', 'erector de la columna', 'trapecio'],
     nota: 'Desarrolla fuerza global en toda la cadena posterior; mantén la barra pegada a las piernas y piensa en empujar el suelo con los pies antes de extender la cadera.',
   },
-  'Peso muerto rumano': {
+  'Peso muerto rumano con barra': {
     principales: ['isquiotibiales', 'glúteo mayor'],
     enfasis: null,
     secundarios: ['erector de la columna'],
-    nota: 'Prioriza el estiramiento de isquiotibiales y glúteo mayor con menos fatiga que el convencional; lleva la cadera hacia atrás con rodillas semiflexionadas y sube cuando ya no avance más.',
+    nota: 'Permite progresar cargas altas estirando isquiotibiales y glúteo mayor con menos fatiga que el peso muerto convencional; desliza la barra pegada a los muslos llevando la cadera atrás.',
+  },
+  'Peso muerto rumano con mancuernas': {
+    principales: ['isquiotibiales', 'glúteo mayor'],
+    enfasis: null,
+    secundarios: ['erector de la columna'],
+    nota: 'Opción versátil en gimnasio o casa que se adapta con comodidad al ancho natural de tus piernas; mantén las mancuernas pegadas a los muslos y sube cuando tu cadera ya no avance atrás.',
   },
   'Hip Thrust': {
     principales: ['glúteo mayor'],
     enfasis: null,
     secundarios: ['isquiotibiales', 'cuádriceps'],
     nota: 'Carga con seguridad el glúteo mayor en su punto de máxima contracción; mantén la barbilla levemente hacia el pecho y haz una pausa arriba sin arquear la espalda baja.',
+  },
+  'Hip Thrust en máquina': {
+    principales: ['glúteo mayor'],
+    enfasis: null,
+    secundarios: ['isquiotibiales', 'cuádriceps'],
+    nota: 'Ahorra el montaje de la barra y ofrece un apoyo cómodo con cinturón o almohadilla para exprimir el glúteo mayor; empuja desde los talones con una breve pausa arriba sin arquear la cintura.',
   },
   'Puente de glúteo': {
     principales: ['glúteo mayor'],
@@ -296,10 +320,10 @@ export const ANATOMY = {
     nota: 'Al flexionar la cadera sentado, estira los isquiotibiales desde el inicio y logra un estímulo superior; ajusta bien la almohadilla sobre los muslos para no levantarte.',
   },
   'Sentadilla péndulo': {
-    principales: ['cuádriceps', 'glúteo mayor'],
+    principales: ['cuádriceps'],
     enfasis: null,
-    secundarios: ['aductores'],
-    nota: 'Su arco guiado mantiene una postura muy cómoda para bajar profundo y cargar los cuádriceps con seguridad; desciende despacio hasta abajo sin rebotar.',
+    secundarios: ['glúteo mayor', 'aductores'],
+    nota: 'Con espalda apoyada y recorrido en arco pendular (más suave abajo que el riel recto de la Hack), facilita doblar a fondo la rodilla para cargar los cuádriceps sin fatiga lumbar; baja controlado sin rebotar.',
   },
   'Aductores en máquina': {
     principales: ['aductores'],
@@ -320,12 +344,18 @@ export const ANATOMY = {
     nota: 'Doblar la rodilla reduce el protagonismo del gastrocnemio y concentra el esfuerzo en el sóleo; haz el recorrido completo con pausa abajo para evitar el rebote del tendón.',
   },
 
-  // Hombros (11)
+  // Hombros (12)
   'Press militar': {
     principales: ['deltoides (porción anterior)'],
     enfasis: null,
     secundarios: ['deltoides (porción lateral)', 'tríceps braquial', 'trapecio (porción superior)'],
     nota: 'Base de fuerza vertical para los hombros; aprieta el abdomen y el glúteo mayor para no arquear la zona lumbar al empujar la barra sobre la cabeza.',
+  },
+  'Press de hombros con mancuernas': {
+    principales: ['deltoides (porción anterior)'],
+    enfasis: null,
+    secundarios: ['deltoides (porción lateral)', 'tríceps braquial', 'trapecio (porción superior)'],
+    nota: 'Empuje vertical clásico que trabaja cada brazo por separado y deja elegir un ángulo cómodo para el hombro; mantén los codos levemente adelantados al subir.',
   },
   'Press Arnold': {
     principales: ['deltoides (porción anterior)'],
@@ -339,11 +369,11 @@ export const ANATOMY = {
     secundarios: ['deltoides (porción lateral)', 'tríceps braquial', 'trapecio (porción superior)'],
     nota: 'Empuje guiado con respaldo para llevar los hombros cerca del fallo sin perder estabilidad; baja hasta la altura de las orejas manteniendo los codos levemente adelantados.',
   },
-  'Elevaciones laterales': {
+  'Elevaciones laterales con mancuernas': {
     principales: ['deltoides (porción lateral)'],
     enfasis: null,
     secundarios: ['supraespinoso', 'deltoides (porción anterior)', 'trapecio (porción superior)'],
-    nota: 'Clave para dar anchura al hombro; eleva las mancuernas ligeramente hacia adelante (no pegadas atrás) pensando en alejar los codos, sin encoger el cuello.',
+    nota: 'Clave con mancuernas para dar anchura al hombro (máxima carga arriba); eleva los brazos ligeramente hacia adelante pensando en alejar los codos, sin encoger el cuello.',
   },
   'Elevaciones laterales en polea': {
     principales: ['deltoides (porción lateral)'],
@@ -351,11 +381,11 @@ export const ANATOMY = {
     secundarios: ['supraespinoso', 'deltoides (porción anterior)', 'trapecio (porción superior)'],
     nota: 'A diferencia de las mancuernas, la polea a la altura de la cadera ofrece resistencia desde el primer centímetro; controla la bajada sin balancear el torso.',
   },
-  'Elevaciones frontales': {
+  'Elevaciones frontales con mancuernas': {
     principales: ['deltoides (porción anterior)'],
     enfasis: null,
     secundarios: ['pectoral mayor (porción clavicular)'],
-    nota: 'Refuerza la parte frontal del hombro cuando necesitas trabajo extra aparte de los presses; sube hasta la altura de los ojos sin impulsarte con la espalda.',
+    nota: 'Refuerza de forma directa la parte frontal del hombro con mancuernas cuando necesitas trabajo extra aparte de los presses; sube hasta la altura de los ojos sin impulsarte con la espalda.',
   },
   'Elevaciones posteriores con mancuernas': {
     principales: ['deltoides (porción posterior)'],
@@ -388,12 +418,18 @@ export const ANATOMY = {
     nota: 'Alternativa de press vertical sin pesas formando una V invertida; baja la coronilla hacia adelante entre las manos y empuja de vuelta sin doblar la cintura.',
   },
 
-  // Bíceps (7)
-  'Curl de bíceps': {
+  // Bíceps (8)
+  'Curl de bíceps con mancuernas': {
     principales: ['bíceps braquial'],
     enfasis: null,
     secundarios: ['braquial', 'braquiorradial'],
-    nota: 'Base para desarrollar el bíceps braquial con barra o mancuernas; mantén los codos quietos a los costados y baja completo sin balancear la espalda.',
+    nota: 'Trabaja cada brazo por separado y deja girar libremente la muñeca para cuidar el codo; mantén los codos quietos a los costados y baja completo sin balancear la espalda.',
+  },
+  'Curl de bíceps con barra': {
+    principales: ['bíceps braquial'],
+    enfasis: null,
+    secundarios: ['braquial', 'braquiorradial'],
+    nota: 'Permite mover más carga total que las mancuernas con ambos brazos a la vez; sujeta la barra recta al ancho de los hombros y controla la bajada sin impulsar la cintura.',
   },
   'Curl martillo': {
     principales: ['braquiorradial', 'braquial'],

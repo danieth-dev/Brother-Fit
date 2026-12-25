@@ -57,9 +57,9 @@ test('pectoral mayor y pectoral menor se distinguen y la línea compacta no se c
   assert.equal(inclinado.enfasis, 'porción clavicular');
   assert.equal(muscleFocus('Press inclinado con mancuernas'), 'pectoral mayor · clavicular');
 
-  const sentadilla = muscleAnatomy('Sentadilla');
+  const sentadilla = muscleAnatomy('Sentadilla con barra');
   assert.deepEqual(sentadilla.principales, ['cuádriceps', 'glúteo mayor']);
-  assert.equal(muscleFocus('Sentadilla'), 'cuádriceps y glúteo mayor');
+  assert.equal(muscleFocus('Sentadilla con barra'), 'cuádriceps y glúteo mayor');
   assert.equal(sentadilla.secundarios.includes('glúteo mayor'), false);
 
   const fondos = muscleAnatomy('Fondos');
@@ -103,11 +103,11 @@ test('cada músculo listado en principales y secundarios tiene zona real en el S
   assert.deepEqual(zonesForLabel('supraespinoso'), ['supraespinoso']);
   assert.deepEqual(zonesForLabel('redondo menor'), ['redondo-menor']);
 
-  const lat = anatomyZones('Elevaciones laterales');
+  const lat = anatomyZones('Elevaciones laterales con mancuernas');
   assert.deepEqual(lat.principal, ['deltoides-lateral']);
   assert.equal(lat.principal.includes('deltoides-posterior'), false);
   assert.equal(lat.secundarios.includes('deltoides-posterior'), false);
-  assert.equal(muscleFocus('Elevaciones laterales'), 'deltoides · lateral');
+  assert.equal(muscleFocus('Elevaciones laterales con mancuernas'), 'deltoides · lateral');
 
   const face = anatomyZones('Jalón a la cara');
   assert.deepEqual(face.principal, ['deltoides-posterior']);

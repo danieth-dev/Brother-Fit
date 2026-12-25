@@ -67,7 +67,7 @@ test('importa CSV de FitNotes agrupando por fecha y respetando categoría para e
   const res = parseExternalCsv(csv, BASE_EXS);
   assert.equal(res.format, 'fitnotes');
   assert.equal(res.totalWorkouts, 1);
-  assert.equal(res.workouts[0].sets[0].exerciseId, idOf('Sentadilla'));
+  assert.equal(res.workouts[0].sets[0].exerciseId, idOf('Sentadilla con barra'));
   assert.equal(res.newExercises.length, 1);
   assert.deepEqual(res.newExercises[0], { nombre: 'Zercher Squat', grupo: 'Piernas' });
 });

@@ -65,6 +65,7 @@ Las excepciones que existen hoy están listadas en `SISTEMA.md` → «Deuda téc
 - Sin constantes mágicas sueltas: se nombran (`DOSE_G`, `SATURATION_DAYS`).
 - Sin datos personales ni valores del autor en el código (nombre, peso, rutina). Los valores por defecto son neutros.
 - Los músculos se nombran con su nombre anatómico en todo texto que ve el atleta o dice Bía (pectoral mayor, dorsal ancho, trapecio medio, isquiotibiales…). «Pecho alto/medio/bajo» o «espalda media» no son músculos: una porción o cabeza se escribe como énfasis, nunca como músculo aparte («pectoral mayor (énfasis clavicular)», «deltoides (énfasis lateral)»). Solo se marca un énfasis con respaldo científico (crecimiento o activación medidos, o la dirección de las fibras); si es una deducción, va el músculo a secas. Las palabras del gimnasio solo sirven para entender lo que escribe o dice el atleta.
+- Cada ejercicio del catálogo expresa exactamente qué movimiento y equipo es: si un patrón se hace con distintos equipos, lleva el equipo en el nombre (`con barra`, `con mancuernas`, `en polea`, `en máquina`, `sin peso`) para no mezclar historiales ni métricas de carga con peso corporal.
 - Sin claves, tokens ni URLs privadas en el repositorio.
 - Sin dependencias nuevas ni paso de build sin acordarlo antes.
 
