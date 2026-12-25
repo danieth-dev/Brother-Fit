@@ -13,6 +13,7 @@ Bía es una PWA local-first (HTML, CSS y JavaScript puro, sin build) para regist
 | `PRODUCT.md` | Para quién es, propósito, principios de producto. | Cambia el público, el posicionamiento o un principio. |
 | `README.md` | Cómo correrla y publicarla, en corto. | Cambia cómo se instala, prueba o publica. |
 | `docs/politica-privacidad.md` | Qué datos se guardan, qué se envía y a quién, permisos y borrado. | Cambia lo que se guarda, lo que sale del teléfono (contexto de Bía, fotos, voz), un permiso o un proveedor de IA. |
+| `docs/evidencia-anatomia.md` | Respaldo científico (estudios EMG/RM/biomecánica, regla de estabilizadores y mitos descartados) de los 90 ejercicios. | Cambia una ficha anatómica, énfasis, secundario/estabilizador o entra nueva evidencia científica. |
 
 **La documentación se actualiza en el mismo commit que el código.** Un cambio sin su documentación no está terminado. Antes de cerrar una tarea, revisa si alguna fila de la tabla aplica.
 

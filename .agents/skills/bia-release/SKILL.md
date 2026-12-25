@@ -23,6 +23,7 @@ Comprueba la tabla de `AGENTS.md` y actualiza cada archivo que aplique al cambio
 | Público, posicionamiento o principios de producto | `PRODUCT.md` |
 | Instalación local, pruebas o despliegue | `README.md` |
 | Qué datos se guardan, qué sale del teléfono (contexto de Bía, fotos, voz), permisos o proveedores de IA | `docs/politica-privacidad.md` |
+| Fichas anatómicas, énfasis, estabilizadores o respaldo científico del catálogo | `docs/evidencia-anatomia.md` |
 
 ---
 

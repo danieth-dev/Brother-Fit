@@ -43,13 +43,13 @@ test('progressionCue sugiere subir carga o reps según unidad, peso corporal y t
     { peso: 0, reps: 10, tipo: 'trabajo', rpe: 8 },
     { peso: 0, reps: 10, tipo: 'trabajo', rpe: 8 },
   ];
-  assert.match(progressionCue(bwNoLoad, { corporal: true }), /añadir lastre/);
+  assert.match(progressionCue(bwNoLoad, { corporal: true }), /añadir peso/);
 
   const bwLoad = [
     { peso: 10, reps: 8, tipo: 'trabajo', rpe: 8 },
     { peso: 10, reps: 8, tipo: 'trabajo', rpe: 8 },
   ];
-  assert.match(progressionCue(bwLoad, { corporal: true, unidad: 'kg' }), /\+2,5 kg de lastre/);
+  assert.match(progressionCue(bwLoad, { corporal: true, unidad: 'kg' }), /\+2,5 kg de peso añadido/);
 
   const timed = [
     { peso: 0, reps: 0, segundos: 45, tipo: 'trabajo', rpe: 8 },

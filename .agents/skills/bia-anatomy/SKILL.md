@@ -9,7 +9,8 @@ Esta skill concentra las reglas anatómicas, geométricas y de verificación de 
 
 ## 1. Archivos clave
 
-- `js/services/anatomy.js`: módulo **puro** (sin DOM ni IndexedDB). Define `ANATOMY`, `muscleAnatomy()`, `muscleFocus()`, `anatomySummaryForFit()`, `anatomyZones()` y `zonesForLabel()`.
+- `js/services/anatomy.js` y `js/services/anatomy-catalog.js`: módulos **puros** (sin DOM ni IndexedDB). Definen `ANATOMY`, `muscleAnatomy()`, `muscleFocus()`, `anatomySummaryForFit()`, `anatomyZones()` y `zonesForLabel()`.
+- `docs/evidencia-anatomia.md`: registro vivo con la evidencia científica (RM, ecografía, EMG, estabilizadores y mitos descartados) de cada bloque del catálogo. Leer antes de cambiar una ficha y actualizar en el mismo commit.
 - `js/services/seed.js`: catálogo `BASE`. Todo ejercicio en `BASE` **debe** tener entrada en `ANATOMY`.
 - `js/utils/anatomy-svg.js`: geometría SVG 2.5D en 3 vistas (`frontal`, `perfil`, `posterior`), siluetas, zonas interactivas y `ZONE_LABELS`.
 - `js/utils/anatomy-sheet.js`: hoja modal (`openAnatomySheet`), encuadre automático unificado, zoom/pan por `viewBox` y deslizamiento horizontal.
@@ -66,4 +67,4 @@ Esta skill concentra las reglas anatómicas, geométricas y de verificación de 
    - Revisar **Frontal, Perfil y Posterior**, en **modo oscuro y modo claro** (y verificar contraste de `secundarios` y `enfasis`).
    - Tocar cada zona nueva o editada para confirmar que responde al toque, muestra la cápsula correcta y no queda bloqueada por otro `<path>` o contorno.
    - Probar zoom con pellizco / doble toque y deslizamiento horizontal entre vistas.
-6. **Documentación y caché:** si cambió el comportamiento o aspecto visible, actualizar `SISTEMA.md` y/o `DESIGN.md` y sincronizar la versión de caché (`sw.js`) siguiendo la skill `bia-release`.
+6. **Documentación y caché:** si cambió una ficha anatómica o criterio científico, actualizar `docs/evidencia-anatomia.md`; si cambió el comportamiento o aspecto visible, actualizar `SISTEMA.md` y/o `DESIGN.md` y sincronizar la versión de caché (`sw.js`) siguiendo la skill `bia-release`.

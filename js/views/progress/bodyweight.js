@@ -12,13 +12,13 @@ const DESCRIPTIONS = {
   repsTotal: 'Todas las repeticiones de trabajo de la sesión, sin calentamientos.',
   timeMax: 'El tiempo de tu mejor serie de cada sesión, en segundos. Es la medida exacta.',
   timeTotal: 'Todo el tiempo de trabajo de la sesión, sin calentamientos, en segundos.',
-  extra: 'El peso añadido sobre tu cuerpo (lastre). 0 es solo tu peso corporal.',
+  extra: 'El peso añadido sobre tu cuerpo. 0 es solo tu peso corporal.',
 };
 
-/** Métricas de la gráfica: Mejor serie, Total sesión y, si hay lastre, Lastre. */
+/** Métricas de la gráfica: Mejor serie, Total sesión y, si hay peso añadido, Peso añadido. */
 export function bodyweightMetrics(bw) {
   const m = { repsMax: 'Mejor serie', repsTotal: 'Total sesión' };
-  if (bw.records.extraMax > 0) m.extra = 'Lastre';
+  if (bw.records.extraMax > 0) m.extra = 'Peso añadido';
   return m;
 }
 
@@ -56,7 +56,7 @@ function card({ icon, tone, value, unit, label, gold = false }) {
     </div>`;
 }
 
-/* Récords: mejor serie, mejor sesión y, si existe, lastre máximo. */
+/* Récords: mejor serie, mejor sesión y, si existe, peso añadido máximo. */
 export function bodyweightRecordsHtml(bw, unidad) {
   const { records, timed } = bw;
   const unit = timed ? '' : 'reps';
@@ -65,7 +65,7 @@ export function bodyweightRecordsHtml(bw, unidad) {
     card({ icon: icons.trendUp({ size: 20 }), tone: 'green', value: amountOf(records.repsSesion, timed), unit, label: 'Mejor sesión' }),
   ];
   if (records.extraMax > 0) {
-    cards.push(card({ icon: icons.plus({ size: 20 }), tone: 'blue', value: `+${fmtWeight(records.extraMax, unidad)}`, unit: unidad, label: 'Lastre máx.' }));
+    cards.push(card({ icon: icons.plus({ size: 20 }), tone: 'blue', value: `+${fmtWeight(records.extraMax, unidad)}`, unit: unidad, label: 'Peso añadido' }));
   }
   return `<div class="pr-grid${cards.length === 2 ? ' pr-grid--2' : ''}">${cards.join('')}</div>`;
 }

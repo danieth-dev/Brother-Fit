@@ -318,22 +318,23 @@ function exerciseOption(e, { selectedEx, todayIds }) {
   return `<option ${attrs}>${esc(e.nombre)}</option>`;
 }
 
-function weightCard(unidad) {
+function weightCard(unidad, corporal = false) {
+  const label = corporal ? 'Peso añadido' : 'Peso';
   return `
     <div class="workout-input-card">
-      <div class="input-card-head">
-        <span>Peso</span>
+      <div class="input-card-head${corporal ? ' input-card-head--bw' : ''}">
+        <span>${label}</span>
         ${unitSegHtml(unidad)}
       </div>
       <div class="input-card-display">
-        <input name="peso" class="big-num-input" inputmode="decimal" autocomplete="off" required placeholder="0" aria-label="Peso">
+        <input name="peso" class="big-num-input" inputmode="decimal" autocomplete="off" required placeholder="0" aria-label="${label}">
         <span class="input-card-unit" data-unit>${esc(unidad)}</span>
       </div>
       <div class="input-card-actions">
-        <button type="button" class="stepper-step-btn" data-action="step-peso" data-dir="-1" aria-label="Bajar peso">
+        <button type="button" class="stepper-step-btn" data-action="step-peso" data-dir="-1" aria-label="Bajar ${label.toLowerCase()}">
           <span data-step-peso-down>−${weightStep(unidad)}</span>
         </button>
-        <button type="button" class="stepper-step-btn" data-action="step-peso" data-dir="1" aria-label="Subir peso">
+        <button type="button" class="stepper-step-btn" data-action="step-peso" data-dir="1" aria-label="Subir ${label.toLowerCase()}">
           <span data-step-peso-up>+${weightStep(unidad)}</span>
         </button>
       </div>
@@ -452,7 +453,7 @@ export function activeMarkup(v) {
       ${setRefMarkup(v.prev, v.curExSets, v.unidad, corporal, timed)}
 
       <div class="workout-inputs-grid">
-        ${weightCard(v.unidad)}
+        ${weightCard(v.unidad, corporal)}
         ${timed ? TIME_CARD : REPS_CARD}
       </div>
 

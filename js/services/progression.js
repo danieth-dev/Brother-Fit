@@ -38,14 +38,14 @@ export function progressionCue(prevSets, { unidad = 'kg', corporal = false, time
   if (timed) {
     const secs = minRir * TIMED_RIR_STEP_S;
     return maxPeso > 0
-      ? `Última vez con margen (≥ ${secs} s de reserva): hoy puedes sumar +5–10 s o subir +${step} de lastre.`
+      ? `Última vez con margen (≥ ${secs} s de reserva): hoy puedes sumar +5–10 s o subir +${step} de peso añadido.`
       : `Última vez con margen (≥ ${secs} s de reserva): hoy puedes sumar +5–10 s por serie.`;
   }
 
   if (corporal) {
     return maxPeso > 0
-      ? `Última vez con margen (RIR ≥ ${minRir} en todas): hoy puedes subir +${step} de lastre o +1–2 reps.`
-      : `Última vez con margen (RIR ≥ ${minRir} en todas): hoy puedes sumar +1–2 reps o añadir lastre.`;
+      ? `Última vez con margen (RIR ≥ ${minRir} en todas): hoy puedes subir +${step} de peso añadido o +1–2 reps.`
+      : `Última vez con margen (RIR ≥ ${minRir} en todas): hoy puedes sumar +1–2 reps o añadir peso.`;
   }
 
   if (maxPeso > 0) {

@@ -133,7 +133,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 25 de diciembre de 2026 (caché `v255`).
+Última revisión: 25 de diciembre de 2026 (caché `v256`).
 
 ## 1. Idea
 
@@ -352,7 +352,7 @@ Los archivos se cargan en orden numérico y **ese orden es la cascada**: una reg
 | Chip | `.chip`, `.chip-ok`, `.chip-warn` | Píldora de 12 px; verde para hecho, acento para aviso. |
 | Disco de creatina | `.plate` | Disco olímpico en Inicio: aros concéntricos del acento (`--c`) sobre ranuras oscuras, hasta 248 px. Integra estado (`Registrar`/`✓ Tomada`), dosis y hora en 12 h (`5 g · 3:41 p. m.`) y `% saturado`; `.plate.done` cambia `--c` a `--green`. Debajo lleva una sola píldora táctil `.home-creatine-link` con la racha y el acceso «Ver creatina ›». |
 | Serie por tiempo | `.workout-input-card` (Tiempo), `[data-action="stopwatch"]` | La tarjeta de Repeticiones con «Tiempo», cifra «0:45» y pasos de 5 s; debajo, «Cronometrar» como `btn btn-outline btn-block` (el mismo de «Terminar sesión») con el reloj, que pasa a «Detener · 0:32» con el icono `stop`. Los botones de esfuerzo dicen 0 · 5 s · 10 s · 15 s · 20 s+. Sin componentes nuevos. |
-| Récords de peso corporal | `.pr-grid`, `.pr-grid--2` | Las mismas tarjetas de récord con medidas directas: «Mejor serie», «Mejor sesión» y «Lastre máx.» (si hay peso añadido; sin lastre quedan dos tarjetas en `.pr-grid--2`). Entreno no cambia de diseño en peso corporal: solo el texto («Peso corporal», «+10 kg»). |
+| Récords de peso corporal | `.pr-grid`, `.pr-grid--2` | Las mismas tarjetas de récord con medidas directas: «Mejor serie», «Mejor sesión» y «Peso añadido» (si hay peso extra; sin peso añadido quedan dos tarjetas en `.pr-grid--2`). En Entreno, la casilla de peso dice «Peso añadido» en ejercicios de peso corporal y «Peso» en los demás (y las tarjetas muestran «Peso corporal» o «+10 kg»). |
 | Lo habitual | `.habitual-card` (`13-progreso.css`) | Franja de Progreso entre la tarjeta del ejercicio y los récords: `--surface` con borde `--line-accent-strong`, `--r-lg`. Etiquetas `--fs-2xs` en mayúsculas («Hoy» en `--primary`, «Tu habitual» en `--muted`), cifras `--fs-2xl` tabulares. Con hoy, dos columnas separadas por `--line`. El aviso de bajada va debajo tras una línea `--line`: frase en `--text` y consuelo en `--muted`, sin rojo ni icono de alarma. |
 | Ejercicio en curso | `.progress-ex-card-tag--live` | La etiqueta de la tarjeta de Progreso pasa a «En Entreno ahora» con un punto `--green`. |
 | Referencia en la gráfica | `.chart .ref-line`, `.chart .ref-label`, `.chart .pt--open` | Línea punteada `--muted` con su etiqueta `--fs-2xs`; el punto de una sesión en curso va hueco: relleno `--surface` y borde `--primary`. |

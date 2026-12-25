@@ -44,7 +44,7 @@ export function habitualStripHtml(hab, record, unidad, corporal = false, timed =
   }
   let note = '';
   if (below) note = '<p class="habitual-alert">Hoy vas por debajo de tu habitual. <span>Un día flojo no borra tu progreso.</span></p>';
-  else if (heavier && corporal) note = `<p class="habitual-alert">Hoy cargas más que de costumbre. <span>${timed ? 'Menos tiempo' : 'Menos repeticiones'} con lastre no es bajar.</span></p>`;
+  else if (heavier && corporal) note = `<p class="habitual-alert">Hoy cargas más que de costumbre. <span>${timed ? 'Menos tiempo' : 'Menos repeticiones'} con peso añadido no es bajar.</span></p>`;
   return `
     <section class="habitual-card" aria-label="Hoy frente a tu habitual">
       <div class="habitual-pair">
