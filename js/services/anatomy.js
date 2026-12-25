@@ -150,8 +150,9 @@ export function zonesForLabel(label) {
   if (!match) return [];
   const base = match[1].trim();
   const detail = (match[2] || '').replace(/^énfasis en\s+/, '').trim();
-  if (detail && PORTION_ZONES[`${base}|${detail}`]) {
-    return PORTION_ZONES[`${base}|${detail}`];
+  const portion = detail.split(',')[0].trim();
+  if (portion && PORTION_ZONES[`${base}|${portion}`]) {
+    return PORTION_ZONES[`${base}|${portion}`];
   }
   return MUSCLE_ZONES[base] || [];
 }

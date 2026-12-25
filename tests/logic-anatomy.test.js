@@ -102,6 +102,8 @@ test('cada músculo listado en principales y secundarios tiene zona real en el S
 
   assert.deepEqual(zonesForLabel('supraespinoso'), ['supraespinoso']);
   assert.deepEqual(zonesForLabel('redondo menor'), ['redondo-menor']);
+  assert.deepEqual(zonesForLabel('tríceps braquial (cabeza larga, estabilizador del codo)'), ['triceps-larga']);
+  assert.deepEqual(zonesForLabel('dorsal ancho (estabilizador del hombro)'), ['dorsal-ancho']);
 
   const lat = anatomyZones('Elevaciones laterales con mancuernas');
   assert.deepEqual(lat.principal, ['deltoides-lateral']);

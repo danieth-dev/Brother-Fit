@@ -12,6 +12,9 @@ test('groupForAnatomicalMuscle mapea sinergistas reales y excluye estabilizadore
   assert.equal(groupForAnatomicalMuscle('pectoral menor (estabilizador escapular)'), null);
   assert.equal(groupForAnatomicalMuscle('bíceps braquial (estabilizador del codo)'), null);
   assert.equal(groupForAnatomicalMuscle('recto abdominal (estabilizador del tronco)'), null);
+  assert.equal(groupForAnatomicalMuscle('oblicuos (estabilizador del tronco)'), null);
+  assert.equal(groupForAnatomicalMuscle('tríceps braquial (cabeza larga, estabilizador del codo)'), null);
+  assert.equal(groupForAnatomicalMuscle('dorsal ancho (estabilizador del hombro)'), null);
   assert.equal(groupForAnatomicalMuscle('serrato anterior'), null);
 });
 
@@ -19,22 +22,36 @@ test('estabilizadores marcados en secundarios no inflan el volumen semanal indir
   const exercises = [
     { id: 1, nombre: 'Aperturas planas con mancuernas', grupo: 'Pecho' },
     { id: 2, nombre: 'Sentadilla copa', grupo: 'Piernas' },
+    { id: 3, nombre: 'Flexiones', grupo: 'Pecho' },
+    { id: 4, nombre: 'Pullover en polea', grupo: 'Espalda' },
+    { id: 5, nombre: 'Rueda abdominal', grupo: 'Core' },
+    { id: 6, nombre: 'Fondos en banco', grupo: 'Tríceps' },
   ];
   const workouts = [{ id: 10, fecha: '2026-12-14' }];
   const sets = [
     { workoutId: 10, exerciseId: 1, tipo: 'trabajo', peso: 14, reps: 12, rpe: 8 },
     { workoutId: 10, exerciseId: 1, tipo: 'trabajo', peso: 14, reps: 12, rpe: 9 },
     { workoutId: 10, exerciseId: 2, tipo: 'trabajo', peso: 20, reps: 10, rpe: 8 },
+    { workoutId: 10, exerciseId: 3, tipo: 'trabajo', peso: 0, reps: 15, rpe: 8 },
+    { workoutId: 10, exerciseId: 4, tipo: 'trabajo', peso: 25, reps: 12, rpe: 8 },
+    { workoutId: 10, exerciseId: 5, tipo: 'trabajo', peso: 0, reps: 12, rpe: 8 },
+    { workoutId: 10, exerciseId: 6, tipo: 'trabajo', peso: 0, reps: 12, rpe: 8 },
   ];
   const res = weeklyVolumeFrom(workouts, sets, exercises, '2026-12-14', 6);
   const pecho = res.grupos.find((g) => g.grupo === 'Pecho');
-  const hombros = res.grupos.find((g) => g.grupo === 'Hombros');
+  const espalda = res.grupos.find((g) => g.grupo === 'Espalda');
+  const triceps = res.grupos.find((g) => g.grupo === 'Tríceps');
   const biceps = res.grupos.find((g) => g.grupo === 'Bíceps');
   const core = res.grupos.find((g) => g.grupo === 'Core');
-  assert.equal(pecho.directas, 2);
-  assert.equal(hombros.indirectas, 1);
+  assert.equal(pecho.directas, 3);
+  assert.equal(pecho.indirectas, 0);
+  assert.equal(espalda.directas, 1);
+  assert.equal(espalda.indirectas, 0.5); // solo erector de Sentadilla copa, NO Rueda abdominal
+  assert.equal(triceps.directas, 1);
+  assert.equal(triceps.indirectas, 0.5); // solo Flexiones, NO Pullover en polea
   assert.equal(biceps, undefined);
-  assert.equal(core, undefined);
+  assert.equal(core.directas, 1);
+  assert.equal(core.indirectas, 0); // ni Flexiones ni Sentadilla copa inflan Core
 });
 
 test('weeklyVolumeFrom cuenta series efectivas (RIR 0-3), directas e indirectas sin duplicar', () => {

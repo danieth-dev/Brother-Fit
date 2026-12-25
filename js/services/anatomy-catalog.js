@@ -60,8 +60,8 @@ export const ANATOMY = {
   'Cruce de poleas': {
     principales: ['pectoral mayor'],
     enfasis: 'porción esternocostal',
-    secundarios: ['deltoides (porción anterior)'],
-    nota: 'Mantiene resistencia desde el estiramiento hasta el cierre frente al torso; da un paso firme adelante y junta las manos controlando el regreso.',
+    secundarios: ['deltoides (porción anterior)', 'bíceps braquial (estabilizador del codo)'],
+    nota: 'Mantiene resistencia desde el estiramiento hasta el cierre frente al torso (a altura media enfatiza la porción esternocostal; desde abajo suma clavicular y desde arriba abdominal); da un paso firme adelante y junta las manos controlando el regreso.',
   },
   'Press en poleas': {
     principales: ['pectoral mayor'],
@@ -78,32 +78,32 @@ export const ANATOMY = {
   'Flexiones': {
     principales: ['pectoral mayor'],
     enfasis: 'porción esternocostal',
-    secundarios: ['tríceps braquial', 'deltoides (porción anterior)', 'serrato anterior', 'recto abdominal'],
+    secundarios: ['tríceps braquial', 'deltoides (porción anterior)', 'serrato anterior', 'recto abdominal (estabilizador del tronco)'],
     nota: 'Empuje completo sin material para entrenar en cualquier lugar; mantén el cuerpo recto como una tabla y baja hasta rozar el suelo con control.',
   },
   'Flexiones diamante': {
     principales: ['tríceps braquial'],
     enfasis: null,
-    secundarios: ['pectoral mayor', 'deltoides (porción anterior)', 'serrato anterior', 'recto abdominal'],
+    secundarios: ['pectoral mayor', 'deltoides (porción anterior)', 'serrato anterior', 'recto abdominal (estabilizador del tronco)'],
     nota: 'Variante exigente en casa para priorizar el tríceps braquial; acerca los pulgares e índices bajo el esternón y mantén los codos cerca del cuerpo.',
   },
   'Flexiones inclinadas': {
     principales: ['pectoral mayor'],
     enfasis: 'porción esternocostal',
-    secundarios: ['tríceps braquial', 'deltoides (porción anterior)', 'serrato anterior', 'recto abdominal'],
+    secundarios: ['tríceps braquial', 'deltoides (porción anterior)', 'serrato anterior', 'recto abdominal (estabilizador del tronco)'],
     nota: 'Al apoyar las manos en un banco o pared cargas menos peso corporal, ideal para dominar la técnica antes de bajar al suelo; evita que la cadera se hunda.',
   },
   'Flexiones declinadas': {
     principales: ['pectoral mayor'],
     enfasis: 'porción clavicular',
-    secundarios: ['deltoides (porción anterior)', 'tríceps braquial', 'serrato anterior', 'recto abdominal'],
-    nota: 'Elevar los pies aumenta la dificultad sin pesas y desplaza el énfasis hacia la porción clavicular; aprieta el abdomen para no arquear la zona lumbar.',
+    secundarios: ['deltoides (porción anterior)', 'tríceps braquial', 'serrato anterior', 'recto abdominal (estabilizador del tronco)'],
+    nota: 'Elevar los pies aumenta la carga corporal sobre pecho y hombro frontal sin pesas y desplaza algo de énfasis hacia la porción clavicular; aprieta el abdomen para no arquear la zona lumbar.',
   },
   'Flexiones abiertas': {
     principales: ['pectoral mayor'],
     enfasis: 'porción esternocostal',
-    secundarios: ['deltoides (porción anterior)', 'tríceps braquial', 'serrato anterior'],
-    nota: 'Separar un poco más las manos aumenta el protagonismo del pectoral mayor frente al tríceps braquial; baja despacio sin abrir los codos a la altura de las orejas.',
+    secundarios: ['deltoides (porción anterior)', 'tríceps braquial', 'serrato anterior', 'recto abdominal (estabilizador del tronco)'],
+    nota: 'Separar un poco más las manos reduce la flexión de codo y descarga algo el tríceps braquial a cambio de un recorrido más corto; evita abrir en exceso para no forzar el hombro.',
   },
 
   // Espalda (17)
@@ -141,7 +141,7 @@ export const ANATOMY = {
     principales: ['dorsal ancho'],
     enfasis: null,
     secundarios: ['redondo mayor', 'trapecio (porción inferior)', 'romboides', 'bíceps braquial', 'braquial'],
-    nota: 'El agarre amplio guía los codos abiertos hacia los costados para enfatizar el dorsal ancho; evita usar un ancho extremo que recorte el recorrido.',
+    nota: 'Tira con los codos más abiertos involucrando más redondo mayor y musculatura escapular (con activación de dorsal ancho similar al agarre medio); evita abrir en exceso para no recortar fuerza ni recorrido.',
   },
   'Jalón al pecho agarre cerrado': {
     principales: ['dorsal ancho'],
@@ -164,7 +164,7 @@ export const ANATOMY = {
   'Jalón unilateral en polea': {
     principales: ['dorsal ancho'],
     enfasis: null,
-    secundarios: ['redondo mayor', 'bíceps braquial', 'braquial', 'oblicuos'],
+    secundarios: ['redondo mayor', 'bíceps braquial', 'braquial', 'oblicuos (estabilizador del tronco)'],
     nota: 'Trabajar a un brazo corrige diferencias entre lados y alinea mejor la polea con tu dorsal ancho; lleva el codo hacia la cadera del mismo lado.',
   },
   'Jalón en máquina': {
@@ -192,15 +192,15 @@ export const ANATOMY = {
     nota: 'Corrige desbalances entre lados con gran estabilidad apoyando la mano libre; lleva la mancuerna en arco hacia tu cadera y no recta hacia el hombro.',
   },
   'Remo T': {
-    principales: ['trapecio'],
-    enfasis: 'porción media',
-    secundarios: ['romboides', 'dorsal ancho', 'deltoides (porción posterior)', 'bíceps braquial'],
-    nota: 'Ideal para cargar fuerte la zona escapular con estabilidad; junta los omóplatos al final de cada repetición sin usar tirones de cintura.',
+    principales: ['dorsal ancho', 'trapecio (porción media)'],
+    enfasis: null,
+    secundarios: ['romboides', 'deltoides (porción posterior)', 'bíceps braquial'],
+    nota: 'Permite cargar fuerte la espalda con gran estabilidad: agarre cerrado carga más el dorsal ancho y agarre ancho con codos abiertos enfatiza trapecio medio y romboides.',
   },
   'Pullover en polea': {
     principales: ['dorsal ancho'],
     enfasis: null,
-    secundarios: ['redondo mayor', 'tríceps braquial (cabeza larga)', 'pectoral mayor (porción abdominal)'],
+    secundarios: ['redondo mayor', 'tríceps braquial (cabeza larga, estabilizador del codo)'],
     nota: 'Permite entrenar el dorsal ancho cuando ya tienes fatigado el bíceps braquial; mantén los codos casi fijos y baja la barra en arco hacia los muslos.',
   },
   'Encogimientos de hombros': {
@@ -262,38 +262,38 @@ export const ANATOMY = {
   'Peso muerto': {
     principales: ['glúteo mayor', 'isquiotibiales'],
     enfasis: null,
-    secundarios: ['cuádriceps', 'erector de la columna', 'trapecio'],
+    secundarios: ['cuádriceps', 'erector de la columna', 'trapecio', 'flexores del antebrazo'],
     nota: 'Desarrolla fuerza global en toda la cadena posterior; mantén la barra pegada a las piernas y piensa en empujar el suelo con los pies antes de extender la cadera.',
   },
   'Peso muerto rumano con barra': {
     principales: ['isquiotibiales', 'glúteo mayor'],
     enfasis: null,
-    secundarios: ['erector de la columna'],
+    secundarios: ['erector de la columna', 'flexores del antebrazo'],
     nota: 'Permite progresar cargas altas estirando isquiotibiales y glúteo mayor con menos fatiga que el peso muerto convencional; desliza la barra pegada a los muslos llevando la cadera atrás.',
   },
   'Peso muerto rumano con mancuernas': {
     principales: ['isquiotibiales', 'glúteo mayor'],
     enfasis: null,
-    secundarios: ['erector de la columna'],
+    secundarios: ['erector de la columna', 'flexores del antebrazo'],
     nota: 'Opción versátil en gimnasio o casa que se adapta con comodidad al ancho natural de tus piernas; mantén las mancuernas pegadas a los muslos y sube cuando tu cadera ya no avance atrás.',
   },
   'Hip Thrust': {
     principales: ['glúteo mayor'],
     enfasis: null,
-    secundarios: ['isquiotibiales', 'cuádriceps'],
-    nota: 'Carga con seguridad el glúteo mayor en su punto de máxima contracción; mantén la barbilla levemente hacia el pecho y haz una pausa arriba sin arquear la espalda baja.',
+    secundarios: ['cuádriceps'],
+    nota: 'Carga con seguridad el glúteo mayor en su punto de máxima contracción; coloca los pies bajo las rodillas (espinillas verticales arriba) para que no compensen isquiotibiales ni cuádriceps y haz una pausa arriba sin arquear la espalda baja.',
   },
   'Hip Thrust en máquina': {
     principales: ['glúteo mayor'],
     enfasis: null,
-    secundarios: ['isquiotibiales', 'cuádriceps'],
-    nota: 'Ahorra el montaje de la barra y ofrece un apoyo cómodo con cinturón o almohadilla para exprimir el glúteo mayor; empuja desde los talones con una breve pausa arriba sin arquear la cintura.',
+    secundarios: ['cuádriceps'],
+    nota: 'Ahorra el montaje de la barra y ofrece un apoyo cómodo con cinturón o almohadilla para exprimir el glúteo mayor; coloca los pies bajo las rodillas y empuja desde los talones con pausa arriba sin arquear la cintura.',
   },
   'Puente de glúteo': {
     principales: ['glúteo mayor'],
     enfasis: null,
-    secundarios: ['isquiotibiales'],
-    nota: 'Alternativa práctica en el suelo para entrenar o activar el glúteo mayor sin banco; empuja desde los talones y aprieta un segundo arriba en cada repetición.',
+    secundarios: [],
+    nota: 'Alternativa práctica en el suelo para entrenar o activar el glúteo mayor sin banco; apoya los talones cerca de la cadera para enfocar el glúteo mayor (más lejos carga isquiotibiales) y aprieta un segundo arriba.',
   },
   'Zancadas': {
     principales: ['cuádriceps', 'glúteo mayor'],
@@ -335,13 +335,13 @@ export const ANATOMY = {
     principales: ['gastrocnemio'],
     enfasis: null,
     secundarios: ['sóleo'],
-    nota: 'Con la rodilla estirada trabaja al máximo el gastrocnemio; baja despacio hasta estirar abajo, aguanta un segundo sin rebotar y empuja alto sobre la punta del pie.',
+    nota: 'Con la rodilla estirada logra el mayor crecimiento del gastrocnemio y entrena también el sóleo; baja despacio hasta estirar abajo, aguanta un segundo sin rebotar y empuja alto sobre la punta del pie.',
   },
   'Elevación de talones sentado': {
     principales: ['sóleo'],
     enfasis: null,
-    secundarios: ['gastrocnemio'],
-    nota: 'Doblar la rodilla reduce el protagonismo del gastrocnemio y concentra el esfuerzo en el sóleo; haz el recorrido completo con pausa abajo para evitar el rebote del tendón.',
+    secundarios: [],
+    nota: 'Doblar la rodilla descarga el gastrocnemio y te deja trabajar el sóleo con comodidad sin carga sobre la espalda; haz el recorrido completo con pausa abajo para evitar el rebote del tendón.',
   },
 
   // Hombros (12)
@@ -355,7 +355,7 @@ export const ANATOMY = {
     principales: ['deltoides (porción anterior)'],
     enfasis: null,
     secundarios: ['deltoides (porción lateral)', 'tríceps braquial', 'trapecio (porción superior)'],
-    nota: 'Empuje vertical clásico que trabaja cada brazo por separado y deja elegir un ángulo cómodo para el hombro; mantén los codos levemente adelantados al subir.',
+    nota: 'Trabaja cada brazo por separado con mayor exigencia de estabilización en el deltoides que la barra (donde se suele mover más carga total); mantén los codos levemente adelantados al subir.',
   },
   'Press Arnold': {
     principales: ['deltoides (porción anterior)'],
@@ -403,7 +403,7 @@ export const ANATOMY = {
     principales: ['deltoides (porción posterior)'],
     enfasis: null,
     secundarios: ['trapecio (porción media)', 'romboides', 'infraespinoso'],
-    nota: 'Con el pecho apoyado en el respaldo elimina la fatiga lumbar y mantiene resistencia durante todo el arco; abre los agarres hacia los costados con los codos casi extendidos sin encoger los hombros.',
+    nota: 'Con el pecho apoyado en el respaldo elimina la fatiga lumbar y mantiene resistencia durante todo el arco; usa agarre neutro (palmas enfrentadas) para activar mejor el deltoides posterior y el infraespinoso sin encoger los hombros.',
   },
   'Jalón a la cara': {
     principales: ['deltoides (porción posterior)'],
@@ -441,7 +441,7 @@ export const ANATOMY = {
     principales: ['bíceps braquial'],
     enfasis: null,
     secundarios: ['braquial', 'braquiorradial'],
-    nota: 'La curvatura de la barra alivia la molestia de muñecas que suele dar la barra recta y permite cargar más peso; evita echar los codos hacia atrás al bajar.',
+    nota: 'La curvatura de la barra ofrece un estímulo prácticamente igual al de la barra recta cuidando mejor las muñecas y codos; evita echar los codos hacia atrás al bajar.',
   },
   'Curl en banco predicador': {
     principales: ['bíceps braquial'],
@@ -464,7 +464,7 @@ export const ANATOMY = {
   'Curl concentrado': {
     principales: ['bíceps braquial'],
     enfasis: null,
-    secundarios: ['braquial'],
+    secundarios: ['braquial', 'braquiorradial'],
     nota: 'Fijar el codo contra el muslo quita cualquier impulso para enfocarte en cada brazo; sube girando suavemente el meñique hacia arriba y baja lento.',
   },
 
@@ -477,13 +477,13 @@ export const ANATOMY = {
       'deltoides (porción anterior)',
       'pectoral menor (estabilizador escapular)',
     ],
-    nota: 'Empuje corporal potente para sumar fuerza en tríceps braquial y pectoral mayor; mantén el torso erguido para cargar más los brazos y baja solo hasta donde el hombro esté cómodo.',
+    nota: 'Empuje corporal potente para tríceps braquial y pectoral mayor; mantén el torso erguido para priorizar los brazos (una ligera inclinación adelante carga más el pecho) y baja solo hasta donde el hombro esté cómodo.',
   },
   'Fondos en banco': {
     principales: ['tríceps braquial'],
     enfasis: null,
-    secundarios: ['deltoides (porción anterior)', 'pectoral mayor (porción abdominal)'],
-    nota: 'Opción práctica en casa usando un banco o silla; mantén la espalda cerca del apoyo y evita bajar en exceso si notas presión delante del hombro.',
+    secundarios: ['deltoides (porción anterior)'],
+    nota: 'Opción práctica en casa usando un banco o silla para enfocar el tríceps braquial; mantén la espalda cerca del apoyo y evita bajar en exceso si notas presión delante del hombro.',
   },
   'Extensión de tríceps en polea': {
     principales: ['tríceps braquial'],
@@ -527,7 +527,7 @@ export const ANATOMY = {
     principales: ['oblicuos'],
     enfasis: null,
     secundarios: ['transverso del abdomen', 'recto abdominal'],
-    nota: 'Fortalece el costado del abdomen y la estabilidad de cadera; mantén una línea recta de cabeza a tobillos evitando que la cadera caiga hacia el suelo.',
+    nota: 'Fortalece el costado del abdomen y la estabilidad lateral de cadera (glúteo medio); mantén una línea recta de cabeza a tobillos evitando que la cadera caiga hacia el suelo.',
   },
   'Crunch en polea': {
     principales: ['recto abdominal'],
@@ -545,7 +545,7 @@ export const ANATOMY = {
     principales: ['recto abdominal'],
     enfasis: null,
     secundarios: ['oblicuos', 'flexores del antebrazo'],
-    nota: 'Opción exigente en barra para progresar el abdomen sin carga extra; enrolla la pelvis hacia arriba al final de la subida para que trabaje el abdomen y no solo la cadera.',
+    nota: 'Opción exigente en barra para progresar el abdomen sin carga extra; enrolla la pelvis hacia arriba al final de la subida para que trabaje el abdomen y no solo los flexores de cadera (recto femoral).',
   },
   'Abdominales en bicicleta': {
     principales: ['recto abdominal', 'oblicuos'],
@@ -556,7 +556,7 @@ export const ANATOMY = {
   'Rueda abdominal': {
     principales: ['recto abdominal', 'transverso del abdomen'],
     enfasis: null,
-    secundarios: ['oblicuos', 'dorsal ancho'],
+    secundarios: ['oblicuos', 'dorsal ancho (estabilizador del hombro)'],
     nota: 'Uno de los retos más exigentes para la estabilidad del tronco; empieza redondeando suavemente la espalda baja y avanza solo hasta donde puedas volver sin arquear la cintura.',
   },
 };
