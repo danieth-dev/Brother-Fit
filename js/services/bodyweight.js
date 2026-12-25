@@ -10,7 +10,7 @@ const CATALOG_BODYWEIGHT = new Set([
   'Flexiones en pica',
   'Dominadas', 'Dominadas supinas', 'Dominadas australianas',
   'Fondos', 'Fondos en banco',
-  'Sentadilla libre', 'Puente de glúteo',
+  'Sentadilla sin peso', 'Puente de glúteo',
   'Plancha', 'Plancha lateral', 'Elevación de piernas colgado', 'Abdominales en bicicleta', 'Rueda abdominal', 'Crunch abdominal',
 ]);
 

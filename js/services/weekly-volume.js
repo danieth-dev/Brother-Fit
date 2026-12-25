@@ -17,11 +17,11 @@ export const REF_MAX_SETS = 20;
 const GROUP_ORDER = ['Pecho', 'Espalda', 'Piernas', 'Hombros', 'Bíceps', 'Tríceps', 'Core'];
 
 /* Mapea un músculo anatómico de anatomy.js (secundarios) al grupo amplio para crédito indirecto.
- * Excluye estabilizadores puros (serrato, pectoral menor, trapecio superior en empujes) y antebrazo
+ * Excluye estabilizadores marcados o puros (serrato, pectoral menor, trapecio superior) y antebrazo
  * para no inflar grupos que no reciben estímulo real de hipertrofia en ese movimiento. */
 export function groupForAnatomicalMuscle(label) {
   const s = String(label || '').toLowerCase();
-  if (!s || /pectoral menor|serrato|antebrazo|braquiorradial|tibial|trapecio\s*\(porci[oó]n superior\)/.test(s)) return null;
+  if (!s || /estabilizador|pectoral menor|serrato|antebrazo|braquiorradial|tibial|trapecio\s*\(porci[oó]n superior\)/.test(s)) return null;
   if (/pectoral mayor/.test(s)) return 'Pecho';
   if (/dorsal ancho|trapecio|romboides|redondo mayor|erector/.test(s)) return 'Espalda';
   if (/cu[aá]driceps|isquiotibiales|gl[uú]teo|aductores|gemelos|gastrocnemio|s[oó]leo/.test(s)) return 'Piernas';

@@ -95,7 +95,7 @@ export const TEMPLATES = [
         exercises: [
           { nombre: 'Jalón al pecho', series: 3 },
           { nombre: 'Remo en polea baja', series: 3 },
-          { nombre: 'Remo unilateral', series: 3 },
+          { nombre: 'Remo unilateral con mancuerna', series: 3 },
           { nombre: 'Jalón a la cara', series: 3 },
           { nombre: 'Curl de bíceps', series: 3 },
         ],
@@ -127,7 +127,7 @@ export const TEMPLATES = [
         exercises: [
           { nombre: 'Flexiones', series: 3 },
           { nombre: 'Dominadas australianas', series: 3 },
-          { nombre: 'Sentadilla libre', series: 3 },
+          { nombre: 'Sentadilla sin peso', series: 3 },
           { nombre: 'Flexiones en pica', series: 3 },
           { nombre: 'Plancha', series: 3 },
         ],

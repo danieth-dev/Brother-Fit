@@ -10,7 +10,24 @@ test('groupForAnatomicalMuscle mapea sinergistas reales y excluye estabilizadore
   assert.equal(groupForAnatomicalMuscle('trapecio (porción media)'), 'Espalda');
   assert.equal(groupForAnatomicalMuscle('trapecio (porción superior)'), null);
   assert.equal(groupForAnatomicalMuscle('pectoral menor (estabilizador escapular)'), null);
+  assert.equal(groupForAnatomicalMuscle('bíceps braquial (estabilizador del codo)'), null);
   assert.equal(groupForAnatomicalMuscle('serrato anterior'), null);
+});
+
+test('estabilizadores marcados en secundarios no inflan el volumen semanal indirecto', () => {
+  const exercises = [{ id: 1, nombre: 'Aperturas planas con mancuernas', grupo: 'Pecho' }];
+  const workouts = [{ id: 10, fecha: '2026-12-14' }];
+  const sets = [
+    { workoutId: 10, exerciseId: 1, tipo: 'trabajo', peso: 14, reps: 12, rpe: 8 },
+    { workoutId: 10, exerciseId: 1, tipo: 'trabajo', peso: 14, reps: 12, rpe: 9 },
+  ];
+  const res = weeklyVolumeFrom(workouts, sets, exercises, '2026-12-14', 6);
+  const pecho = res.grupos.find((g) => g.grupo === 'Pecho');
+  const hombros = res.grupos.find((g) => g.grupo === 'Hombros');
+  const biceps = res.grupos.find((g) => g.grupo === 'Bíceps');
+  assert.equal(pecho.directas, 2);
+  assert.equal(hombros.indirectas, 1);
+  assert.equal(biceps, undefined);
 });
 
 test('weeklyVolumeFrom cuenta series efectivas (RIR 0-3), directas e indirectas sin duplicar', () => {

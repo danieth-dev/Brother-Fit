@@ -1,7 +1,7 @@
 /* Service worker de Bía.
  * Con red responde lo publicado y guarda una copia. Sin red usa esa copia.
  * Sube VERSION al publicar para que el teléfono suelte la caché anterior. */
-const VERSION = 'v252';
+const VERSION = 'v253';
 const CACHE = `brother-ft-${VERSION}`;
 
 const ASSETS = [
@@ -37,6 +37,8 @@ const ASSETS = [
   './js/utils/picker.js',
   './js/utils/picker-find.js',
   './js/utils/picker-creator.js',
+  './js/utils/picker-voice.js',
+  './js/utils/voice-input.js',
   './js/utils/text-match.js',
   './js/utils/exercise-editor.js',
   './js/utils/calendar.js',
@@ -68,6 +70,7 @@ const ASSETS = [
   './js/services/anatomy.js',
   './js/services/anatomy-catalog.js',
   './js/services/exercise-aliases.js',
+  './js/services/voice-exercise.js',
   './js/services/creatine.js',
   './js/services/body.js',
   './js/services/meals.js',
@@ -109,6 +112,7 @@ const ASSETS = [
   './js/views/workout/rest.js',
   './js/views/workout/stopwatch.js',
   './js/views/workout/finish.js',
+  './js/views/workout/voice-pick.js',
   './js/views/history.js',
   './js/views/progress.js',
   './js/views/progress/trend.js',

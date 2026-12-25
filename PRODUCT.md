@@ -52,7 +52,7 @@ A diferencia de las aplicaciones de fitness convencionales (que exigen cuentas e
 
 - Código base funcional implementado en `js/` con arquitectura desacoplada (`views → services → db`).
 - Esquema de base de datos IndexedDB estructurado en 8 almacenes (`exercises`, `workouts`, `sets`, `supplements`, `bodyMetrics`, `meta`, `agentMemory`, `meals`).
-- Catálogo base de 81 ejercicios (gimnasio y casa) categorizados por grupo muscular (Pecho, Espalda, Piernas, Hombros, Bíceps, Tríceps, Core) con fichas anatómicas y mapa SVG interactivo.
+- Catálogo base de 84 ejercicios (gimnasio y casa) categorizados por grupo muscular (Pecho, Espalda, Piernas, Hombros, Bíceps, Tríceps, Core) con fichas anatómicas y mapa SVG interactivo.
 
 ## Product Principles
 

@@ -1,17 +1,18 @@
-/* Catálogo base (81 ejercicios): gimnasio (máquinas, poleas, barras, mancuernas) y casa/calistenia.
+/* Catálogo base (84 ejercicios): gimnasio (máquinas, poleas, barras, mancuernas) y casa/calistenia.
  * En cada arranque se añaden los que falten; un nombre ya existente nunca se pisa ni se duplica. */
 import { db } from '../db.js';
-import { addExercise } from './exercises.js';
+import { addExercise, sanitizeExercises } from './exercises.js';
 
 export const BASE = [
-  // Pecho (14)
+  // Pecho (15)
   ['Press banca', 'Pecho'],
   ['Press inclinado con mancuernas', 'Pecho'],
   ['Press inclinado con barra', 'Pecho'],
-  ['Press con mancuernas', 'Pecho'],
+  ['Press plano con mancuernas', 'Pecho'],
   ['Press declinado', 'Pecho'],
-  ['Aperturas', 'Pecho'],
-  ['Peck Deck', 'Pecho'],
+  ['Aperturas planas con mancuernas', 'Pecho'],
+  ['Aperturas inclinadas con mancuernas', 'Pecho'],
+  ['Aperturas en máquina', 'Pecho'],
   ['Cruce de poleas', 'Pecho'],
   ['Press en poleas', 'Pecho'],
   ['Press Hammer', 'Pecho'],
@@ -34,14 +35,14 @@ export const BASE = [
   ['Jalón en máquina', 'Espalda'],
   ['Remo en polea baja', 'Espalda'],
   ['Remo en máquina', 'Espalda'],
-  ['Remo unilateral', 'Espalda'],
+  ['Remo unilateral con mancuerna', 'Espalda'],
   ['Remo T', 'Espalda'],
   ['Pullover en polea', 'Espalda'],
   ['Encogimientos de hombros', 'Espalda'],
 
   // Piernas (19)
   ['Sentadilla', 'Piernas'],
-  ['Sentadilla libre', 'Piernas'],
+  ['Sentadilla sin peso', 'Piernas'],
   ['Sentadilla búlgara', 'Piernas'],
   ['Sentadilla Hack', 'Piernas'],
   ['Sentadilla Goblet', 'Piernas'],
@@ -60,14 +61,16 @@ export const BASE = [
   ['Elevación de talones de pie', 'Piernas'],
   ['Elevación de talones sentado', 'Piernas'],
 
-  // Hombros (9)
+  // Hombros (11)
   ['Press militar', 'Hombros'],
   ['Press Arnold', 'Hombros'],
   ['Press de hombros en máquina', 'Hombros'],
   ['Elevaciones laterales', 'Hombros'],
   ['Elevaciones laterales en polea', 'Hombros'],
   ['Elevaciones frontales', 'Hombros'],
-  ['Pájaros', 'Hombros'],
+  ['Elevaciones posteriores con mancuernas', 'Hombros'],
+  ['Elevaciones posteriores en polea', 'Hombros'],
+  ['Aperturas posteriores en máquina', 'Hombros'],
   ['Jalón a la cara', 'Hombros'],
   ['Flexiones en pica', 'Hombros'],
 
@@ -84,11 +87,11 @@ export const BASE = [
   ['Fondos', 'Tríceps'],
   ['Fondos en banco', 'Tríceps'],
   ['Flexiones diamante', 'Tríceps'],
-  ['Extensión de tríceps', 'Tríceps'],
+  ['Extensión de tríceps en polea', 'Tríceps'],
   ['Extensión de tríceps con cuerda', 'Tríceps'],
   ['Extensión sobre la cabeza en polea', 'Tríceps'],
   ['Press francés', 'Tríceps'],
-  ['Copa', 'Tríceps'],
+  ['Copa de tríceps', 'Tríceps'],
 
   // Core (7)
   ['Plancha', 'Core'],
@@ -108,6 +111,7 @@ export function isCatalogExercise(nombre) {
 }
 
 export async function ensureSeed() {
+  await sanitizeExercises();
   const all = await db.getAll('exercises').catch(() => []);
   const existing = new Set(all.map((e) => e.nombre.toLowerCase().trim()));
   for (const [nombre, grupo] of BASE) {

@@ -412,10 +412,31 @@ export function activeMarkup(v) {
     <form class="form-card stack set-form" data-form="set">
       <label class="field">
         <span>Ejercicio</span>
-        <select name="exerciseId" data-change="exercise">
-          ${v.orderedExs.map((e) => exerciseOption(e, v)).join('')}
-        </select>
+        <div class="picker-input-row">
+          <select name="exerciseId" data-change="exercise">
+            ${v.orderedExs.map((e) => exerciseOption(e, v)).join('')}
+          </select>
+          ${v.showVoicePick ? `
+            <button
+              type="button"
+              class="voice-pick-btn"
+              data-action="voice-pick"
+              aria-label="Elegir ejercicio por voz"
+              aria-pressed="false"
+            >
+              ${icons.mic({ size: 20 })}
+            </button>` : ''}
+        </div>
       </label>
+
+      ${v.showVoicePick ? `
+        <div class="voice-pick-bar" id="voice-pick-bar" hidden aria-live="polite">
+          <span class="voice-pick-dot" aria-hidden="true"></span>
+          <span class="voice-pick-text" id="voice-pick-text">Escuchando ejercicio…</span>
+          <button type="button" class="voice-pick-cancel" data-action="voice-cancel" aria-label="Cancelar dictado">
+            ${icons.x({ size: 16 })}
+          </button>
+        </div>` : ''}
 
       <div class="workout-set-header">
         <div class="workout-set-title-wrap">

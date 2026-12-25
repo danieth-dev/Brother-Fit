@@ -1,6 +1,6 @@
 # Política de privacidad de Bía
 
-**Última actualización:** 23 de diciembre de 2026
+**Última actualización:** 24 de diciembre de 2026
 **Responsable:** Danieth, Venezuela
 **Contacto:** danieth.contact@gmail.com
 **Dirección pública:** https://danieth-dev.github.io/Brother-Fit/privacidad.html
@@ -32,7 +32,7 @@ Todo vive en el almacenamiento local del navegador de la app (`IndexedDB` y `loc
 
 | Permiso | Cuándo se pide | Para qué |
 | --- | --- | --- |
-| Micrófono | Al hablar con Bía | Escuchar lo que dices. No se graba ni se guarda audio en el teléfono. |
+| Micrófono | Al hablar con Bía o dictar un ejercicio | Escuchar lo que dices. No se graba ni se guarda audio en el teléfono. |
 | Fotos o cámara | Al escanear una comida | Elegir o tomar la foto del plato. La foto se reduce en el teléfono, se envía para el análisis y se descarta de inmediato. |
 | Notificaciones | Si activas recordatorios de agua o alertas locales de descanso | Avisos locales tras la creatina o al terminar un descanso. No hay notificaciones enviadas desde un servidor. |
 
@@ -43,7 +43,8 @@ Solo se envía información fuera del teléfono cuando usas a la asistente Bía 
 **Qué se envía:**
 
 - **Al hablar o escribir con Bía:** lo que dices (como texto o audio, según el proveedor) y el contexto necesario para responderte bien: tu perfil, tu rutina, tus recuerdos, tus entrenos recientes, tu peso corporal y el resumen de tus comidas del día. Cuando Bía consulta o anota algo (una serie, la creatina, una comida), el resultado de esa consulta también se envía al modelo.
-- **Audio de voz en directo:** cuando activas el micrófono en Bía, el audio viaja cifrado en tiempo real directamente al proveedor de IA elegido (**Google Gemini Live** por WebSocket u **OpenAI Realtime** por WebRTC) para transcribirlo y responderte. Bía no graba ni guarda archivos de audio en el teléfono.
+- **Audio de voz en directo (Bía):** cuando activas el micrófono en Bía, el audio viaja cifrado en tiempo real directamente al proveedor de IA elegido (**Google Gemini Live** por WebSocket u **OpenAI Realtime** por WebRTC) para transcribirlo y responderte. Bía no graba ni guarda archivos de audio en el teléfono.
+- **Dictado puntual de ejercicios (sin clave IA):** si tocas el micrófono del selector de ejercicios en Entreno, el reconocimiento de voz puntual usa el servicio de voz nativo de tu dispositivo/navegador (Android / Chrome) para convertir esa frase corta en texto y buscar el ejercicio localmente en tu catálogo. Bía no almacena ni reenvía ese audio.
 - **Al analizar una comida:** la foto reducida (alrededor de 50 KB) o el texto que escribiste, y la aclaración si la añades.
 
 **A quién se envía (clave propia del atleta):**

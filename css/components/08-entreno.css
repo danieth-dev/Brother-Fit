@@ -886,3 +886,97 @@
   justify-content: center;
 }
 
+/* ---------- Dictado puntual de ejercicio por voz ---------- */
+.voice-pick-btn {
+  flex: 0 0 48px;
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
+}
+.voice-pick-btn:hover {
+  background: var(--surface-elevated);
+  border-color: var(--line-strong);
+}
+.voice-pick-btn:active {
+  transform: scale(0.96);
+}
+.voice-pick-btn:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+.voice-pick-btn.is-listening {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: var(--focus-ring);
+}
+.voice-pick-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 6px 4px 12px;
+  border-radius: var(--r-md);
+  background: var(--yellow-dim);
+  border: 1px solid var(--line-accent-strong);
+}
+.voice-pick-bar[hidden] {
+  display: none;
+}
+.voice-pick-dot {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--primary);
+  animation: voice-pick-pulse 1.1s ease-in-out infinite;
+}
+.voice-pick-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.voice-pick-cancel {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.voice-pick-cancel:hover,
+.voice-pick-cancel:active {
+  color: var(--text);
+  background: var(--surface-2);
+}
+@keyframes voice-pick-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.75); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-pick-dot {
+    animation: none;
+  }
+}
+

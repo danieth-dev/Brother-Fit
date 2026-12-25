@@ -114,6 +114,21 @@ export function matchExercise(spoken, exercises) {
   return { status: 'none' };
 }
 
+/* Renombres históricos del catálogo: actualizan el nombre conservando el mismo id y todo el historial. */
+const CATALOG_RENAMES = new Map([
+  ['aperturas', 'Aperturas planas con mancuernas'],
+  ['aperturas con mancuernas', 'Aperturas planas con mancuernas'],
+  ['peck deck', 'Aperturas en máquina'],
+  ['pec deck', 'Aperturas en máquina'],
+  ['press de pecho en maquina', 'Press Hammer'],
+  ['sentadilla libre', 'Sentadilla sin peso'],
+  ['press con mancuernas', 'Press plano con mancuernas'],
+  ['copa', 'Copa de tríceps'],
+  ['extension de triceps', 'Extensión de tríceps en polea'],
+  ['remo unilateral', 'Remo unilateral con mancuerna'],
+  ['pajaros', 'Elevaciones posteriores con mancuernas'],
+]);
+
 export async function sanitizeExercises() {
   try {
     const all = await db.getAll('exercises').catch(() => []);
@@ -122,6 +137,8 @@ export async function sanitizeExercises() {
     const byName = new Map();
     for (const ex of all) {
       let cleanName = cleanExerciseName(ex.nombre);
+      const renamed = CATALOG_RENAMES.get(foldName(cleanName));
+      if (renamed) cleanName = renamed;
       const baseMatch = BASE.find(([bName]) => foldName(bName) === foldName(cleanName));
       if (baseMatch) cleanName = baseMatch[0];
       const cleanGrupo = baseMatch ? baseMatch[1] : normalizeGrupo(ex.grupo);

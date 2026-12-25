@@ -24,8 +24,10 @@ import { session, setActiveExercise, resetSession } from './workout/session.js';
 import { idleMarkup, activeMarkup, todayLogMarkup, weightStep } from './workout/markup.js';
 import { startTicker, stopRest } from './workout/rest.js';
 import { confirmFinish, tellBiaWorkoutDone, confirmDiscard } from './workout/finish.js';
+import { triggerVoiceExercisePick } from './workout/voice-pick.js';
 import { setRestControls } from '../utils/rest-pill.js';
 import { openPicker } from '../utils/picker.js';
+import { voiceInputSupported, cancelVoiceInput } from '../utils/voice-input.js';
 import { syncWakeLock } from '../utils/wake-lock.js';
 import { parseTime, formatTime, MAX_SEGUNDOS, TIME_STEP_S } from '../services/timed.js';
 import { isBodyweight } from '../services/bodyweight.js';
@@ -64,6 +66,7 @@ export async function render(el) {
 /* ---------- Sin entreno ---------- */
 
 async function renderIdle(el) {
+  cancelVoiceInput();
   resetSession();
   setRestControls(null);
   clearActiveRest();
@@ -253,6 +256,7 @@ async function renderActive(el, w) {
     inRoutine: Boolean(w.routineExercises?.length),
     showBia: isModuleOn('modBia'),
     biaOnline: Boolean(activeAgent?.connected),
+    showVoicePick: voiceInputSupported(),
     unidad,
     elapsed: formatDuration(now() - w.startedAt),
     draftTipo: session.draftTipo,
@@ -431,6 +435,7 @@ function syncDraftControls(el) {
 /* ---------- Terminar o descartar ---------- */
 
 function forgetActiveWorkout() {
+  cancelVoiceInput();
   state.activeWorkoutId = null;
   state.activeExercise = null;
   session.restEnd = 0;
@@ -595,6 +600,12 @@ function bindActive(el, d) {
         },
       });
     },
+    'voice-pick': () => triggerVoiceExercisePick(el, d, async (exId) => {
+      const ex = exs.find((e) => e.id === exId);
+      getActiveAgent()?.sendContext(`Ejercicio seleccionado: ${ex?.nombre} (${ex?.grupo}).`);
+      await goToExercise(el, exs, exId);
+    }),
+    'voice-cancel': () => cancelVoiceInput(),
     finish: () => finishFlow(w),
     discard: async () => {
       if (!(await confirmDiscard(w, d.groups))) return;

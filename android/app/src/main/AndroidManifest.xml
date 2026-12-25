@@ -50,4 +50,11 @@
     <!-- Opcionales: no excluir tablets o dispositivos sin cámara/micrófono en Play Store -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- Android 11+: visibilidad del servicio de reconocimiento de voz del sistema (dictado puntual de ejercicios) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 </manifest>

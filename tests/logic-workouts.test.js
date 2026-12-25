@@ -99,13 +99,14 @@ test('progressFromSets calcula series efectivas (RIR 0-3) y mejor serie de traba
 test('matchExercise resuelve sinónimos populares de gimnasio y casa sin falsos positivos', () => {
   const catalog = [
     { id: 1, nombre: 'Flexiones', grupo: 'Pecho' },
-    { id: 2, nombre: 'Peck Deck', grupo: 'Pecho' },
+    { id: 2, nombre: 'Aperturas en máquina', grupo: 'Pecho' },
     { id: 3, nombre: 'Jalón a la cara', grupo: 'Hombros' },
     { id: 4, nombre: 'Press francés', grupo: 'Tríceps' },
     { id: 5, nombre: 'Sentadilla búlgara', grupo: 'Piernas' },
   ];
   assert.equal(matchExercise('lagartijas', catalog).exercise?.id, 1);
   assert.equal(matchExercise('mariposa', catalog).exercise?.id, 2);
+  assert.equal(matchExercise('máquina de aperturas', catalog).exercise?.id, 2);
   assert.equal(matchExercise('face pull', catalog).exercise?.id, 3);
   assert.equal(matchExercise('rompecráneos', catalog).exercise?.id, 4);
   assert.equal(matchExercise('búlgaras', catalog).exercise?.id, 5);

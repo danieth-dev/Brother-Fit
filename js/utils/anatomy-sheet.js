@@ -21,8 +21,9 @@ function ensureSheet() {
     <button type="button" class="picker-backdrop" aria-label="Cerrar"></button>
     <div class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="anat-sheet-title" tabindex="-1">
       <div class="rest-sheet-grabber" aria-hidden="true"><span></span></div>
-      <div class="picker-head">
+      <div class="picker-head anat-head">
         <p class="picker-title" id="anat-sheet-title"></p>
+        <span class="anat-head-group" hidden></span>
       </div>
       <div class="anat-sheet-body"></div>
     </div>`;
@@ -276,6 +277,11 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   ensureSheet();
   titleEl.textContent = exerciseName;
+  const groupPill = sheet.querySelector('.anat-head-group');
+  if (groupPill) {
+    groupPill.textContent = grupo || '';
+    groupPill.hidden = !grupo;
+  }
 
   const hasEnfasis = zones.enfasis.length > 0;
   const hasSec = info.secundarios.length > 0;
@@ -293,7 +299,25 @@ export function openAnatomySheet(exerciseName, grupo = '') {
     : `Mapa anatómico de ${exerciseName}: principal ${principalLine}.`;
 
   bodyEl.innerHTML = `
+    <dl class="anat-details anat-details--top">
+      <div class="anat-row">
+        <dt>¿Qué estás trabajando?</dt>
+        <dd>${esc(principalLine)}</dd>
+      </div>
+      ${hasSec ? `
+        <div class="anat-row">
+          <dt>También trabajan</dt>
+          <dd>${esc(info.secundarios.map(cap).join(', '))}</dd>
+        </div>` : ''}
+    </dl>
     <div class="anat-diagram-card">
+      <div class="anat-svg-frame">
+        ${ANATOMY_SVG}
+      </div>
+      <div class="anat-inspect" aria-live="polite">
+        <span class="anat-inspect-hint">Desliza para cambiar vista · doble toque para vista completa</span>
+      </div>
+      <div class="anat-legend" aria-hidden="true"></div>
       <div class="anat-view-switch" role="tablist" aria-label="Vista anatómica">
         <button type="button" class="anat-view-btn" role="tab" data-switch-view="frontal" aria-selected="${startView === 'frontal'}">
           <span>Frontal</span>
@@ -308,30 +332,14 @@ export function openAnatomySheet(exerciseName, grupo = '') {
           ${hasBackActive ? '<i class="anat-view-dot" aria-hidden="true"></i>' : ''}
         </button>
       </div>
-      <div class="anat-svg-frame">
-        ${ANATOMY_SVG}
-      </div>
-      <div class="anat-inspect" aria-live="polite">
-        <span class="anat-inspect-hint">Desliza para girar · doble toque para vista completa</span>
-      </div>
-      <div class="anat-legend" aria-hidden="true"></div>
     </div>
-    <dl class="anat-details">
-      ${info.nota ? `
+    ${info.nota ? `
+      <dl class="anat-details anat-details--purpose">
         <div class="anat-row anat-row--purpose">
           <dt>¿Para qué sirve?</dt>
           <dd class="anat-purpose">${esc(info.nota)}</dd>
-        </div>` : ''}
-      <div class="anat-row">
-        <dt>¿Qué estás trabajando?</dt>
-        <dd>${esc(principalLine)}${grupo ? ` <span class="anat-group-tag">${esc(grupo)}</span>` : ''}</dd>
-      </div>
-      ${hasSec ? `
-        <div class="anat-row">
-          <dt>También trabajan</dt>
-          <dd>${esc(info.secundarios.map(cap).join(', '))}</dd>
-        </div>` : ''}
-    </dl>`;
+        </div>
+      </dl>` : ''}`;
 
   const VIEW_ORDER = ['frontal', 'perfil', 'posterior'];
   let curView = startView;
@@ -352,7 +360,7 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   const clearInspect = () => {
     svg.querySelectorAll('.is-inspected').forEach((n) => n.classList.remove('is-inspected'));
-    inspectEl.innerHTML = '<span class="anat-inspect-hint">Desliza para girar · doble toque para vista completa</span>';
+    inspectEl.innerHTML = '<span class="anat-inspect-hint">Desliza para cambiar vista · doble toque para vista completa</span>';
   };
 
   const updateLegend = (viewG) => {
@@ -393,13 +401,18 @@ export function openAnatomySheet(exerciseName, grupo = '') {
 
   let baseFrame = null;
 
-  const setView = (view) => {
+  const setView = (view, dir = 0) => {
     curView = view;
     let activeG = null;
     svg.querySelectorAll('.anat-view').forEach((g) => {
       const match = g.dataset.view === view;
+      g.classList.remove('anat-view--from-right', 'anat-view--from-left');
       g.toggleAttribute('hidden', !match);
-      if (match) activeG = g;
+      if (match) {
+        activeG = g;
+        if (dir > 0) g.classList.add('anat-view--from-right');
+        else if (dir < 0) g.classList.add('anat-view--from-left');
+      }
     });
     bodyEl.querySelectorAll('.anat-view-btn').forEach((btn) => {
       btn.setAttribute('aria-selected', String(btn.dataset.switchView === view));
@@ -409,14 +422,18 @@ export function openAnatomySheet(exerciseName, grupo = '') {
   };
   zoom = bindNaturalZoom(frame, svg, {
     onSwipe: (dir) => {
-      const next = (VIEW_ORDER.indexOf(curView) + dir + VIEW_ORDER.length) % VIEW_ORDER.length;
-      setView(VIEW_ORDER[next]);
+      const idx = VIEW_ORDER.indexOf(curView);
+      const next = Math.max(0, Math.min(VIEW_ORDER.length - 1, idx + dir));
+      if (next !== idx) setView(VIEW_ORDER[next], dir);
     },
   });
 
   bodyEl.querySelector('.anat-view-switch').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-switch-view]');
-    if (btn) setView(btn.dataset.switchView);
+    if (!btn) return;
+    const nextView = btn.dataset.switchView;
+    const dir = Math.sign(VIEW_ORDER.indexOf(nextView) - VIEW_ORDER.indexOf(curView));
+    if (nextView !== curView) setView(nextView, dir);
   });
 
   svg.addEventListener('click', (e) => {

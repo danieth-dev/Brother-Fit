@@ -39,6 +39,11 @@ export function paintGroups(ui, select) {
     btn.dataset.grupo = value;
     btn.setAttribute('aria-pressed', String(value === ui.findGrupo));
     btn.addEventListener('click', () => {
+      if (ui.voiceOrder) {
+        ui.voiceOrder = null;
+        if (ui.voiceBannerEl) ui.voiceBannerEl.hidden = true;
+        if (ui.voiceAllBtn) ui.voiceAllBtn.hidden = true;
+      }
       ui.findGrupo = value;
       for (const chip of ui.groupsEl.children) {
         chip.setAttribute('aria-pressed', String(chip.dataset.grupo === ui.findGrupo));
@@ -68,18 +73,22 @@ function paintName(btn, q) {
 }
 
 function filterEntries(ui, q) {
+  const voiceOrder = !q && !ui.findGrupo && ui.voiceOrder?.size ? ui.voiceOrder : null;
   return [...ui.list.querySelectorAll('.picker-option')].map((btn) => {
     const grupo = btn.dataset.grupo || '';
     const groupOk = !ui.findGrupo || (ui.findGrupo === FILTRO_HOY ? btn.dataset.hoy === '1' : grupo === ui.findGrupo);
     const find = btn.dataset.find || '';
     const findName = btn.dataset.findName || find;
-    const ok = groupOk && (!q || find.includes(q));
+    const voiceRank = voiceOrder ? voiceOrder.get(btn.dataset.val) : undefined;
+    const ok = voiceOrder ? voiceRank !== undefined : (groupOk && (!q || find.includes(q)));
     const entry = entryOf(btn);
     entry.hidden = !ok;
     btn.classList.remove('is-first');
-    paintName(btn, ok ? q : '');
+    paintName(btn, !voiceOrder && ok ? q : '');
     let score = 0;
-    if (q && ok) {
+    if (voiceOrder && ok) {
+      score = voiceRank;
+    } else if (q && ok) {
       score = findName.includes(q) ? matchScore(findName, q) : matchScore(find, q) + 10;
     }
     return { entry, btn, ok, idx: Number(btn.dataset.idx), score };
@@ -119,12 +128,13 @@ function paintCreateRow(ui, entries, shown) {
 
 export function applyFind(ui) {
   const q = fold(ui.findQuery).trim();
+  const hasVoiceOrder = !q && !ui.findGrupo && Boolean(ui.voiceOrder?.size);
   const entries = filterEntries(ui, q);
-  // Mejores coincidencias primero; sin búsqueda, orden original del catálogo.
-  entries.sort((a, b) => (q ? a.score - b.score : 0) || a.idx - b.idx);
+  // Mejores coincidencias primero; sin búsqueda ni candidatos de voz, orden original del catálogo.
+  entries.sort((a, b) => (q || hasVoiceOrder ? a.score - b.score : 0) || a.idx - b.idx);
   for (const { entry } of entries) ui.list.append(entry);
   const shown = entries.filter((e) => e.ok);
-  if (q && shown[0]) shown[0].btn.classList.add('is-first');
+  if ((q || hasVoiceOrder) && shown[0]) shown[0].btn.classList.add('is-first');
   paintEmpty(ui, q, shown.length);
   paintCreateRow(ui, entries, shown);
 }

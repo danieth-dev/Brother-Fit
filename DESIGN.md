@@ -133,7 +133,7 @@ Este documento es la fuente de verdad del diseño de Bía. Lo leen las personas 
 
 Fuente de los valores: `css/tokens.css` (tokens), `css/base.css` (página, tipografía base e iconos) y `css/components/01-…css` a `14-…css` (componentes, cargados en ese orden desde `index.html`). El frontmatter de arriba usa el formato de `DESIGN.md` que entiende la skill; los valores son los del **modo oscuro con acento amarillo**, que es el de fábrica.
 
-Última revisión: 23 de diciembre de 2026 (caché `v252`).
+Última revisión: 24 de diciembre de 2026 (caché `v253`).
 
 ## 1. Idea
 
@@ -343,7 +343,7 @@ Los archivos se cargan en orden numérico y **ese orden es la cascada**: una reg
 | Compacto | `.btn-sm` | Alto 48 px, `--r-sm`, `--fs-sm`. |
 | Botón icono | `.btn-x`, `.head-link`, `.bot-antenna` | 48×48 (44 en cabecera), sin borde hasta el hover. En el icono de Bía (`icons.bot`), la punta de la antena (`.bot-antenna`) se atenúa en reposo y se ilumina en `--primary` (escala `1.45`) cuando `.head-link.is-bia-online` indica sesión activa. |
 | Campo | `.field` | Etiqueta en mayúsculas `--fs-xs`; input de 48 px, `--surface-2`, `--r-sm`, cifras tabulares. Foco: borde `--primary` y halo del acento. |
-| Lista nativa | `.picker-*` | Los `<select>`, fechas y horas no abren el menú del sistema: abren una hoja propia (`js/utils/picker.js`, `calendar.js`, `time-sheet.js`). |
+| Lista nativa | `.picker-*`, `.picker-input-row`, `.picker-voice-banner` | Los `<select>`, fechas y horas no abren el menú del sistema: abren una hoja propia (`js/utils/picker.js`, `calendar.js`, `time-sheet.js`). En Entreno, el selector de ejercicio lleva al lado un botón táctil de 48×48 (`.voice-pick-btn`) y franja en vivo (`.voice-pick-bar`) para elegir por voz sin clave IA; dentro de la hoja, `.picker-search-mic` y `.picker-voice-banner` muestran lo escuchado, candidatos sugeridos y el botón «Ver todos» para rectificar en un toque. |
 | Hoja inferior | `.picker-sheet` y similares | Panel `--surface` de hasta 560 px, esquinas superiores `--r-xl`, barrita de 44×5 px, vive en `document.body`. Confirmaciones con `js/utils/confirm-sheet.js`. |
 | Segmento | `.seg` + `.seg-thumb` | Fondo `--surface`, padding 4 px, `--r-md`; la opción activa es una pastilla `--primary` que se arrastra. |
 | Isla de navegación | `.tabbar` | Flotante abajo, `--surface-elevated`, borde `--line-strong`, desenfoque 12 px. Pestaña activa en `--primary`. Se oculta dentro de la pantalla de la asistente. |
@@ -360,7 +360,7 @@ Los archivos se cargan en orden numérico y **ese orden es la cascada**: una reg
 | Hoja del descanso | `.rest-sheet` (`js/utils/rest-sheet.js`) | Se abre al tocar el reloj en Entreno: cuenta atrás `--fs-hero` en `--primary`, zona en `--muted`, barra de 6 px, «−15 s» y «+30 s», la acción de la rutina y «Saltar descanso» primario. |
 | Punto muscular | `.dot`, `.muscle-dot` | 8–9 px con el color del grupo. |
 | Grupo y músculos | `.muscle`, `.muscle-focus` (`muscleLineHtml()` en `utils/components.js`, la única que la escribe) | Punto, grupo en negrita y «· músculos» en la lista de ejercicios y en Progreso. En Entreno, si el ejercicio tiene ficha anatómica, la fila táctil de 44 px (`.muscle-hint-btn`) muestra «● Grupo · ¿Qué trabajas aquí? ›» (`picker.js`) para abrir la hoja anatómica sin jerga en la pantalla principal. En Progreso, la tarjeta del ejercicio deja la línea principal limpia y el pie integrado `.progress-ex-card-footer` («¿Qué trabajas aquí? ›», 44 px) abre la ficha completa con los sinergistas. |
-| Hoja de anatomía | `.anatomy-sheet`, `.anat-*` (`js/utils/anatomy-sheet.js`, `04-series-descanso.css`) | Hoja inferior con SVG técnico frontal y posterior (silueta en `--bg`/`--line-strong`, musculatura base en `--surface-2`/`--line` y zonas activas en `--primary` por opacidad: Énfasis, Principal y También trabajan). |
+| Hoja de anatomía | `.anatomy-sheet`, `.anat-*` (`js/utils/anatomy-sheet.js`, `04-series-descanso.css`) | Hoja inferior híbrida: abre con resumen compacto («¿Qué estás trabajando?» y «También trabajan»), sigue con la tarjeta del SVG técnico frontal/perfil/posterior (silueta en `--bg`/`--line-strong`, musculatura base en `--surface-2`/`--line`, zonas activas en `--primary`, cápsula de toque, leyenda filtrada y pestañas `Frontal \| Perfil \| Posterior` de 44 px en la base de la tarjeta para el pulgar) y cierra abajo con «¿Para qué sirve?». |
 | Anillo de calorías | `.meal-ring-svg`, `.home-food-ring` | SVG con trazo verde sobre `--line`; cifra central en `--text`. |
 | Estado vacío | `.empty` y variantes | Texto `--muted` centrado y una sola acción primaria. |
 | Reportar respuesta | `.agent-bubble-actions`, `.agent-bubble-report`, `.agent-bubble-bot.is-reported` | Al tocar una burbuja de Bía aparece una píldora de 44 px con bandera; una burbuja reportada queda con borde discontinuo y texto `--muted`. La hoja usa las clases `.picker-*`. |

@@ -12,6 +12,8 @@ import { bindSheetDrag } from './sheet-drag.js';
 import { normalizeGrupo } from '../services/workouts.js';
 import { applyFind, paintGroups, syncSearching, visibleOptions } from './picker-find.js';
 import { bindCreator, openCreator } from './picker-creator.js';
+import { clearVoiceFilter, setPickerMicListening, applyVoiceMatch, bindPickerVoice } from './picker-voice.js';
+import { voiceInputSupported, cancelVoiceInput } from './voice-input.js';
 
 /* Margen para que la animación de salida termine antes de ocultar la hoja. */
 const CLOSE_FALLBACK_MS = 280;
@@ -23,6 +25,7 @@ const ui = {
   isCatalog: false,
   findQuery: '',
   findGrupo: '',
+  voiceOrder: null,
   emptyEl: null,
   createEl: null,
   onPick: null,
@@ -45,6 +48,14 @@ const SHEET_HTML = `
         <span class="picker-search-icon" aria-hidden="true">${icons.search({ size: 18 })}</span>
         <input class="picker-search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" aria-label="Buscar ejercicio" placeholder="Buscar ejercicio">
         <button type="button" class="picker-search-clear" aria-label="Borrar búsqueda" hidden>${icons.x({ size: 16 })}</button>
+        <button type="button" class="picker-search-mic" aria-label="Dictar ejercicio" aria-pressed="false" hidden>${icons.mic({ size: 18 })}</button>
+      </div>
+      <div class="picker-voice-banner" hidden aria-live="polite">
+        <div class="picker-voice-copy">
+          <p class="picker-voice-heard"></p>
+          <p class="picker-voice-hint"></p>
+        </div>
+        <button type="button" class="picker-voice-all" hidden>Ver todos</button>
       </div>
       <div class="picker-groups-wrap">
         <div class="picker-groups" role="group" aria-label="Grupo muscular"></div>
@@ -88,6 +99,11 @@ const REFS = {
   findEl: '.picker-find',
   searchEl: '.picker-search',
   searchClearBtn: '.picker-search-clear',
+  searchMicBtn: '.picker-search-mic',
+  voiceBannerEl: '.picker-voice-banner',
+  voiceHeardEl: '.picker-voice-heard',
+  voiceHintEl: '.picker-voice-hint',
+  voiceAllBtn: '.picker-voice-all',
   groupsEl: '.picker-groups',
   footerEl: '.picker-footer',
   footerCreateBtn: '.picker-footer-create-btn',
@@ -125,6 +141,7 @@ function ensureSheet() {
 }
 
 function setQuery(value) {
+  if (ui.voiceOrder) clearVoiceFilter(ui);
   ui.findQuery = value;
   ui.searchClearBtn.hidden = !value;
   applyFind(ui);
@@ -140,6 +157,7 @@ function bindSearch() {
     setQuery('');
     searchEl.focus();
   });
+  bindPickerVoice(ui, { choose, openPicker });
   searchEl.addEventListener('focus', () => syncSearching(ui));
   searchEl.addEventListener('blur', () => setTimeout(() => syncSearching(ui), 0));
   /* Enter elige el primer resultado o, si no hay, abre el alta con lo escrito. */
@@ -219,6 +237,9 @@ function scrollStillLocked() {
 function closePicker({ immediate = false } = {}) {
   const { sheet } = ui;
   if (!sheet || sheet.hidden) return;
+  cancelVoiceInput();
+  setPickerMicListening(ui, false);
+  clearVoiceFilter(ui);
   ui.openSelect = null;
   ui.onPick = null;
   const trigger = ui.lastTrigger;
@@ -259,8 +280,11 @@ function choose(select, value) {
 function resetFind(catalog) {
   ui.findQuery = '';
   ui.findGrupo = '';
+  clearVoiceFilter(ui);
+  setPickerMicListening(ui, false);
   ui.searchEl.value = '';
   ui.searchClearBtn.hidden = true;
+  ui.searchMicBtn.hidden = !(catalog && voiceInputSupported());
   ui.findEl.hidden = !catalog;
   ui.footerEl.hidden = !catalog;
   ui.creatorViewEl.hidden = true;
@@ -304,6 +328,7 @@ function optionButton(select, opt) {
   btn.dataset.find = searchTermsFor(name);
   btn.dataset.findName = fold(name);
   btn.dataset.name = name;
+  btn.dataset.val = opt.value;
   btn.dataset.idx = String(opt.index);
   btn.dataset.grupo = opt.dataset.grupo || '';
   if (opt.dataset.hoy === '1') btn.dataset.hoy = '1';
@@ -359,7 +384,7 @@ function fillList(select, catalog) {
   }
 }
 
-export function openPicker(select, label, trigger, { initialGrupo = '', onPick = null } = {}) {
+export function openPicker(select, label, trigger, { initialGrupo = '', onPick = null, initialQuery = '', voiceMatch = null } = {}) {
   ensureSheet();
   document.body.append(ui.sheet);
   ui.openSelect = select;
@@ -370,10 +395,16 @@ export function openPicker(select, label, trigger, { initialGrupo = '', onPick =
   ui.isCatalog = catalog;
   resetFind(catalog);
   if (catalog && initialGrupo) ui.findGrupo = initialGrupo;
+  if (catalog && initialQuery) {
+    ui.findQuery = initialQuery;
+    ui.searchEl.value = initialQuery;
+    ui.searchClearBtn.hidden = false;
+  }
+  if (catalog && voiceMatch) applyVoiceMatch(ui, voiceMatch);
   watchViewport(true);
   if (catalog) paintGroups(ui, select);
   fillList(select, catalog);
-  if (catalog && initialGrupo) applyFind(ui);
+  if (catalog && (initialGrupo || initialQuery || voiceMatch)) applyFind(ui);
 
   ui.sheet.hidden = false;
   document.body.classList.add('picker-open');
@@ -434,7 +465,8 @@ function syncMuscleHint(select, trigger, nombre, grupo, foco) {
       hint.setAttribute('aria-hidden', 'true');
       hint.addEventListener('click', showFullFocus);
     }
-    trigger.after(hint);
+    const anchor = trigger.closest('.picker-input-row') || trigger;
+    anchor.after(hint);
   }
   if (hasAnatomy) {
     hint.setAttribute('aria-label', `¿Qué trabajas en ${nombre}? Abrir mapa muscular`);

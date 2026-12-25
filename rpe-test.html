@@ -406,14 +406,14 @@
       });
 
       await check('Fit anota el ejercicio que nombras', async () => {
-        const ap = await workouts.addExercise('Aperturas', 'Pecho');
+        const ap = await workouts.addExercise('Aperturas planas con mancuernas', 'Pecho');
         const dom = await workouts.addExercise('Dominadas', 'Espalda');
         await workouts.addExercise('Press banca', 'Pecho');
         await workouts.addExercise('Press militar', 'Hombros');
-        await workouts.addExercise('Extensión de tríceps', 'Tríceps');
+        await workouts.addExercise('Extensión de tríceps en polea', 'Tríceps');
         await closeOpen();
         const w = await workouts.startWorkout();
-        state.activeExercise = { id: ap, nombre: 'Aperturas', grupo: 'Pecho' };
+        state.activeExercise = { id: ap, nombre: 'Aperturas planas con mancuernas', grupo: 'Pecho' };
         let picked = null;
         const stopPicked = on(EVENTS.EXERCISE_SELECTED, (d) => { picked = d.id; });
 
@@ -439,15 +439,15 @@
         assert(missing.ok === false && missing.mensaje.includes('no está'), 'el nombre desconocido no se anota');
         assert(state.activeExercise.id === dom, 'un fallo no cambia el ejercicio');
 
-        const accent = workouts.matchExercise('extension de triceps', await workouts.listExercises());
-        assert(accent.status === 'one' && accent.exercise.nombre === 'Extensión de tríceps', 'ignora acentos');
+        const accent = workouts.matchExercise('extension de triceps en polea', await workouts.listExercises());
+        assert(accent.status === 'one' && accent.exercise.nombre === 'Extensión de tríceps en polea', 'ignora acentos');
         const singular = workouts.matchExercise('dominada', await workouts.listExercises());
         assert(singular.status === 'one' && singular.exercise.id === dom, 'el singular único también vale');
 
-        state.activeExercise = { id: ap, nombre: 'Aperturas', grupo: 'Pecho' };
+        state.activeExercise = { id: ap, nombre: 'Aperturas planas con mancuernas', grupo: 'Pecho' };
         clock.t += 9000;
         const screen = await agent.executeToolCall('registrar_serie', { reps: 8, rir: 2 });
-        assert(screen.ejercicio === 'Aperturas', 'sin nombre sigue la pantalla');
+        assert(screen.ejercicio === 'Aperturas planas con mancuernas', 'sin nombre sigue la pantalla');
         detail = await workouts.getWorkoutDetail(w.id);
         assert((detail.groups.find((g) => g.exercise.id === ap)?.sets || []).length === 1, 'la serie queda en Aperturas');
 
@@ -471,7 +471,7 @@
         const open = await agent.executeToolCall('registrar_serie', { reps: 4, ejercicio: 'dominadas' });
         assert(open.preguntar === true, 'sin esfuerzo abre la pregunta');
         const other = await agent.executeToolCall('registrar_serie', { reps: 4, ejercicio: 'aperturas', rir: 2 });
-        assert(other.ejercicio === 'Aperturas');
+        assert(other.ejercicio === 'Aperturas planas con mancuernas');
         assert(await effort.loadPending() === null, 'la serie nueva suelta la pregunta anterior');
 
         clock.t += 9000;
@@ -480,7 +480,7 @@
         assert(dup.duplicada === true, 'la misma serie dentro de 8 s no se duplica');
         assert(dup.ejercicio === 'Dominadas');
         const otherEx = await agent.executeToolCall('registrar_serie', { reps: 3, ejercicio: 'aperturas', peso: 20, rir: 2 });
-        assert(otherEx.duplicada !== true && otherEx.ejercicio === 'Aperturas', 'otro ejercicio sí es otra serie');
+        assert(otherEx.duplicada !== true && otherEx.ejercicio === 'Aperturas planas con mancuernas', 'otro ejercicio sí es otra serie');
         detail = await workouts.getWorkoutDetail(w.id);
         const domFinal = detail.groups.find((g) => g.exercise.id === dom).sets.filter((s) => s.reps === 3);
         assert(domFinal.length === 1 && domFinal[0].rpe === 8, 'el segundo intento no pisa el esfuerzo');
