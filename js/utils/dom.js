@@ -144,3 +144,16 @@ export function toast(msg, { actionLabel, onAction, ms, tone = 'ok', sound = tru
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hide, duration);
 }
+
+/* Sacudida breve (180 ms) + borde de error temporal para señalar validación fallida. */
+export function shakeElement(target, { focus = true } = {}) {
+  if (!target) return;
+  target.classList.remove('is-shaking');
+  void target.offsetWidth;
+  target.classList.add('is-shaking');
+  if (focus && typeof target.focus === 'function') target.focus();
+  clearTimeout(target._shakeTimer);
+  target._shakeTimer = setTimeout(() => {
+    target.classList.remove('is-shaking');
+  }, 650);
+}

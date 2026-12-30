@@ -92,10 +92,13 @@
   /* Movimiento calibrado (disco / precisión) */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-dissolve: cubic-bezier(0.2, 0, 0, 1);
   --dur-tap: 120ms;
   --dur-state: 200ms;
   --dur-view: 220ms;
   --dur-chart: 420ms;
+  --scale-press: 0.97;
+  --scale-enter: 0.95;
   --primary-ink: #07080a;
   --primary-glow: 0 0 24px rgba(255, 230, 0, 0.22);
   --yellow: #ffe600;

@@ -361,6 +361,32 @@ body.in-agent-view #app .view {
   font-style: italic;
 }
 
+/* Mini Orbe de Bía (20 px, 30 fps controlado en JS) */
+.bia-orb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--orb-size, 20px);
+  height: var(--orb-size, 20px);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.bia-orb-svg {
+  display: block;
+  overflow: visible;
+}
+.bia-orb-track {
+  opacity: 0.22;
+}
+.bia-orb-orbit,
+.bia-orb-core {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+.bia-orb-sat--dim {
+  opacity: 0.55;
+}
+
 /* Reportar una respuesta de Bía: la acción aparece al tocar la burbuja. */
 .agent-bubble-bot.is-reported {
   border-style: dashed;

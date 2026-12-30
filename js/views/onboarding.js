@@ -14,7 +14,7 @@ import { saveAthleteProfile } from '../services/bia/memory.js';
 import { importData, previewCsvImport, commitCsvImport } from '../services/backup.js';
 import { todayISO } from '../utils/dates.js';
 import { toKg, fromKg, fmtWeight } from '../utils/units.js';
-import { delegate, esc, fmtNum, go, num, toast } from '../utils/dom.js';
+import { delegate, esc, fmtNum, go, num, shakeElement, toast } from '../utils/dom.js';
 import { unitSegHtml } from '../utils/components.js';
 import { icons } from '../utils/icons.js';
 import { askConfirm } from '../utils/confirm-sheet.js';
@@ -262,7 +262,7 @@ export async function render(el) {
   const validateNameRequired = () => {
     if (!nombreText.trim()) {
       toast('Escribe tu nombre para continuar.', { tone: 'warn' });
-      el.querySelector('#onb-nombre')?.focus();
+      shakeElement(el.querySelector('#onb-nombre'));
       return false;
     }
     return true;
@@ -274,7 +274,7 @@ export async function render(el) {
       const minDisp = Math.round(fromKg(MIN_WEIGHT_KG, unidad));
       const maxDisp = Math.round(fromKg(MAX_WEIGHT_KG, unidad));
       toast(`Escribe tu peso actual entre ${minDisp} y ${maxDisp} ${unidad}.`, { tone: 'warn' });
-      el.querySelector('#onb-peso')?.focus();
+      shakeElement(el.querySelector('#onb-peso'));
       return null;
     }
     return kg;
@@ -284,7 +284,7 @@ export async function render(el) {
     const cm = parsedHeightCm();
     if (!estaturaText.trim() || !cm || cm < MIN_HEIGHT_CM || cm > MAX_HEIGHT_CM) {
       toast(`Escribe tu estatura entre ${MIN_HEIGHT_CM} y ${MAX_HEIGHT_CM} cm.`, { tone: 'warn' });
-      el.querySelector('#onb-estatura')?.focus();
+      shakeElement(el.querySelector('#onb-estatura'));
       return null;
     }
     return cm;
@@ -700,6 +700,7 @@ export async function render(el) {
       if (cm == null) return;
       if (tomaCreatina === null) {
         toast('Elige si tomas creatina o no para continuar.', { tone: 'warn' });
+        shakeElement(el.querySelector('.onb-creatine-cards'), { focus: false });
         return;
       }
 

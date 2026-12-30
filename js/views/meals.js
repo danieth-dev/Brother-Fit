@@ -9,6 +9,7 @@ import { latestWeight } from '../services/body.js';
 import { triggerPhotoPicker, openMealResultSheet } from '../utils/meal-scanner.js';
 import { saveSettings, isModuleOn } from '../store.js';
 import { delegate, esc, fmtNum, toast, go, num } from '../utils/dom.js';
+import { flowNumberHtml } from '../utils/number-flow.js';
 import { formatMedium, todayISO } from '../utils/dates.js';
 import { icons } from '../utils/icons.js';
 
@@ -64,7 +65,7 @@ export async function render(el) {
           <div class="meals-hero-info">
             <p class="meals-hero-kicker">${surplusKcal > 0 ? 'Meta alcanzada' : 'Te quedan'}</p>
             <p class="meals-hero-remaining">
-              ${surplusKcal > 0 ? `+${fmtNum(surplusKcal)}` : fmtNum(remainingKcal)}
+              ${flowNumberHtml('meals-kcal', surplusKcal > 0 ? `+${fmtNum(surplusKcal)}` : fmtNum(remainingKcal))}
               <span class="meals-hero-unit">kcal</span>
             </p>
             <p class="meals-hero-note">

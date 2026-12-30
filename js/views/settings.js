@@ -15,6 +15,7 @@ import { askConfirm } from '../utils/confirm-sheet.js';
 import { showMemoriesPanel } from '../utils/memories-panel.js';
 import { showConnectionPanel } from '../utils/connection-panel.js';
 import { exportBackup, exportWorkoutsCsv } from '../utils/backup-export.js';
+import { runLongWait } from '../utils/long-wait.js';
 import { syncWakeLock, wakeLockSupported } from '../utils/wake-lock.js';
 import { isNativeApp, getNativeNotifyPermission, requestNativeNotifyPermission } from '../utils/native.js';
 import { APP_INFO } from '../app-info.js';
@@ -580,16 +581,21 @@ export async function render(el) {
   });
 
   // 5. Crear respaldo
-  el.querySelector('#btn-create-backup')?.addEventListener('click', async () => {
-    try {
-      const r = await exportBackup();
-      if (r.mode === 'cancelled') return;
-      toast(r.mode === 'share' ? 'Respaldo compartido' : 'Respaldo guardado con éxito');
-      await render(el);
-    } catch (e) {
-      toast('No se pudo respaldar: ' + e.message);
-    }
-  });
+  const backupBtn = el.querySelector('#btn-create-backup');
+  backupBtn?.addEventListener('click', () => runLongWait({
+    button: backupBtn,
+    busyText: 'Creando respaldo…',
+    task: async () => {
+      try {
+        const r = await exportBackup();
+        if (r.mode === 'cancelled') return;
+        toast(r.mode === 'share' ? 'Respaldo compartido' : 'Respaldo guardado con éxito');
+        await render(el);
+      } catch (e) {
+        toast('No se pudo respaldar: ' + e.message);
+      }
+    },
+  }));
 
   // 6. Restaurar respaldo
   el.querySelector('#file-import-backup')?.addEventListener('change', async (e) => {
@@ -615,15 +621,20 @@ export async function render(el) {
   });
 
   // 6b. Exportar entrenos en CSV
-  el.querySelector('#btn-export-csv')?.addEventListener('click', async () => {
-    try {
-      const r = await exportWorkoutsCsv();
-      if (r.mode === 'cancelled') return;
-      toast(r.mode === 'share' ? 'CSV compartido' : 'Entrenos exportados en CSV');
-    } catch (err) {
-      toast('No se pudo exportar el CSV: ' + err.message);
-    }
-  });
+  const csvBtn = el.querySelector('#btn-export-csv');
+  csvBtn?.addEventListener('click', () => runLongWait({
+    button: csvBtn,
+    busyText: 'Exportando CSV…',
+    task: async () => {
+      try {
+        const r = await exportWorkoutsCsv();
+        if (r.mode === 'cancelled') return;
+        toast(r.mode === 'share' ? 'CSV compartido' : 'Entrenos exportados en CSV');
+      } catch (err) {
+        toast('No se pudo exportar el CSV: ' + err.message);
+      }
+    },
+  }));
 
   // 6c. Importar CSV desde Strong / Hevy / FitNotes (aditivo, con vista previa)
   el.querySelector('#file-import-csv')?.addEventListener('change', async (e) => {

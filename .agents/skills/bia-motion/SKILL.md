@@ -13,6 +13,9 @@ Bía es una herramienta en modo **Operate** usada entre series, con fatiga y a u
 | --- | --- | --- |
 | `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Llegadas firmes y rápidas (vistas, tarjetas, gráficas, hojas). |
 | `--ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | Salidas y cierres (siempre más cortos que la entrada). |
+| `--ease-dissolve` | `cubic-bezier(0.2, 0, 0, 1)` | Cambios puros de opacidad o color (`200 ms`). |
+| `--scale-press` | `0.97` | Hundimiento táctil bajo el dedo. |
+| `--scale-enter` | `0.95` | Escala inicial de aparición (`scale(0.95) + opacity: 0`, nunca `scale(0)`). |
 | `--dur-tap` | `120ms` | Respuesta táctil inmediata (`scale(0.96–0.98)`). |
 | `--dur-state` | `200ms` | Cambios de estado (disco de creatina, chips, badges, apertura `<details>`). |
 | `--dur-view` | `220ms` | Transición de pantalla (`View Transitions` / `.view`). |

@@ -4,6 +4,7 @@ import { lineChart } from '../../utils/chart.js';
 import { formatShort, todayISO, formatMedium, formatRelativeDays } from '../../utils/dates.js';
 import { icons } from '../../utils/icons.js';
 import { fromKg, fmtWeight } from '../../utils/units.js';
+import { flowNumberHtml } from '../../utils/number-flow.js';
 import { filterByRange } from '../../services/weekly-volume.js';
 
 export function bodySectionHtml(body, unidad, bodyRange, rangePillsHtml) {
@@ -26,7 +27,7 @@ export function bodySectionHtml(body, unidad, bodyRange, rangePillsHtml) {
         <div class="body-hero-card">
           <p class="body-hero-sub">Último registro</p>
           <p class="body-hero-val">
-            ${esc(latestWeight)} <span class="body-hero-unit">${esc(unidad)}</span>
+            ${flowNumberHtml('body-weight', esc(latestWeight))} <span class="body-hero-unit">${esc(unidad)}</span>
           </p>
           <p class="body-hero-rel">${esc(dateFmt)} · ${esc(relTime)}</p>
         </div>

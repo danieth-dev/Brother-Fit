@@ -201,6 +201,53 @@ button, input, select {
   }
 }
 
+@keyframes bia-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--scale-enter)) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Sacudida de error: 4 tramos de 45 ms en GPU para señalar validación fallida. */
+@keyframes bia-shake-x {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-6px); }
+}
+
+.is-shaking {
+  animation: bia-shake-x 180ms var(--ease-out);
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 25%, transparent);
+}
+
+/* Números vivos (transición suave por dígito en métricas héroe) */
+.num-flow {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+.num-flow-ch {
+  display: inline-block;
+}
+.num-flow-ch.is-tick {
+  animation: num-flow-in var(--dur-state) var(--ease-out) both;
+}
+@keyframes num-flow-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .view,
   *,

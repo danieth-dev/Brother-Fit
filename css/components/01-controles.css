@@ -473,11 +473,10 @@
 
 .input-card-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 6px;
-  min-height: 44px;
+  gap: 6px;
+  height: 30px;
   font-family: var(--font-cond);
   font-size: var(--fs-xs);
   font-weight: 700;
@@ -492,7 +491,6 @@
   white-space: nowrap;
 }
 .input-card-head--bw > span {
-  flex: 1 1 54px;
   white-space: normal;
   font-size: var(--fs-2xs);
   line-height: 1.05;
@@ -504,9 +502,9 @@
   flex-shrink: 0;
 }
 .input-card-head .unit-seg button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 8px;
+  min-width: 28px;
+  min-height: 24px;
+  padding: 0 6px;
 }
 
 .input-card-display {

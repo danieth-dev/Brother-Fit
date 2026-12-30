@@ -168,8 +168,8 @@ html[data-modo="claro"] .seg.metric-seg:not(:has(.seg-thumb)) button[aria-presse
 }
 .unit-seg button {
   flex: 0 0 auto;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 2.4rem;
+  min-height: 28px;
   padding: 0 8px;
   font-size: var(--fs-2xs);
   letter-spacing: 0.02em;

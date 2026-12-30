@@ -14,6 +14,8 @@ import { analyzeMealImage, analyzeMealText } from '../services/meal-ai.js';
 import { saveMeal, deleteMeal, getMealById, todayMealsSummary } from '../services/meals.js';
 import { saveAiReport, reportMailtoUrl } from '../services/bia/reports.js';
 import { esc, fmtNum, toast } from './dom.js';
+import { biaOrbHtml, mountAllBiaOrbs } from './bia-orb.js';
+import { runLongWait } from './long-wait.js';
 import { compressImageFile } from './image.js';
 import { icons } from './icons.js';
 import { openReportSheet } from './report-sheet.js';
@@ -134,7 +136,7 @@ export async function openMealResultSheet({
           <div class="meal-photo-frame" aria-hidden="true"></div>
           ${isAnalyzing ? `
             <div class="meal-photo-scanning">
-              <div class="meal-scan-spinner"></div>
+              ${biaOrbHtml({ state: 'thinking', size: 28 })}
               <span>Bía está analizando tu plato…</span>
             </div>
           ` : ''}
@@ -151,7 +153,7 @@ export async function openMealResultSheet({
         <div class="meal-photo-frame"></div>
         ${isAnalyzing ? `
           <div class="meal-photo-scanning">
-            <div class="meal-scan-spinner"></div>
+            ${biaOrbHtml({ state: 'thinking', size: 28 })}
             <span>Bía está analizando tu plato…</span>
           </div>
         ` : ''}
@@ -345,7 +347,12 @@ export async function openMealResultSheet({
     analysisError = '';
     analysisErrorCode = '';
     const heroSlot = overlay.querySelector('#meal-hero-slot');
-    if (heroSlot) heroSlot.innerHTML = renderHeroPlate();
+    const paintHeroPlate = () => {
+      if (!heroSlot) return;
+      heroSlot.innerHTML = renderHeroPlate();
+      mountAllBiaOrbs(heroSlot);
+    };
+    paintHeroPlate();
     renderItemsAndTotals();
 
     try {
@@ -358,7 +365,7 @@ export async function openMealResultSheet({
         compressedData = { base64: compressed.base64, mimeType: compressed.mimeType };
         revokeIfNeeded(previewUrl);
         previewUrl = compressed.previewUrl;
-        if (heroSlot) heroSlot.innerHTML = renderHeroPlate();
+        paintHeroPlate();
         renderItemsAndTotals();
       }
 
@@ -374,7 +381,7 @@ export async function openMealResultSheet({
       reportedAi = false;
       items = (result.items || []).map((i) => recalcItemGrams(i, i.gramos));
       customPlatoName = result.plato || '';
-      if (heroSlot) heroSlot.innerHTML = renderHeroPlate();
+      paintHeroPlate();
       renderItemsAndTotals();
     } catch (err) {
       if (closed) return;
@@ -397,12 +404,13 @@ export async function openMealResultSheet({
       }
       const drawer = overlay.querySelector('#meal-add-drawer');
       if (drawer) drawer.hidden = false;
-      if (heroSlot) heroSlot.innerHTML = renderHeroPlate();
+      paintHeroPlate();
       renderItemsAndTotals();
     }
   };
 
   renderFull();
+  mountAllBiaOrbs(overlay);
   document.body.appendChild(overlay);
 
   const hintInputEl = overlay.querySelector('#meal-hint-input');
@@ -552,27 +560,28 @@ export async function openMealResultSheet({
       const input = overlay.querySelector('#meal-custom-input');
       const val = (input?.value || '').trim();
       if (!val) return;
-      btn.disabled = true;
-      btn.textContent = '…';
-      try {
-        const parsed = await analyzeMealText(val);
-        if (closed) return;
-        if (parsed?.items?.length) {
-          for (const newIt of parsed.items) {
-            items.push(recalcItemGrams(newIt, newIt.gramos));
+      await runLongWait({
+        button: btn,
+        busyText: 'Buscando…',
+        task: async () => {
+          try {
+            const parsed = await analyzeMealText(val);
+            if (closed) return;
+            if (parsed?.items?.length) {
+              for (const newIt of parsed.items) {
+                items.push(recalcItemGrams(newIt, newIt.gramos));
+              }
+              customPlatoName = '';
+              if (input) input.value = '';
+              renderItemsAndTotals();
+            } else {
+              toast('No reconocí ese alimento. Prueba con otro nombre o elígelo de la lista.');
+            }
+          } catch (err) {
+            if (!closed) toast(err?.userMessage || err?.message || 'No se pudo analizar ese alimento');
           }
-          customPlatoName = '';
-          if (input) input.value = '';
-          renderItemsAndTotals();
-        } else {
-          toast('No reconocí ese alimento. Prueba con otro nombre o elígelo de la lista.');
-        }
-      } catch (err) {
-        if (!closed) toast(err?.userMessage || err?.message || 'No se pudo analizar ese alimento');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Añadir';
-      }
+        },
+      });
       return;
     }
 

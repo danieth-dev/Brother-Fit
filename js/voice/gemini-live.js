@@ -66,11 +66,12 @@ export class GeminiLiveTransport {
 
       ws.onclose = (ev) => {
         this.#ready = false;
+        const reason = String(ev?.reason || '').trim();
         if (ev?.code && ev.code !== 1000) {
-          console.warn('Gemini Live cerrado:', ev.code, ev.reason || '');
+          console.warn('Gemini Live cerrado:', ev.code, reason);
         }
         if (!settled) {
-          fail('No se pudo conectar con Gemini Live');
+          fail(reason ? `No se pudo conectar con Gemini Live (${ev.code || 'cerrado'}): ${reason}` : 'No se pudo conectar con Gemini Live');
           return;
         }
         this.#hooks.onClosed();

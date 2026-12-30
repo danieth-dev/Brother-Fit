@@ -5,7 +5,7 @@ import {
 import { dismissPicker, mountPickers } from './picker.js';
 import { askConfirm } from './confirm-sheet.js';
 import { icons } from './icons.js';
-import { esc, toast } from './dom.js';
+import { esc, shakeElement, toast } from './dom.js';
 import { bindSheetDrag } from './sheet-drag.js';
 
 let sheet;
@@ -127,6 +127,7 @@ async function save() {
     }
   } catch (e) {
     toast(e.message || 'No se pudo guardar.');
+    if (!nombre) shakeElement(form.elements.nombre);
     busy(false);
   }
 }
