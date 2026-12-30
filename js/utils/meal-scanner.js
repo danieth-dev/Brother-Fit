@@ -12,9 +12,11 @@ import {
 import { COMMON_FOODS } from '../services/food-catalog.js';
 import { analyzeMealImage, analyzeMealText } from '../services/meal-ai.js';
 import { saveMeal, deleteMeal, getMealById, todayMealsSummary } from '../services/meals.js';
+import { saveAiReport, reportMailtoUrl } from '../services/bia/reports.js';
 import { esc, fmtNum, toast } from './dom.js';
 import { compressImageFile } from './image.js';
 import { icons } from './icons.js';
+import { openReportSheet } from './report-sheet.js';
 
 let activeOverlay = null;
 
@@ -73,6 +75,8 @@ export async function openMealResultSheet({
   let items = [];
   let customPlatoName = existingMeal?.nombre || '';
   let showAddForm = Boolean(manualMode && !existingMeal && !initialResult && !currentFile);
+  let usedAi = Boolean(currentFile || initialResult || existingMeal?.origen === 'foto');
+  let reportedAi = false;
 
   if (existingMeal) {
     items = (existingMeal.items && existingMeal.items.length)
@@ -218,6 +222,16 @@ export async function openMealResultSheet({
       `;
     }
 
+    const badgeEl = overlay.querySelector('#meal-est-badge-text');
+    if (badgeEl) badgeEl.textContent = usedAi ? 'Estimado con IA · revisa porciones' : 'Estimado · revisa porciones';
+
+    const reportBtn = overlay.querySelector('#btn-report-meal-ai');
+    if (reportBtn) {
+      reportBtn.hidden = !usedAi || isAnalyzing || items.length === 0;
+      reportBtn.disabled = reportedAi;
+      reportBtn.textContent = reportedAi ? 'Resultado reportado' : 'Reportar estimación de IA';
+    }
+
     if (saveBtn) {
       saveBtn.disabled = isAnalyzing || items.length === 0;
       saveBtn.textContent = existingMeal
@@ -250,7 +264,7 @@ export async function openMealResultSheet({
               <h1 class="meal-sheet-title">${existingMeal ? 'Editar comida' : 'Esto es lo que veo'}</h1>
               <span class="meal-est-badge">
                 ${icons.info({ size: 14 })}
-                Estimado · revisa porciones
+                <span id="meal-est-badge-text">${usedAi ? 'Estimado con IA · revisa porciones' : 'Estimado · revisa porciones'}</span>
               </span>
             </div>
 
@@ -298,6 +312,10 @@ export async function openMealResultSheet({
             </div>
 
             <div class="meal-total-card" id="meal-totals-box"></div>
+
+            <button type="button" class="meal-ai-report-btn" id="btn-report-meal-ai" data-action="report-ai" hidden>
+              Reportar estimación de IA
+            </button>
 
             ${existingMeal ? `
               <button type="button" class="meal-delete-btn" data-action="delete-meal">
@@ -352,6 +370,8 @@ export async function openMealResultSheet({
       });
       if (closed) return;
       isAnalyzing = false;
+      usedAi = true;
+      reportedAi = false;
       items = (result.items || []).map((i) => recalcItemGrams(i, i.gramos));
       customPlatoName = result.plato || '';
       if (heroSlot) heroSlot.innerHTML = renderHeroPlate();
@@ -436,6 +456,8 @@ export async function openMealResultSheet({
           if (closed) return;
           isAnalyzing = false;
           if (parsed?.items?.length) {
+            usedAi = true;
+            reportedAi = false;
             items = parsed.items.map((it) => recalcItemGrams(it, it.gramos));
             customPlatoName = parsed.plato || '';
           } else {
@@ -550,6 +572,27 @@ export async function openMealResultSheet({
       } finally {
         btn.disabled = false;
         btn.textContent = 'Añadir';
+      }
+      return;
+    }
+
+    if (action === 'report-ai' && !reportedAi) {
+      const choice = await openReportSheet();
+      if (!choice || closed) return;
+      try {
+        const title = customPlatoName || buildMealTitle(items, selectedTipo);
+        const summary = items.map((i) => `${i.nombre} (${i.gramos}g, ${i.kcal} kcal)`).join(', ');
+        const saved = await saveAiReport({
+          text: `Comida (${title}): ${summary}`,
+          ...choice,
+        });
+        reportedAi = true;
+        renderItemsAndTotals();
+        const mailto = reportMailtoUrl(saved);
+        toast(mailto ? 'Reporte guardado. Se abrirá tu correo para enviarlo.' : 'Reporte guardado. Gracias por avisar.');
+        if (mailto) setTimeout(() => { window.location.href = mailto; }, 600);
+      } catch (err) {
+        toast(err?.message || 'No se pudo guardar el reporte.', { tone: 'danger' });
       }
       return;
     }

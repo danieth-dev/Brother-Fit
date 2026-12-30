@@ -110,20 +110,47 @@
   line-height: 1.45;
   color: var(--muted);
 }
-/* Descanso manual: campo numérico y botón en la misma línea. */
+/* Descanso manual: chips rápidos, campo numérico y botón. */
+.settings-rest-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 0 16px 10px;
+}
+.settings-rest-chip {
+  min-height: 44px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-xs-plus);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.settings-rest-chip.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
 .settings-inline-form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 0 16px 14px;
 }
 .settings-inline-label {
+  flex: 1 1 auto;
   font-size: var(--fs-xs-plus);
   color: var(--muted);
 }
 .settings-number-input {
-  width: 80px;
-  height: 36px;
+  width: 76px;
+  min-width: 72px;
+  min-height: 44px;
+  flex-shrink: 0;
   text-align: center;
   font-weight: 700;
 }

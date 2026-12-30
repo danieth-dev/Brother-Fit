@@ -1,7 +1,7 @@
 /* Service worker de Bía.
  * Con red responde lo publicado y guarda una copia. Sin red usa esa copia.
  * Sube VERSION al publicar para que el teléfono suelte la caché anterior. */
-const VERSION = 'v256';
+const VERSION = 'v258';
 const CACHE = `brother-ft-${VERSION}`;
 
 const ASSETS = [
@@ -122,6 +122,7 @@ const ASSETS = [
   './js/views/progress/weekly.js',
   './js/views/creatine.js',
   './js/views/meals.js',
+  './js/views/onboarding.js',
   './js/views/settings.js',
   './js/views/appearance.js',
   './js/views/agent.js',

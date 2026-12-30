@@ -14,6 +14,7 @@ export const DEFAULTS = {
   tema: 'amarillo',
   modo: 'oscuro',
   creatinaCompacta: false,
+  onboardingDone: false,
   /* Metas de referencia generales hasta que el atleta registre su peso y elija objetivo. */
   metaKcal: 2000,
   metaProteina: 120,
@@ -34,8 +35,12 @@ function resolveSystemModo() {
 export function applyModo(modo) {
   const name = MODOS.has(modo) ? modo : 'oscuro';
   const syncThemeColor = (effectiveModo) => {
+    const isLight = effectiveModo === 'claro';
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', effectiveModo === 'claro' ? '#edf0f5' : '#07080a');
+    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#edf0f5' : '#07080a');
+    if (typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.()) {
+      window.Capacitor.Plugins?.SystemUi?.setAppearance?.({ light: isLight })?.catch?.(() => {});
+    }
   };
 
   if (name === 'sistema') {

@@ -68,7 +68,7 @@
   /* Jerarquía de Texto Técnico */
   --text: #ffffff;
   --muted: #a1a1a1;
-  --text-dim: #71717a;
+  --text-dim: #8e8e98;
 
   /* Escala Tipográfica Sistemática */
   --fs-2xs: 0.6875rem; /* 11px */
@@ -228,7 +228,7 @@ html[data-modo="claro"] {
 
   --text: #090b0f;
   --muted: #475569;
-  --text-dim: #64748b;
+  --text-dim: #4f5b6e;
 
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
   --shadow-md: 0 4px 16px -2px rgba(15, 23, 42, 0.12);
@@ -236,12 +236,12 @@ html[data-modo="claro"] {
   --shadow-primary: 0 2px 8px rgba(180, 83, 9, 0.25);
 
   /* Amarillo de alto contraste sobre fondo blanco (Ámbar Dorado atlético) */
-  --primary: #b45309;
+  --primary: #a84b08;
   --primary-hover: #92400e;
   --primary-active: #78350f;
   --primary-ink: #ffffff;
   --primary-glow: 0 0 20px rgba(180, 83, 9, 0.2);
-  --yellow: #b45309;
+  --yellow: #a84b08;
   --yellow-dim: rgba(180, 83, 9, 0.14);
   --yellow-ink: #ffffff;
 

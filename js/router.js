@@ -9,6 +9,7 @@ import * as settings from './views/settings.js';
 import * as appearance from './views/appearance.js';
 import * as agent from './views/agent.js';
 import * as meals from './views/meals.js';
+import * as onboarding from './views/onboarding.js';
 import { isModuleOn } from './store.js';
 import { esc, go, toast } from './utils/dom.js';
 import { syncSegsIn } from './utils/seg-swipe.js';
@@ -19,8 +20,8 @@ const MODULE_GUARD = {
   agent: { key: 'modBia', name: 'Asistente Bía' },
 };
 
-const routes = { '': home, workout, history, progress, creatine, settings, appearance, agent, meals };
-const tabOf = { history: '', creatine: '', settings: '', appearance: '', meals: '', agent: 'workout' };
+const routes = { '': home, workout, history, progress, creatine, settings, appearance, agent, meals, onboarding };
+const tabOf = { history: '', creatine: '', settings: '', appearance: '', meals: '', onboarding: '', agent: 'workout' };
 const titleOf = {
   '': 'Inicio',
   workout: 'Entreno',
@@ -31,6 +32,7 @@ const titleOf = {
   appearance: 'Aspecto',
   agent: 'Bía',
   meals: 'Comidas',
+  onboarding: 'Bienvenida',
 };
 let token = 0;
 let mounted = false;
@@ -69,6 +71,9 @@ export async function renderRoute() {
     window.scrollTo(0, 0);
     document.title = routeKey === 'agent' ? 'Bía' : `${titleOf[routeKey]} · Bía`;
     document.body.classList.toggle('in-agent-view', name === 'agent');
+    document.body.classList.toggle('in-onboarding', name === 'onboarding');
+    const tabbar = document.querySelector('.tabbar');
+    if (tabbar) tabbar.hidden = (name === 'onboarding');
     document.querySelectorAll('.tabbar a').forEach((a) => {
       if (a.dataset.tab === active) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');

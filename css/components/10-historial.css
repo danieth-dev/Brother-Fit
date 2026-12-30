@@ -90,8 +90,8 @@ html[data-modo="claro"] .history-filters-fade {
 }
 .history-filter-pill.is-active {
   border: 1.5px solid var(--primary);
-  background: var(--surface-2);
-  color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
   font-weight: 700;
 }
 html[data-modo="claro"] .history-filter-pill {
@@ -103,9 +103,9 @@ html[data-modo="claro"] .history-filter-pill:hover {
   background: var(--surface-2);
 }
 html[data-modo="claro"] .history-filter-pill.is-active {
-  background: var(--surface-2);
+  background: var(--primary);
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 /* Agrupamiento semanal */

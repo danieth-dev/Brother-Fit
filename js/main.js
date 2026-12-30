@@ -1,7 +1,7 @@
 import { openDB, db } from './db.js';
 import { ensureSeed } from './services/seed.js';
 import { loadPending } from './services/effort.js';
-import { loadSettings, state } from './store.js';
+import { loadSettings, saveSettings, state } from './store.js';
 import { startRouter } from './router.js';
 import { watchPickers } from './utils/picker.js';
 import { watchCalendars } from './utils/calendar.js';
@@ -78,7 +78,7 @@ async function boot() {
     await ensureSeed();
 
     const params = new URLSearchParams(window.location.search);
-    const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+    const isLocal = !isNativeApp() && ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
     const wantsFixtures = params.has('fixtures') || params.has('test') || params.has('seed');
     const wasCleared = localStorage.getItem('brother_fit_cleared') === '1';
 
@@ -100,6 +100,18 @@ async function boot() {
     }
 
     await loadSettings();
+    if (!state.settings.onboardingDone) {
+      const [ws, sups, bms] = await Promise.all([
+        db.getAll('workouts').catch(() => []),
+        db.getAll('supplements').catch(() => []),
+        db.getAll('bodyMetrics').catch(() => []),
+      ]);
+      if (ws.length || sups.length || bms.length) {
+        await saveSettings({ onboardingDone: true });
+      } else if (!location.hash || location.hash === '#' || location.hash === '#/') {
+        location.hash = '#/onboarding';
+      }
+    }
     watchPickers(document.getElementById('app'));
     watchCalendars(document.getElementById('app'));
     watchTimes(document.getElementById('app'));

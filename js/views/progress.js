@@ -379,7 +379,7 @@ export async function render(el, [idParam] = []) {
         <div class="empty">
           ${icons.dumbbell({ size: 40, stroke: 'var(--line-strong)' })}
           <p>Todavía no hay series ${corporal ? 'de trabajo ' : ''}registradas de este ejercicio.</p>
-          <a class="btn btn-primary" href="#/workout">${icons.plus({ size: 18 })} Ir a entrenar</a>
+          <a class="btn btn-primary" href="#/workout">${training ? `${icons.arrowLeft({ size: 18 })} Volver al entreno` : `${icons.plus({ size: 18 })} Ir a entrenar`}</a>
         </div>
       `}
     </div>

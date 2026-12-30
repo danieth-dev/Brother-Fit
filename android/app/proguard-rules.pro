@@ -1,4 +1,9 @@
-# Add project specific ProGuard rules here.
+# Mantener clases e interfaces puente de plugins nativos Capacitor bajo R8 (minifyEnabled true).
+-keep class com.danieth.bia.** { *; }
+-keepclassmembers class com.danieth.bia.** {
+    @com.getcapacitor.PluginMethod public *;
+    @com.getcapacitor.annotation.PermissionCallback <methods>;
+}
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.
 #

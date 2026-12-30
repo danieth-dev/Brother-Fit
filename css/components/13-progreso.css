@@ -551,7 +551,9 @@ html[data-modo="claro"] .seg.progress-tabs:not(:has(.seg-thumb)) .progress-tab-b
   color: var(--text);
 }
 .body-change-date-btn {
-  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0 8px;
   border: none;
   background: transparent;

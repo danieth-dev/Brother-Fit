@@ -9,7 +9,11 @@ function keyField({ id, label, value, placeholder }) {
     <div class="field agent-key-field">
       <label class="field">
         <span>${label}</span>
-        <input id="${id}" type="password" value="${esc(value || '')}" placeholder="${placeholder}" autocomplete="off" spellcheck="false">
+        <div class="agent-key-input-wrap">
+          <input id="${id}" type="password" value="${esc(value || '')}" placeholder="${placeholder}" autocomplete="off" spellcheck="false">
+          <button type="button" class="agent-key-tool" data-vis="${id}" aria-label="Mostrar u ocultar clave" aria-pressed="false">Ver</button>
+          <button type="button" class="agent-key-tool" data-paste="${id}" aria-label="Pegar clave desde el portapapeles">Pegar</button>
+        </div>
       </label>
     </div>`;
 }
@@ -95,6 +99,37 @@ export function renderKeySetup(el, config, { onSaved }) {
     btn.addEventListener('click', () => {
       model = btn.dataset.model;
       selectOne(el, '.agent-model-btn', btn);
+    });
+  });
+
+  el.querySelectorAll('[data-vis]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = el.querySelector(`#${btn.dataset.vis}`);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Ocultar' : 'Ver';
+      btn.setAttribute('aria-pressed', String(show));
+    });
+  });
+
+  el.querySelectorAll('[data-paste]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const input = el.querySelector(`#${btn.dataset.paste}`);
+      if (!input) return;
+      try {
+        const text = (await navigator.clipboard?.readText?.())?.trim();
+        if (!text) {
+          toast('El portapapeles está vacío.');
+          return;
+        }
+        input.value = text;
+        input.focus();
+        toast('Clave pegada', { tone: 'ok' });
+      } catch {
+        input.focus();
+        toast('Pega la clave manualmente en el campo.');
+      }
     });
   });
 

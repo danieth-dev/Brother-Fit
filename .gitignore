@@ -20,3 +20,8 @@ android/build/
 fixtures/
 capturas/
 
+# Reportes locales y temporales de auditoría/diseño
+.stitch/
+.impeccable/audit/
+
+

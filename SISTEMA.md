@@ -2,7 +2,7 @@
 
 Documento vivo del producto. Describe cómo está armado, dónde vive cada dato y qué no se puede romper. Cuando cambie el comportamiento, el esquema, una pantalla o la forma de publicar, este archivo se actualiza en el mismo cambio.
 
-Última revisión: 25 de diciembre de 2026. Base de datos versión 3. Caché de la app `v256`.
+Última revisión: 30 de diciembre de 2026. Base de datos versión 3. Caché de la app `v258`.
 
 ## Qué es
 
@@ -99,6 +99,7 @@ El día del peso corporal y el de una toma de creatina usan la misma hoja, con e
 | Ruta | Pantalla | Qué hace |
 | --- | --- | --- |
 | `#/` | Inicio | Creatina de hoy, la semana en siete días (amarillo si hubo entreno), tarjeta de entreno (empezar o continuar), anillo de calorías del día con enlace a Comidas (botón «Registrar comida» manual sin clave IA, o «Escanear comida» con clave) y últimos entrenos. Cada entreno abre `#/history/:id`. |
+| `#/onboarding` | Bienvenida | Solo en instalaciones nuevas y vacías (`!onboardingDone` y 0 entrenos/tomas/pesos): flujo guiado minimalista en 5 pasos saltable («Saltar») con bienvenida local-first + acceso a importación («¿Vienes de otra app?» para CSV de Strong/Hevy/FitNotes/Bía o respaldo JSON) y hoja de privacidad/condiciones (+16 años y aviso no médico), nombre requerido, objetivo nutricional, unidad (`kg`/`lb`) + peso con stepper y meta en vivo, estatura en cm con stepper, y elección de creatina (sí/no) + módulo `Comidas` (todo guardado en `athleteProfile` para Bía). |
 | `#/workout` | Entreno | Una sesión abierta. Si no hay ninguna, permite iniciar un entreno vacío, repetir uno anterior o activar una plantilla científica con rotación `A → B → C` (Full Body, Torso/Pierna, Empuje/Tirón/Pierna o En casa). Peso, reps, tipo de serie y esfuerzo; encima del peso, la sesión anterior completa, para repetirla o pasarla. Si ya la pasaste, lo dice y parte del último peso. Las series de hoy van en un pliegue. La lista de ejercicios pone primero los de hoy, se recorta por nombre o por grupo muscular y ofrece **dictado puntual por voz** (botón micrófono junto a Ejercicio y dentro del buscador, sin clave IA): evalúa hasta 5 hipótesis fonéticas con `js/services/voice-exercise.js`, aplica directo con botón «Cambiar» si el ganador es único o abre el selector filtrado con candidatos si hay duda. Descanso, alta de ejercicio y corrección desde esa lista. |
 | `#/history` y `#/history/:id` | Historial | Lista por semanas con filtro por grupo muscular, y detalle. En el detalle se edita una serie (peso, reps, tipo, esfuerzo) y se enlaza al progreso del ejercicio. Borrar un entreno borra también sus series. |
 | `#/progress` y `#/progress/:id` | Progreso | Tres pestañas. Ejercicio: tarjeta limpia con acceso a anatomía, lo habitual (y hoy, si hay entreno), récords, gráfica con rango (`3M · 6M · 1A · Todo`) y variación sobre el tramo visible (`1RM estimado` —ajustado por RIR si existe, sin mezclar curvas— y `Peso máx.`; en peso corporal/tiempo: `Mejor serie`, `Total sesión` y `Peso añadido` si lo hay) e historial de las últimas 25 sesiones. Semanal: series efectivas (RIR 0–3) por grupo muscular (directas + indirectas ×0,5) y adherencia de las últimas 6 semanas. Peso: registro, gráfica y lista. |

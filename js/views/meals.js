@@ -51,7 +51,7 @@ export async function render(el) {
     <div class="meals-head">
       <a class="head-back" href="#/" aria-label="Volver a Inicio">${icons.chevronLeft({ size: 24 })}</a>
       <div>
-        <h1 class="meals-title">Comida</h1>
+        <h1 class="meals-title">Comidas</h1>
         <p class="meals-subtitle">Hoy · ${esc(formatMedium(todayISO()))}</p>
       </div>
     </div>

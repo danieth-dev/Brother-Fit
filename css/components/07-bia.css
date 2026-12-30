@@ -63,7 +63,9 @@ body.in-agent-view #app .view {
 
 .agent-back-btn {
   width: 44px;
+  min-width: 44px;
   height: 44px;
+  flex-shrink: 0;
   margin-left: -10px;
   border: none;
   background: transparent;
@@ -183,6 +185,31 @@ body.in-agent-view #app .view {
 .agent-key-save {
   margin-top: 16px;
 }
+.agent-key-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.agent-key-input-wrap input {
+  flex: 1;
+  min-width: 0;
+}
+.agent-key-tool {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.agent-key-tool:active {
+  border-color: var(--primary);
+}
 .agent-key-skip {
   margin-top: 10px;
 }
@@ -220,6 +247,7 @@ body.in-agent-view #app .view {
 }
 .agent-provider-tab {
   flex: 1;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;

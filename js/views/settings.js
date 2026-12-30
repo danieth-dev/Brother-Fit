@@ -139,6 +139,16 @@ export async function render(el) {
             <p class="settings-rest-note">Cuentan las repeticiones que podías hacer: las hechas más las que te sobraban. Al fallo, +${RIR_BONUS[0]} s; a 1 del fallo, +${RIR_BONUS[1]} s. Calentamientos: ${formatCountdown(WARMUP_ZONES[0].secs)}, o ${formatCountdown(WARMUP_ZONES[1].secs)} con ${WARMUP_ZONES[1].range.replace('+', '')} repeticiones o más.</p>
           `
               : `
+            <div class="settings-rest-presets" role="group" aria-label="Tiempos rápidos de descanso">
+              ${[60, 90, 120, 180].map((sec) => `
+                <button
+                  type="button"
+                  class="settings-rest-chip ${(s.descanso || 90) === sec ? 'is-active' : ''}"
+                  data-rest-preset="${sec}"
+                  aria-pressed="${(s.descanso || 90) === sec}"
+                >${sec} s</button>
+              `).join('')}
+            </div>
             <div class="settings-inline-form">
               <span class="settings-inline-label">Segundos de descanso:</span>
               <input 
@@ -406,7 +416,7 @@ export async function render(el) {
             ${
               APP_INFO.privacyUrl
                 ? `
-              <a class="settings-row" href="privacidad.html" target="_blank" rel="noopener noreferrer">
+              <a class="settings-row" href="${esc(isNativeApp() ? APP_INFO.privacyUrl : 'privacidad.html')}" target="_blank" rel="noopener noreferrer">
                 <div class="settings-row-main">
                   <span class="settings-row-label">Política de privacidad</span>
                   <span class="settings-row-sub">Qué se guarda en tu teléfono y qué va a la IA</span>
@@ -467,6 +477,17 @@ export async function render(el) {
     await saveSettings({ descansoMode: nextMode });
     toast(nextMode === 'auto' ? 'Descanso automático activado' : 'Descanso manual activado');
     await render(el);
+  });
+
+  // Presets rápidos de descanso manual
+  el.querySelectorAll('[data-rest-preset]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const val = Number(btn.dataset.restPreset);
+      if (!val) return;
+      await saveSettings({ descanso: val });
+      toast(`Descanso fijado en ${val} segundos`);
+      await render(el);
+    });
   });
 
   // Guardar descanso manual

@@ -219,8 +219,8 @@
 .creatine-cal {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  padding: 4px 14px 10px;
+  gap: 4px;
+  padding: 4px 8px 10px;
   will-change: transform, opacity;
 }
 .creatine-cal.is-snapping {

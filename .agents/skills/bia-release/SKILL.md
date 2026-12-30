@@ -39,7 +39,7 @@ Comprueba la tabla de `AGENTS.md` y actualiza cada archivo que aplique al cambio
 
 ---
 
-## 3. Pruebas obligatorias (ambas suites en verde)
+## 3. Pruebas (según lo tocado)
 
 1. **Lógica pura + reglas de código (`npm test`):**
    ```powershell
@@ -52,11 +52,13 @@ Comprueba la tabla de `AGENTS.md` y actualiza cada archivo que aplique al cambio
 
 ---
 
-## 4. Revisión visual (si el cambio toca interfaz o CSS)
+## 4. Revisión visual (pantallas nuevas, layout/componentes compartidos, tokens/temas o petición explícita)
 
-1. Ejecuta el detector mecánico de diseño si hubo cambios CSS/UI:
+Para ajustes CSS menores o copy basta validar tokens y `npm test`. Cuando el cambio sea estructural o visual relevante:
+
+1. Ejecuta el detector mecánico de diseño si hubo cambios CSS/UI relevantes:
    ```powershell
-   .agent\skills\impeccable\scripts\impeccable.cmd detect --json <archivos>
+   .agents\skills\impeccable\scripts\impeccable.cmd detect --json <archivos>
    ```
 2. Comprueba en navegador a **360 px** y **390 px** de ancho en **todas las pantallas donde aparece la pieza modificada**:
    - Modo oscuro (fábrica) y modo claro (`html[data-modo="claro"]`).
