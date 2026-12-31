@@ -7,8 +7,13 @@ www/
 *.log
 test_live_tools.mjs
 
+# Variables de entorno y secretos locales
+.env
+.env.*
+
 # Firmas y claves locales de Android (nunca subir al repo)
 android/local.properties
+android/key.properties
 *.keystore
 *.jks
 android/app/release/

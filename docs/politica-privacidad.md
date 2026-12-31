@@ -2,7 +2,7 @@
 
 **Última actualización:** 24 de diciembre de 2026
 **Responsable:** Danieth, Venezuela
-**Contacto:** danieth.contact@gmail.com
+**Contacto:** danieth.dev@gmail.com
 **Dirección pública:** https://danieth-dev.github.io/Brother-Fit/privacidad.html
 
 ## 1. Resumen
@@ -66,7 +66,7 @@ Tu clave de API se guarda únicamente en tu teléfono y nunca se incluye en los 
 
 ## 6. Reportes de respuestas de Bía
 
-Si reportas una respuesta de Bía, el reporte se guarda localmente en tu teléfono y la app abre tu cliente de correo con un borrador dirigido a **danieth.contact@gmail.com** con el motivo y el texto marcado. El correo solo se envía si tú decides enviarlo.
+Si reportas una respuesta de Bía, el reporte se guarda localmente en tu teléfono y la app abre tu cliente de correo con un borrador dirigido a **danieth.dev@gmail.com** con el motivo y el texto marcado. El correo solo se envía si tú decides enviarlo.
 
 ## 7. Cómo borrar tus datos
 
@@ -87,7 +87,7 @@ Si cambia lo que Bía guarda, los permisos que solicita o la forma en que se con
 
 **Responsable:** Danieth
 **País:** Venezuela
-**Correo de soporte y privacidad:** [danieth.contact@gmail.com](mailto:danieth.contact@gmail.com)
+**Correo de soporte y privacidad:** [danieth.dev@gmail.com](mailto:danieth.dev@gmail.com)
 
 ---
 

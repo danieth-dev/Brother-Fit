@@ -8,6 +8,6 @@ export const APP_INFO = {
   brandName: 'Danieth',
   appId: 'com.danieth.bia',
   slogan: 'Entrena. Come. Descansa. Disfruta.',
-  supportEmail: 'danieth.contact@gmail.com',
+  supportEmail: 'danieth.dev@gmail.com',
   privacyUrl: 'https://danieth-dev.github.io/Brother-Fit/privacidad.html',
 };

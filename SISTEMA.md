@@ -2,7 +2,7 @@
 
 Documento vivo del producto. Describe cómo está armado, dónde vive cada dato y qué no se puede romper. Cuando cambie el comportamiento, el esquema, una pantalla o la forma de publicar, este archivo se actualiza en el mismo cambio.
 
-Última revisión: 30 de diciembre de 2026. Base de datos versión 3. Caché de la app `v260`.
+Última revisión: 30 de diciembre de 2026. Base de datos versión 3. Caché de la app `v261`.
 
 ## Qué es
 
@@ -354,7 +354,7 @@ Sin archivos JS por encima de ~600 líneas tras la división de `workouts.js`, `
 
 Resuelto en la `v189`: perfil, rutina y metas de fábrica ya no traen datos del autor; el plato de demostración desapareció; las claves de IA no viajan en el respaldo; el deploy publica solo la app.
 
-Resuelto en la `v241`: política de privacidad definitiva para el modelo sin servidor (4A, edad mínima 16 años, Danieth / Venezuela) en `docs/politica-privacidad.md` y publicada como `privacidad.html`; `APP_INFO` configurado (`danieth.contact@gmail.com` y `https://danieth-dev.github.io/Brother-Fit/privacidad.html`) y enlazado en Ajustes.
+Resuelto en la `v241`: política de privacidad definitiva para el modelo sin servidor (4A, edad mínima 16 años, Danieth / Venezuela) en `docs/politica-privacidad.md` y publicada como `privacidad.html`; `APP_INFO` configurado (`danieth.dev@gmail.com` y `https://danieth-dev.github.io/Brother-Fit/privacidad.html`) y enlazado en Ajustes.
 
 Resuelto en la `v250` (Fase 1 Play Store): `APP_INFO` incluye `appId: "com.danieth.bia"` y el eslogan oficial; la pantalla de clave de Bía (`key-setup.js`) tiene botón volver, scroll propio, «Seguir sin IA», aclaración BYOK opcional y aviso no médico; Inicio y Comidas priorizan el registro manual cuando no hay clave de IA; Ajustes oculta «Instalar» en modo app instalada/nativa y muestra pie de marca + aviso no médico; `docs/politica-privacidad.md` y `privacidad.html` incluyen exportación/importación CSV.
 

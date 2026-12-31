@@ -28,7 +28,7 @@ Bía es una PWA local-first que apunta a **Google Play Store** para usuarios ext
 Comprueba estos puntos del repositorio uno por uno:
 
 1. **Datos del editor (`js/app-info.js`) — Resuelto (`v241`):**
-   - `supportEmail` (`danieth.contact@gmail.com`) y `privacyUrl` (`https://danieth-dev.github.io/Brother-Fit/privacidad.html`) configurados y enlazados en Ajustes.
+   - `supportEmail` (`danieth.dev@gmail.com`) y `privacyUrl` (`https://danieth-dev.github.io/Brother-Fit/privacidad.html`) configurados y enlazados en Ajustes.
 2. **Política de privacidad (`docs/politica-privacidad.md` y `privacidad.html`) — Resuelto (`v241`):**
    - Política definitiva para el modelo **4A** (sin servidor, clave BYOK del atleta, edad mínima 16 años) publicada en `privacidad.html` (incluida en `.github/workflows/deploy.yml` y `sw.js`).
    - Mantenerla sincronizada si cambia lo que se guarda o se envía: **las fotos de comida nunca se guardan**, la clave de IA no sale en respaldos y el borrado total funciona en **Ajustes → Zona de riesgo → Borrar todos los datos**.
