@@ -149,5 +149,5 @@ Full: .impeccable/design-full.md (read a section when you need its detail)
 
 - Movimiento calibrado (`css/tokens.css`, `css/base.css`): `--ease-dissolve`, `--scale-press` (`0.97`), `--scale-enter` (`0.95`), sacudida `.is-shaking`, orbe `.bia-orb` (`20 px`, `30 fps`, `--primary`), espera inteligente (`400 ms / 300 ms`) y dígitos vivos `.num-flow` con auto-escala `clamp()`.
 
-Última revisión: 30 de diciembre de 2026 (caché `v261`).
+Última revisión: 30 de diciembre de 2026 (caché `v262`).
 
