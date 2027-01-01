@@ -11,7 +11,7 @@ colors:
   line-accent: "rgba(255, 230, 0, 0.28)"
   text: "#FFFFFF"
   muted: "#A1A1A1"
-  text-dim: "#71717A"
+  text-dim: "#8E8E98"
   primary: "#FFE600"
   primary-hover: "#F5DC00"
   primary-active: "#D6C000"
@@ -131,7 +131,7 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Bía
-Colors: bg #0A0A0A, surface #1E1E1E, surface-2 #262626, surface-elevated #2F2F2F, line #2A2A2A, line-strong #3D3D3D, line-accent rgba(255, 230, 0, 0.28), text #FFFFFF, muted #A1A1A1, text-dim #71717A, primary #FFE600, primary-hover #F5DC00 (+9 more in the frontmatter)
+Colors: bg #0A0A0A, surface #1E1E1E, surface-2 #262626, surface-elevated #2F2F2F, line #2A2A2A, line-strong #3D3D3D, line-accent rgba(255, 230, 0, 0.28), text #FFFFFF, muted #A1A1A1, text-dim #8E8E98, primary #FFE600, primary-hover #F5DC00 (+9 more in the frontmatter)
 Fonts: Fit Display (display, headline, numeric); system-ui (body); Fit Display Condensed (label); Fit Display Upright (button)
 Type sizes: display 2.25rem, headline 1.25rem, body 1rem, label 0.75rem, button 1rem, numeric 2.75rem
 Spacing: xs 4px, sm 8px, md 12px, base 16px, lg 20px, xl 24px, 2xl 32px
