@@ -1,0 +1,6 @@
+#!/bin/sh
+# Bloquea trailers Co-authored-by de herramientas o asistentes de IA.
+if grep -qiE '^Co-authored-by:.*(Claude|Cursor|Codex|Copilot|Gemini|Anthropic|noreply@anthropic\.com|cursoragent@cursor\.com)' "$1"; then
+  echo "Commit rechazado: no se permiten trailers Co-authored-by de herramientas o IA."
+  exit 1
+fi

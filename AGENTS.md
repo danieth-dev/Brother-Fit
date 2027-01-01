@@ -76,6 +76,7 @@ Dependencias en un solo sentido: **vistas → interfaz y voz → servicios → d
 - No duplicar ejercicios existentes: el historial pertenece al `id`.
 - La pulsación larga nunca abre el menú del navegador (`.cursor/rules/no-browser-link-menu.mdc`).
 - Las fotos de comida nunca se guardan.
+- No añadir trailers `Co-authored-by` ni atribución de IA en los mensajes de commit (aplicado por `.githooks/commit-msg`).
 
 ## Probar y verificar
 
