@@ -7935,11 +7935,10 @@ button, input, select {
     /* En móvil (< 768px): abanico de 3 teléfonos (Anatomía, Entreno central, Creatina) con proporciones iPhone reales */
     @media (max-width: 767px) {
       .fan-stage {
-        width: calc(100% + 32px);
-        margin-left: -16px;
-        margin-right: -16px;
-        padding-bottom: 32px;
-        margin-bottom: -8px;
+        width: 100%;
+        padding-top: 12px;
+        padding-bottom: 56px;
+        margin-bottom: 0;
         gap: 0 !important;
         overflow: visible;
         -webkit-mask-image: none;
@@ -7950,18 +7949,18 @@ button, input, select {
         display: none;
       }
       .fan-stage .fan-phone-2 {
-        width: clamp(112px, 28vw, 174px);
-        margin-right: -5.5vw;
+        width: clamp(100px, 26vw, 170px);
+        margin-right: clamp(-28px, -6vw, -18px);
         transform: translateX(0) translateY(20px) rotate(-7deg) scale(1);
         z-index: 20;
       }
       .fan-stage .fan-phone-center {
-        width: clamp(164px, 41vw, 220px);
+        width: clamp(148px, 38vw, 216px);
         z-index: 30;
       }
       .fan-stage .fan-phone-4 {
-        width: clamp(112px, 28vw, 174px);
-        margin-left: -5.5vw;
+        width: clamp(100px, 26vw, 170px);
+        margin-left: clamp(-28px, -6vw, -18px);
         transform: translateX(0) translateY(20px) rotate(7deg) scale(1);
         z-index: 20;
       }
