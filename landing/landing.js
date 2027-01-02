@@ -18,24 +18,9 @@
         a.addEventListener('click', (e) => e.preventDefault());
       });
 
-      // 1. Teléfono central: Guardar serie 3 + cronómetros de sesión y descanso
-      const set3Btn = document.getElementById('hero-set-3-btn');
-      let set3Done = false;
-      if (set3Btn) {
-        const defaultHtml = set3Btn.innerHTML;
-        set3Btn.addEventListener('click', () => {
-          set3Done = !set3Done;
-          set3Btn.setAttribute('aria-pressed', String(set3Done));
-          if (set3Done) {
-            set3Btn.innerHTML = 'Serie 3 guardada ✓';
-          } else {
-            set3Btn.innerHTML = defaultHtml;
-          }
-        });
-      }
-
-      let restSeconds = 88;
-      let sessionSeconds = 38 * 60 + 14;
+      // 1. Cronómetros de sesión (desde 00:00) y descanso (sincronizado por ejercicio)
+      let restSeconds = 105;
+      let sessionSeconds = 0;
       const restEl = document.getElementById('hero-rest-timer');
       const sessionEl = document.getElementById('hero-session-timer');
 
@@ -44,6 +29,9 @@
         const s = String(sec % 60).padStart(2, '0');
         return m + ':' + s;
       }
+
+      if (sessionEl) sessionEl.textContent = fmtTime(sessionSeconds);
+      if (restEl) restEl.textContent = fmtTime(restSeconds);
 
       setInterval(() => {
         sessionSeconds += 1;
@@ -81,6 +69,7 @@
 
 
 // 9. Escalado proporcional 360px -> tamaño real de cada .phone-screen
+      const supportsCssZoom = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('zoom', '1');
       function syncBiaViewports() {
         document.querySelectorAll('.bia-screen-host').forEach((host) => {
           const vp = host.querySelector('.bia-viewport');
@@ -90,9 +79,15 @@
           if (w > 0 && h > 0) {
             const s = w / 360;
             const nextH = (h / s).toFixed(1) + 'px';
-            const nextT = `scale(${s.toFixed(5)})`;
             if (vp.style.height !== nextH) vp.style.height = nextH;
-            if (vp.style.transform !== nextT) vp.style.transform = nextT;
+            if (supportsCssZoom) {
+              const nextZ = s.toFixed(5);
+              if (vp.style.zoom !== nextZ) vp.style.zoom = nextZ;
+              if (vp.style.transform !== 'none') vp.style.transform = 'none';
+            } else {
+              const nextT = `scale(${s.toFixed(5)})`;
+              if (vp.style.transform !== nextT) vp.style.transform = nextT;
+            }
           }
         });
       }
@@ -166,36 +161,275 @@
       // 11. Animaciones de uso diario en los 5 mockups del Hero
       const reduceDemoMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // 11a. Entreno central: controles reales interactivos (RIR, tipo, steppers +/-)
-      const heroForm = document.querySelector('.fan-phone-center .set-form');
-      if (heroForm) {
-        heroForm.querySelectorAll('.rir-btn').forEach((btn) => {
+      // 11a. Entreno (Hero y Explorador): conversión kg/lb real, RIR + leyenda y Guardar serie
+      const PLUS_ICON_SVG = '<svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+      const fmtWeight = (kg, u) => {
+        const val = u === 'lb' ? kg * 2.20462 : kg;
+        const rounded = Math.round(val * 10) / 10;
+        return String(rounded).replace('.', ',');
+      };
+      const weightStep = (u) => (u === 'lb' ? 5 : 2.5);
+      const stepLabel = (dir, u) => (dir > 0 ? '+' : '−') + String(weightStep(u)).replace('.', ',');
+
+      const HERO_EXERCISES = [
+        {
+          nombre: 'Press banca',
+          fecha: '12 nov',
+          targetKg: 82.5,
+          targetReps: 6,
+          pesoKg: 82.5,
+          reps: 7,
+          restSec: 105,
+          series: [
+            { reps: 8, kg: 80, rir: 'sobraban 2' },
+            { reps: 8, kg: 80, rir: 'sobraban 2' },
+            { reps: 6, kg: 82.5, rir: 'sobraba 1' },
+          ],
+        },
+        {
+          nombre: 'Sentadilla con barra',
+          fecha: '10 nov',
+          targetKg: 102.5,
+          targetReps: 5,
+          pesoKg: 102.5,
+          reps: 6,
+          restSec: 135,
+          series: [
+            { reps: 6, kg: 100, rir: 'sobraban 2' },
+            { reps: 6, kg: 100, rir: 'sobraban 2' },
+            { reps: 5, kg: 102.5, rir: 'sobraba 1' },
+          ],
+        },
+        {
+          nombre: 'Peso muerto rumano con barra',
+          fecha: '14 nov',
+          targetKg: 115,
+          targetReps: 8,
+          pesoKg: 115,
+          reps: 9,
+          restSec: 120,
+          series: [
+            { reps: 8, kg: 110, rir: 'sobraban 2' },
+            { reps: 8, kg: 115, rir: 'sobraba 1' },
+            { reps: 8, kg: 115, rir: 'sobraba 1' },
+          ],
+        },
+        {
+          nombre: 'Remo con barra',
+          fecha: '11 nov',
+          targetKg: 75,
+          targetReps: 8,
+          pesoKg: 75,
+          reps: 9,
+          restSec: 90,
+          series: [
+            { reps: 10, kg: 70, rir: 'sobraban 2' },
+            { reps: 8, kg: 75, rir: 'sobraban 2' },
+            { reps: 8, kg: 75, rir: 'sobraba 1' },
+          ],
+        },
+        {
+          nombre: 'Press militar con barra',
+          fecha: '13 nov',
+          targetKg: 52.5,
+          targetReps: 6,
+          pesoKg: 52.5,
+          reps: 7,
+          restSec: 105,
+          series: [
+            { reps: 8, kg: 50, rir: 'sobraban 2' },
+            { reps: 7, kg: 50, rir: 'sobraban 2' },
+            { reps: 6, kg: 52.5, rir: 'sobraba 1' },
+          ],
+        },
+      ];
+
+      document.querySelectorAll('.set-form').forEach((form) => {
+        let unidad = 'kg';
+        let draftTipo = 'trabajo';
+        let draftRir = 1;
+        let saved = false;
+        const isHero = Boolean(form.closest('.fan-phone-center'));
+        let exIdx = isHero ? 0 : 1;
+
+        const submitBtn = form.querySelector('.set-submit');
+        const pesoInput = form.querySelector('input[aria-label="Peso"]');
+        const repsInput = form.querySelector('input[aria-label="Repeticiones"]');
+        const unitLabel = form.querySelector('[data-unit]');
+        const legend = form.querySelector('.rir-scale-legend');
+        const rirBtns = [...form.querySelectorAll('.rir-pick button')];
+        const tipoBtns = [...form.querySelectorAll('.tipo-seg button')];
+        const unitBtns = [...form.querySelectorAll('.unit-seg button')];
+        const exPicker = form.querySelector('[data-ex-picker]');
+        const exNameEl = form.querySelector('[data-ex-name]');
+        const targetStrong = form.querySelector('.workout-set-target strong');
+        const refDateEl = form.querySelector('.set-ref-card-head strong');
+        const refCards = [...form.querySelectorAll('.set-ref-card')];
+        const refCueEl = form.querySelector('.set-ref-cue span[data-kg]');
+        const setNum = submitBtn?.getAttribute('data-n') || '3';
+
+        const refreshWeights = () => {
+          if (unitLabel) unitLabel.textContent = unidad;
+          if (pesoInput) {
+            const kg = parseFloat(pesoInput.getAttribute('data-kg') || '82.5');
+            pesoInput.value = fmtWeight(kg, unidad);
+          }
+          form.querySelectorAll('[data-step-peso]').forEach((b) => {
+            const dir = Number(b.getAttribute('data-step-peso'));
+            b.textContent = stepLabel(dir, unidad);
+          });
+          form.querySelectorAll('[data-kg]:not(input)').forEach((el) => {
+            const kg = parseFloat(el.getAttribute('data-kg'));
+            if (!Number.isFinite(kg)) return;
+            const prefix = el.getAttribute('data-prefix') || '';
+            const suffix = el.getAttribute('data-suffix') || '';
+            el.textContent = `${prefix}${fmtWeight(kg, unidad)} ${unidad}${suffix}`;
+          });
+        };
+
+        const applyExercise = (idx) => {
+          const ex = HERO_EXERCISES[idx % HERO_EXERCISES.length];
+          if (!ex) return;
+          exIdx = idx % HERO_EXERCISES.length;
+          if (exNameEl) exNameEl.textContent = ex.nombre;
+          if (refDateEl) refDateEl.textContent = ex.fecha;
+          if (targetStrong) {
+            targetStrong.setAttribute('data-kg', String(ex.targetKg));
+            targetStrong.setAttribute('data-suffix', ` × ${ex.targetReps}`);
+          }
+          if (refCueEl) refCueEl.setAttribute('data-kg', String(ex.targetKg));
+          if (pesoInput) pesoInput.setAttribute('data-kg', String(ex.pesoKg));
+          if (repsInput) repsInput.value = String(ex.reps);
+          refCards.forEach((card, i) => {
+            const s = ex.series[i];
+            if (!s) return;
+            const repsEl = card.querySelector('.ref-card-reps');
+            const details = card.querySelectorAll('.ref-card-detail');
+            if (repsEl) repsEl.textContent = String(s.reps);
+            if (details[0]) details[0].setAttribute('data-kg', String(s.kg));
+            if (details[1]) details[1].textContent = s.rir;
+          });
+          saved = false;
+          if (isHero) {
+            restSeconds = ex.restSec || 90;
+            if (restEl) restEl.textContent = fmtTime(restSeconds);
+          } else if (formRestEl) {
+            formRestEl.textContent = fmtTime(ex.restSec || 90);
+          }
+          refreshWeights();
+          syncSaveBtn();
+        };
+
+        const formRestEl = form.closest('.bia-viewport')?.querySelector('.rest-pill-num');
+
+        const syncSaveBtn = () => {
+          if (!submitBtn) return;
+          if (saved) {
+            submitBtn.disabled = false;
+            submitBtn.setAttribute('aria-pressed', 'true');
+            submitBtn.innerHTML = 'Serie ' + setNum + ' guardada ✓';
+            return;
+          }
+          submitBtn.setAttribute('aria-pressed', 'false');
+          const needsRir = draftTipo === 'trabajo' && draftRir === null;
+          submitBtn.disabled = needsRir;
+          submitBtn.innerHTML = needsRir
+            ? 'Indica el esfuerzo'
+            : `${PLUS_ICON_SVG} Guardar serie ${setNum}`;
+        };
+
+        const syncEffort = () => {
+          const warm = draftTipo !== 'trabajo';
+          rirBtns.forEach((b) => {
+            const val = Number(b.getAttribute('data-rir'));
+            b.disabled = warm;
+            b.setAttribute('aria-pressed', String(!warm && val === draftRir));
+          });
+          if (legend) legend.toggleAttribute('hidden', warm);
+          syncSaveBtn();
+        };
+
+        const applyUnit = (next) => {
+          if (next === unidad) return;
+          unidad = next;
+          unitBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-unidad') === next)));
+          refreshWeights();
+        };
+
+        if (exPicker) {
+          exPicker.addEventListener('click', () => applyExercise(exIdx + 1));
+        }
+
+        if (isHero && !reduceDemoMotion) {
+          let exAuto = true;
+          form.addEventListener('pointerdown', () => { exAuto = false; }, { once: true });
+          setInterval(() => {
+            if (!exAuto) return;
+            applyExercise(exIdx + 1);
+          }, 4500);
+        }
+
+        unitBtns.forEach((btn) => {
+          btn.addEventListener('click', () => applyUnit(btn.getAttribute('data-unidad') || 'kg'));
+        });
+
+        tipoBtns.forEach((btn) => {
           btn.addEventListener('click', () => {
-            heroForm.querySelectorAll('.rir-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            draftTipo = btn.getAttribute('data-tipo') || 'trabajo';
+            saved = false;
+            tipoBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            syncEffort();
           });
         });
-        heroForm.querySelectorAll('.tipo-seg button').forEach((btn) => {
+
+        rirBtns.forEach((btn) => {
           btn.addEventListener('click', () => {
-            heroForm.querySelectorAll('.tipo-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            if (draftTipo !== 'trabajo') return;
+            const val = Number(btn.getAttribute('data-rir'));
+            draftRir = draftRir === val ? null : val;
+            saved = false;
+            syncEffort();
           });
         });
-        const pesoInput = heroForm.querySelector('input[aria-label="Peso"]');
-        const repsInput = heroForm.querySelector('input[aria-label="Repeticiones"]');
-        heroForm.querySelectorAll('.stepper-step-btn').forEach((btn) => {
+
+        form.querySelectorAll('[data-step-peso]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const txt = btn.textContent.trim();
-            if ((txt === '−2,5' || txt === '+2,5') && pesoInput) {
-              const cur = parseFloat(pesoInput.value.replace(',', '.')) || 80;
-              const next = Math.max(0, cur + (txt.startsWith('+') ? 2.5 : -2.5));
-              pesoInput.value = String(next).replace('.', ',');
-            } else if ((txt === '−1' || txt === '+1') && repsInput) {
-              const cur = parseInt(repsInput.value, 10) || 6;
-              const next = Math.max(1, cur + (txt.startsWith('+') ? 1 : -1));
-              repsInput.value = String(next);
+            if (!pesoInput) return;
+            const dir = Number(btn.getAttribute('data-step-peso'));
+            const cur = parseFloat(pesoInput.value.replace(',', '.')) || 0;
+            const nextVal = Math.max(0, Math.round((cur + dir * weightStep(unidad)) * 10) / 10);
+            const nextKg = unidad === 'lb' ? nextVal / 2.20462 : nextVal;
+            pesoInput.setAttribute('data-kg', nextKg.toFixed(3));
+            pesoInput.value = String(nextVal).replace('.', ',');
+            saved = false;
+            syncSaveBtn();
+          });
+        });
+
+        form.querySelectorAll('[data-step-reps]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!repsInput) return;
+            const dir = Number(btn.getAttribute('data-step-reps'));
+            const cur = parseInt(repsInput.value, 10) || 1;
+            repsInput.value = String(Math.max(1, cur + dir));
+            saved = false;
+            syncSaveBtn();
+          });
+        });
+
+        if (submitBtn) {
+          submitBtn.addEventListener('click', () => {
+            if (submitBtn.disabled) return;
+            saved = !saved;
+            if (saved && isHero) {
+              const curEx = HERO_EXERCISES[exIdx] || HERO_EXERCISES[0];
+              restSeconds = curEx.restSec || 90;
+              if (restEl) restEl.textContent = fmtTime(restSeconds);
             }
+            syncSaveBtn();
           });
-        });
-      }
+        }
+      });
 
       if (!reduceDemoMotion) {
         // 11b. Progreso (teléfono 1): alterna suavemente entre 1RM estimado y Peso máx.
@@ -295,5 +529,105 @@
         revealEls.forEach((el) => observer.observe(el));
         revealInViewport();
         window.addEventListener('scroll', revealInViewport, { passive: true });
+      }
+
+      // Modal de tienda (App Store próximamente / QR de instalación)
+      const storeModal = document.getElementById('bia-store-modal');
+      const storeModalQr = document.getElementById('bia-store-modal-qr');
+      const storeModalIos = document.getElementById('bia-store-modal-ios');
+      const storeModalClose = document.getElementById('bia-store-modal-close');
+      if (storeModal && storeModalQr && storeModalIos) {
+        const closeStoreModal = () => { storeModal.hidden = true; };
+        document.querySelectorAll('[data-store-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.getAttribute('data-store-modal');
+            storeModalQr.hidden = mode !== 'qr';
+            storeModalIos.hidden = mode !== 'ios';
+            storeModal.hidden = false;
+          });
+        });
+        if (storeModalClose) storeModalClose.addEventListener('click', closeStoreModal);
+        storeModal.addEventListener('click', (e) => {
+          if (e.target === storeModal) closeStoreModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !storeModal.hidden) closeStoreModal();
+        });
+      }
+
+      // Retroiluminación sutil siguiendo el cursor (con suavizado rAF)
+      const cursorGlow = document.getElementById('bia-cursor-glow');
+      if (cursorGlow && !prefersReducedMotion) {
+        let targetX = window.innerWidth * 0.5;
+        let targetY = window.innerHeight * 0.25;
+        let curX = targetX;
+        let curY = targetY;
+        let rafId = 0;
+
+        const stepGlow = () => {
+          curX += (targetX - curX) * 0.22;
+          curY += (targetY - curY) * 0.22;
+          cursorGlow.style.setProperty('--glow-x', curX.toFixed(1) + 'px');
+          cursorGlow.style.setProperty('--glow-y', curY.toFixed(1) + 'px');
+          if (Math.abs(targetX - curX) > 0.5 || Math.abs(targetY - curY) > 0.5) {
+            rafId = requestAnimationFrame(stepGlow);
+          } else {
+            rafId = 0;
+          }
+        };
+
+        const onMove = (e) => {
+          targetX = e.clientX;
+          targetY = e.clientY;
+          if (!cursorGlow.classList.contains('is-active')) {
+            curX = targetX;
+            curY = targetY;
+            cursorGlow.style.setProperty('--glow-x', curX.toFixed(1) + 'px');
+            cursorGlow.style.setProperty('--glow-y', curY.toFixed(1) + 'px');
+            cursorGlow.classList.add('is-active');
+          }
+          if (!rafId) rafId = requestAnimationFrame(stepGlow);
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('mousemove', onMove, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+          cursorGlow.classList.remove('is-active');
+        });
+      }
+
+      // Selector de tema claro / oscuro en el navbar
+      const themeBtn = document.getElementById('bia-theme-toggle');
+      const iconSun = document.getElementById('bia-theme-icon-sun');
+      const iconMoon = document.getElementById('bia-theme-icon-moon');
+      const syncThemeUI = (isLight) => {
+        if (isLight) {
+          document.documentElement.setAttribute('data-modo', 'claro');
+        } else {
+          document.documentElement.removeAttribute('data-modo');
+        }
+        document.querySelectorAll('.bia-viewport').forEach((vp) => {
+          if (isLight) vp.setAttribute('data-modo', 'claro');
+          else vp.removeAttribute('data-modo');
+        });
+        if (iconSun && iconMoon) {
+          iconSun.toggleAttribute('hidden', isLight);
+          iconMoon.toggleAttribute('hidden', !isLight);
+        }
+        if (themeBtn) {
+          themeBtn.setAttribute('aria-label', isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
+        }
+      };
+
+      syncThemeUI(document.documentElement.getAttribute('data-modo') === 'claro');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const nextLight = document.documentElement.getAttribute('data-modo') !== 'claro';
+          syncThemeUI(nextLight);
+          try {
+            localStorage.setItem('bia_landing_theme', nextLight ? 'claro' : 'oscuro');
+          } catch (_) {}
+        });
       }
     })();

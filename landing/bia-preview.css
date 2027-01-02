@@ -4837,7 +4837,10 @@ button, input, select {
   align-items: center;
   flex-shrink: 0;
 }
-.agent-card-memory-
+.agent-card-memory-body {
+  flex: 1;
+  min-width: 0;
+}
 .agent-card-memory-tag {
   display: block;
   font-family: var(--font-cond);
@@ -7889,7 +7892,7 @@ button, input, select {
       & .agent-view {
         position: absolute;
         inset: 0;
-        padding-top: 26px;
+        padding-top: 48px;
       }
       & .agent-dock {
         padding-bottom: 12px;
@@ -7929,10 +7932,11 @@ button, input, select {
       outline-offset: 2px;
     }
 
-    /* En móvil (< 768px): abanico de 3 teléfonos (Anatomía, Entreno central, Creatina) */
+    /* En móvil (< 768px): abanico de 3 teléfonos (Anatomía, Entreno central, Creatina) sin recorte */
     @media (max-width: 767px) {
       .fan-stage {
-        padding-bottom: 16px;
+        padding-bottom: 24px;
+        margin-bottom: -8px;
         gap: 0 !important;
         overflow: hidden;
       }
@@ -7941,19 +7945,19 @@ button, input, select {
         display: none;
       }
       .fan-stage .fan-phone-2 {
-        width: clamp(128px, 35vw, 176px);
-        margin-right: -8vw;
-        transform: translateX(0) translateY(14px) rotate(-6deg) scale(1);
+        width: clamp(106px, 28vw, 154px);
+        margin-right: -13vw;
+        transform: translateX(0) translateY(22px) rotate(-7deg) scale(1);
         z-index: 20;
       }
       .fan-stage .fan-phone-center {
-        width: clamp(168px, 45vw, 224px);
+        width: clamp(168px, 44vw, 220px);
         z-index: 30;
       }
       .fan-stage .fan-phone-4 {
-        width: clamp(128px, 35vw, 176px);
-        margin-left: -8vw;
-        transform: translateX(0) translateY(14px) rotate(6deg) scale(1);
+        width: clamp(106px, 28vw, 154px);
+        margin-left: -13vw;
+        transform: translateX(0) translateY(22px) rotate(7deg) scale(1);
         z-index: 20;
       }
       .fan-stage.is-collapsed .fan-phone-2 {
@@ -8039,7 +8043,187 @@ button, input, select {
       color: var(--text);
       box-shadow: var(--shadow-sm);
     }
-    /* Ajuste vertical fino para que Entreno y Creatina no toquen la isla inferior */
+    /* Ajuste vertical y aire equilibrado para Entreno (Hero y Explorador) */
+    .fan-phone-center .bia-viewport .bia-main,
+    [data-panel="fast"] .bia-viewport .bia-main,
+    .bia-viewport .has-rest-pill .bia-main {
+      padding-top: 42px;
+      padding-bottom: 66px;
+    }
+    .fan-phone-center .bia-viewport .page-head,
+    [data-panel="fast"] .bia-viewport .page-head,
+    .bia-viewport .has-rest-pill .page-head {
+      margin-bottom: 6px;
+    }
+    .fan-phone-center .bia-viewport .page-head h1,
+    [data-panel="fast"] .bia-viewport .page-head h1,
+    .bia-viewport .has-rest-pill .page-head h1 {
+      font-size: 1.4rem;
+      line-height: 1.02;
+    }
+    .fan-phone-center .bia-viewport .workout-status,
+    [data-panel="fast"] .bia-viewport .workout-status,
+    .bia-viewport .has-rest-pill .workout-status {
+      font-size: 11px;
+    }
+    .fan-phone-center .bia-viewport .set-form,
+    [data-panel="fast"] .bia-viewport .set-form,
+    .bia-viewport .has-rest-pill .set-form {
+      padding: 8px 11px;
+    }
+    .fan-phone-center .bia-viewport .set-form.stack > * + *,
+    [data-panel="fast"] .bia-viewport .set-form.stack > * + *,
+    .bia-viewport .has-rest-pill .set-form.stack > * + * {
+      margin-top: 5.5px;
+    }
+    .fan-phone-center .bia-viewport .field > span,
+    [data-panel="fast"] .bia-viewport .field > span,
+    .bia-viewport .has-rest-pill .field > span {
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+    .fan-phone-center .bia-viewport .picker-btn,
+    [data-panel="fast"] .bia-viewport .picker-btn,
+    .bia-viewport .has-rest-pill .picker-btn {
+      padding: 5px 10px !important;
+      min-height: 30px;
+    }
+    .fan-phone-center .bia-viewport [data-ex-name],
+    [data-panel="fast"] .bia-viewport [data-ex-name] {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13.5px !important;
+    }
+    .fan-phone-center .bia-viewport .workout-set-header,
+    [data-panel="fast"] .bia-viewport .workout-set-header {
+      gap: 6px;
+      align-items: center;
+    }
+    .fan-phone-center .bia-viewport .workout-set-target,
+    [data-panel="fast"] .bia-viewport .workout-set-target {
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
+    }
+    .fan-phone-center .bia-viewport .tipo-seg button,
+    [data-panel="fast"] .bia-viewport .tipo-seg button {
+      padding: 4px 8px;
+      font-size: 11px;
+      min-height: 26px;
+    }
+    .fan-phone-center .bia-viewport .set-ref-card-wrap,
+    [data-panel="fast"] .bia-viewport .set-ref-card-wrap,
+    .bia-viewport .has-rest-pill .set-ref-card-wrap {
+      padding: 7px 9px;
+      gap: 5px;
+    }
+    .fan-phone-center .bia-viewport .set-ref-card,
+    [data-panel="fast"] .bia-viewport .set-ref-card,
+    .bia-viewport .has-rest-pill .set-ref-card {
+      padding: 4px 6px;
+    }
+    .fan-phone-center .bia-viewport .ref-card-reps,
+    [data-panel="fast"] .bia-viewport .ref-card-reps {
+      font-size: 14px;
+      line-height: 1.05;
+    }
+    .fan-phone-center .bia-viewport .ref-card-detail,
+    [data-panel="fast"] .bia-viewport .ref-card-detail {
+      font-size: 10px;
+      line-height: 1.15;
+    }
+    .fan-phone-center .bia-viewport .set-ref-cue,
+    [data-panel="fast"] .bia-viewport .set-ref-cue {
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .fan-phone-center .bia-viewport .workout-input-card,
+    [data-panel="fast"] .bia-viewport .workout-input-card,
+    .bia-viewport .has-rest-pill .workout-input-card {
+      padding: 7px 9px;
+      gap: 4px;
+    }
+    .fan-phone-center .bia-viewport .big-num-input,
+    [data-panel="fast"] .bia-viewport .big-num-input,
+    .bia-viewport .has-rest-pill .big-num-input {
+      font-size: 1.35rem;
+      line-height: 1.05;
+    }
+    .fan-phone-center .bia-viewport .stepper-step-btn,
+    [data-panel="fast"] .bia-viewport .stepper-step-btn,
+    .bia-viewport .has-rest-pill .stepper-step-btn {
+      min-height: 24px;
+      padding: 2px 6px;
+      font-size: 11.5px;
+    }
+    .fan-phone-center .bia-viewport .effort-label,
+    [data-panel="fast"] .bia-viewport .effort-label,
+    .bia-viewport .has-rest-pill .effort-label {
+      font-size: 11px;
+    }
+    .fan-phone-center .bia-viewport .rir-pick,
+    [data-panel="fast"] .bia-viewport .rir-pick {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .fan-phone-center .bia-viewport .rir-pick button,
+    [data-panel="fast"] .bia-viewport .rir-pick button {
+      min-height: 28px;
+      font-size: 12px;
+      padding: 0;
+    }
+    .fan-phone-center .bia-viewport .rir-scale-legend,
+    [data-panel="fast"] .bia-viewport .rir-scale-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.15;
+      margin-top: 2px;
+      margin-bottom: 2px;
+    }
+    .fan-phone-center .bia-viewport .set-submit,
+    [data-panel="fast"] .bia-viewport .set-submit,
+    .bia-viewport .has-rest-pill .set-submit {
+      min-height: 33px;
+      padding: 5px 12px;
+      font-size: 13px;
+    }
+    .bia-viewport .set-submit:disabled {
+      opacity: 1;
+      background: var(--surface-elevated);
+      border-color: transparent;
+      color: var(--muted);
+      box-shadow: none;
+      font-family: var(--font);
+      font-weight: 600;
+    }
+    .fan-phone-center .bia-viewport .tabbar,
+    [data-panel="fast"] .bia-viewport .tabbar,
+    .bia-viewport .has-rest-pill .tabbar {
+      gap: 4px;
+      padding: 0 10px 6px;
+    }
+    .fan-phone-center .bia-viewport .tabbar-inner,
+    [data-panel="fast"] .bia-viewport .tabbar-inner,
+    .bia-viewport .has-rest-pill .tabbar-inner {
+      min-height: 44px;
+      padding: 3px 6px;
+    }
+    .fan-phone-center .bia-viewport .tabbar-inner a,
+    [data-panel="fast"] .bia-viewport .tabbar-inner a,
+    .bia-viewport .has-rest-pill .tabbar-inner a {
+      padding: 3px 4px;
+      font-size: 9.5px;
+    }
+    .bia-viewport .has-rest-pill .rest-pill-time {
+      padding: 4px 10px;
+      font-size: 12.5px;
+      min-height: 28px;
+    }
     .bia-viewport .set-form {
       padding: 10px 12px;
     }
@@ -8097,13 +8281,40 @@ button, input, select {
       width: 360px;
       overflow: hidden;
     }
-    .bia-viewport .agent-input-pill {
-      min-width: 0;
+    .bia-viewport .agent-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       width: 100%;
+    }
+    .bia-viewport .agent-camera-btn,
+    .bia-viewport .agent-action-btn {
+      width: 42px;
+      height: 42px;
+      flex: none;
+    }
+    .bia-viewport .agent-input-pill {
+      flex: 1 1 0%;
+      width: 0;
+      min-width: 0;
+      height: 42px;
+      padding: 0 14px;
+      font-size: 14px;
     }
     .bia-viewport .agent-chips-wrap {
       max-width: 100%;
       overflow: hidden;
+      margin: 0 -18px;
+      padding: 0 18px;
+    }
+    .bia-viewport .agent-chip {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 12px;
+    }
+    .bia-viewport .agent-dock {
+      padding: 8px 18px 24px;
+      gap: 8px;
     }
     .bia-viewport .set-ref-card.is-target .muted {
       color: #b8b8c2;
@@ -8112,5 +8323,24 @@ button, input, select {
       transform: translateY(-1px);
     }
     .bia-viewport .agent-msgs {
-      padding: 12px 14px;
+      padding: 8px 14px;
+      gap: 8px;
+      overflow: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .bia-viewport .agent-msgs::-webkit-scrollbar {
+      display: none;
+    }
+    .bia-viewport .agent-date-badge {
+      margin: 0 0 2px;
+      padding: 3px 10px;
+    }
+    .bia-viewport .agent-card-memory {
+      max-width: 94%;
+      padding: 8px 14px;
+    }
+    .bia-viewport .agent-card-memory-text {
+      white-space: normal;
+      line-height: 1.3;
     }

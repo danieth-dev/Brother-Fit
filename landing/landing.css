@@ -1,3 +1,90 @@
+    :root {
+      --l-bg: 10 10 10;
+      --l-surface: 30 30 30;
+      --l-surface-2: 38 38 38;
+      --l-surface-elevated: 47 47 47;
+      --l-line: 42 42 42;
+      --l-line-strong: 61 61 61;
+      --l-line-accent: rgba(255, 230, 0, 0.28);
+      --l-text: 255 255 255;
+      --l-muted: 161 161 161;
+      --l-text-dim: 156 163 175;
+      --l-primary: 255 230 0;
+      --l-primary-hover: 245 220 0;
+      --l-primary-active: 214 192 0;
+      --l-primary-ink: 7 8 10;
+      --l-yellow-dim: rgba(255, 230, 0, 0.12);
+      --l-green: 16 185 129;
+      --l-green-ink: 2 44 34;
+    }
+
+    html[data-modo="claro"] {
+      --l-bg: 237 240 245;
+      --l-surface: 255 255 255;
+      --l-surface-2: 226 231 240;
+      --l-surface-elevated: 255 255 255;
+      --l-line: 203 213 225;
+      --l-line-strong: 148 163 184;
+      --l-line-accent: rgba(180, 83, 9, 0.35);
+      --l-text: 9 11 15;
+      --l-muted: 71 85 105;
+      --l-text-dim: 79 91 110;
+      --l-primary: 180 83 9;
+      --l-primary-hover: 146 64 14;
+      --l-primary-active: 120 53 15;
+      --l-primary-ink: 255 255 255;
+      --l-yellow-dim: rgba(180, 83, 9, 0.14);
+      --l-green: 5 150 105;
+      --l-green-ink: 255 255 255;
+      color-scheme: light;
+    }
+
+    html[data-modo="claro"] .bia-screen-host {
+      background: #edf0f5;
+    }
+    html[data-modo="claro"] .bia-viewport {
+      --bg: #edf0f5;
+      --surface: #ffffff;
+      --surface-2: #e2e7f0;
+      --surface-elevated: #ffffff;
+      --line: #cbd5e1;
+      --line-strong: #94a3b8;
+      --line-accent: rgba(180, 83, 9, 0.35);
+      --seg-on: #ffffff;
+      --editor-bg: #f1f5f9;
+      --warn-bg: #fef3c7;
+      --warn-text: #b45309;
+      --text: #090b0f;
+      --muted: #475569;
+      --text-dim: #4f5b6e;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 16px -2px rgba(15, 23, 42, 0.12);
+      --primary: #a84b08;
+      --primary-hover: #92400e;
+      --primary-active: #78350f;
+      --primary-ink: #ffffff;
+      --yellow: #a84b08;
+      --yellow-dim: rgba(180, 83, 9, 0.14);
+      --yellow-ink: #ffffff;
+      color-scheme: light;
+    }
+
+    html[data-modo="claro"] .nav-cta-pill {
+      background: #090b0f;
+      color: #ffffff;
+    }
+    html[data-modo="claro"] .nav-cta-pill:hover {
+      background: #1e293b;
+    }
+    html[data-modo="claro"] .cursor-glow {
+      background: radial-gradient(
+        660px circle at var(--glow-x, 50%) var(--glow-y, 24%),
+        rgba(180, 83, 9, 0.07) 0%,
+        rgba(15, 23, 42, 0.03) 38%,
+        transparent 70%
+      );
+    }
+
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block;
       width: 1em;
@@ -11,7 +98,7 @@
     }
     [hidden] { display: none !important; }
 
-    /* Mockup realista iPhone 16 Pro (Titanio oscuro/grafito, bisel fino, Dynamic Island y botones laterales) */
+    /* Mockup realista iPhone 16 Pro (Borde platino cepillado, bisel negro fino, Dynamic Island y botones laterales) */
     .phone-mockup {
       width: 100%;
       display: flex;
@@ -22,21 +109,21 @@
     .phone-frame {
       width: 100%;
       aspect-ratio: 71.5 / 149.6;
-      background: linear-gradient(145deg, #43454b 0%, #1d1e22 38%, #34363c 72%, #131417 100%);
+      background: linear-gradient(138deg, #e8eaef 0%, #949aa5 24%, #d8dce4 48%, #737984 74%, #cfd4dc 100%);
       border-radius: 44px;
-      padding: 3px;
+      padding: 2px;
       position: relative;
       z-index: 2;
       box-shadow:
         0 34px 68px -16px rgba(0, 0, 0, 0.88),
         0 12px 24px -8px rgba(0, 0, 0, 0.65),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.2),
-        inset 0 -1px 2px rgba(0, 0, 0, 0.7);
+        inset 0 0 0 1px rgba(248, 250, 252, 0.42),
+        inset 0 -1px 2px rgba(15, 23, 42, 0.45);
     }
     .phone-btn {
       position: absolute;
       width: 2.5px;
-      background: linear-gradient(180deg, #565860, #232429, #4a4c54);
+      background: linear-gradient(180deg, #e2e5ec, #858b96, #cfd4dd);
       border-radius: 2px;
     }
     /* Botones laterales de iPhone 16 Pro */
@@ -48,7 +135,7 @@
       width: 100%;
       height: 100%;
       background: #060608;
-      border-radius: 41px;
+      border-radius: 42px;
       padding: 5.5px;
       position: relative;
       overflow: hidden;
@@ -128,35 +215,40 @@
     .fan-phone-2 .phone-camera::after,
     .fan-phone-4 .phone-camera::after { width: 6px; height: 6px; }
 
-    /* Abanico expansible de 5 teléfonos iPhone 16 Pro */
+    /* Abanico expansible de 5 teléfonos iPhone 16 Pro (perspectiva compacta solapada) */
     .fan-stage {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding-bottom: 36px;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, rgba(0, 0, 0, 0.45) 91%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 0%, #000 78%, rgba(0, 0, 0, 0.45) 91%, transparent 100%);
+      padding-top: 12px;
+      padding-bottom: 44px;
+      margin-bottom: -18px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, rgba(0, 0, 0, 0.42) 94%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 82%, rgba(0, 0, 0, 0.42) 94%, transparent 100%);
     }
     .fan-phone {
       transition:
         transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .fan-phone-1 {
-      width: 204px;
-      margin-right: -18px;
+      width: 228px;
+      margin-right: -88px;
       z-index: 10;
-      transform: translateX(0) translateY(28px) rotate(-8deg) scale(1);
+      transform: translateX(0) translateY(74px) rotate(-14.5deg) scale(1);
+      filter: brightness(0.76);
       opacity: 1;
       transition-delay: 0.16s;
     }
     .fan-phone-2 {
-      width: 232px;
-      margin-right: -12px;
+      width: 252px;
+      margin-right: -76px;
       z-index: 20;
-      transform: translateX(0) translateY(12px) rotate(-4deg) scale(1);
+      transform: translateX(0) translateY(34px) rotate(-7.5deg) scale(1);
+      filter: brightness(0.9);
       opacity: 1;
       transition-delay: 0.05s;
     }
@@ -166,30 +258,32 @@
       transform: scale(1);
     }
     .fan-phone-4 {
-      width: 232px;
-      margin-left: -12px;
+      width: 252px;
+      margin-left: -76px;
       z-index: 20;
-      transform: translateX(0) translateY(12px) rotate(4deg) scale(1);
+      transform: translateX(0) translateY(34px) rotate(7.5deg) scale(1);
+      filter: brightness(0.9);
       opacity: 1;
       transition-delay: 0.05s;
     }
     .fan-phone-5 {
-      width: 204px;
-      margin-left: -18px;
+      width: 228px;
+      margin-left: -88px;
       z-index: 10;
-      transform: translateX(0) translateY(28px) rotate(8deg) scale(1);
+      transform: translateX(0) translateY(74px) rotate(14.5deg) scale(1);
+      filter: brightness(0.76);
       opacity: 1;
       transition-delay: 0.16s;
     }
 
     /* Estado inicial colapsado: solo el teléfono central visible */
     .fan-stage.is-collapsed .fan-phone-1 {
-      transform: translateX(360px) translateY(0) rotate(0deg) scale(0.75);
+      transform: translateX(300px) translateY(0) rotate(0deg) scale(0.75);
       opacity: 0;
       pointer-events: none;
     }
     .fan-stage.is-collapsed .fan-phone-2 {
-      transform: translateX(185px) translateY(0) rotate(0deg) scale(0.84);
+      transform: translateX(160px) translateY(0) rotate(0deg) scale(0.84);
       opacity: 0;
       pointer-events: none;
     }
@@ -197,12 +291,12 @@
       transform: scale(1.03);
     }
     .fan-stage.is-collapsed .fan-phone-4 {
-      transform: translateX(-185px) translateY(0) rotate(0deg) scale(0.84);
+      transform: translateX(-160px) translateY(0) rotate(0deg) scale(0.84);
       opacity: 0;
       pointer-events: none;
     }
     .fan-stage.is-collapsed .fan-phone-5 {
-      transform: translateX(-360px) translateY(0) rotate(0deg) scale(0.75);
+      transform: translateX(-300px) translateY(0) rotate(0deg) scale(0.75);
       opacity: 0;
       pointer-events: none;
     }
@@ -272,7 +366,10 @@
       max-width: 100%;
       height: 100%;
       overflow: hidden;
-      padding: 54px 16px calc(var(--tabbar-h) + 12px) 16px;
+      padding: 46px 16px calc(var(--tabbar-h) + 12px) 16px;
+    }
+    .bia-viewport .has-rest-pill .bia-main {
+      padding: 44px 14px calc(var(--tabbar-h) + 8px) 14px;
     }
     .bia-viewport .bia-status-bar {
       position: absolute;
@@ -304,8 +401,8 @@
       50% { filter: drop-shadow(0 0 8px rgba(255, 230, 0, 0.75)); }
     }
     @keyframes biaBubbleIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
     .bia-viewport .chart .line {
       stroke-dasharray: 600;
@@ -328,6 +425,175 @@
       .bia-viewport .agent-bubble,
       .bia-viewport .agent-card-memory {
         animation: none !important;
+      }
+    }
+
+    /* Botones de descarga estilo tienda + QR ("Escanea para instalar") */
+    .store-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .store-badge {
+      height: 46px;
+      padding: 0 15px;
+      border-radius: 10px;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+    .store-badge:hover {
+      border-color: rgba(255, 255, 255, 0.68);
+      background: #0c0c0e;
+      transform: translateY(-1px);
+    }
+    .store-badge:active {
+      transform: translateY(0);
+    }
+    .store-badge--soon {
+      border-color: rgba(255, 255, 255, 0.18);
+      opacity: 0.78;
+    }
+    .store-badge--soon:hover {
+      opacity: 1;
+    }
+    .store-badge-copy {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.08;
+    }
+    .store-badge-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+    }
+    .store-badge-sub--upper {
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .store-badge-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .qr-install-btn {
+      height: 46px;
+      padding: 4px 18px 4px 6px;
+      border-radius: 12px;
+      background: #242421;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+    .qr-install-btn:hover {
+      background: #2e2e2a;
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+    .qr-install-btn:active {
+      transform: translateY(0);
+    }
+    .qr-install-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: #ffffff;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .store-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .store-modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #171717;
+      border: 1px solid #2e2e2e;
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+    .store-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #242424;
+      color: #a1a1a1;
+      border: 1px solid #343434;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .store-modal-close:hover {
+      color: #ffffff;
+      background: #2f2f2f;
+    }
+
+    /* Retroiluminación ambiental platino por debajo de los mockups y tarjetas */
+    .cursor-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      background: radial-gradient(
+        660px circle at var(--glow-x, 50%) var(--glow-y, 24%),
+        rgba(235, 240, 248, 0.095) 0%,
+        rgba(215, 222, 235, 0.035) 36%,
+        transparent 70%
+      );
+    }
+    .cursor-glow.is-active {
+      opacity: 1;
+    }
+    @media (hover: none), (prefers-reduced-motion: reduce) {
+      .cursor-glow {
+        opacity: 0.7;
+        background: radial-gradient(
+          540px circle at 50% 22%,
+          rgba(235, 240, 248, 0.075) 0%,
+          transparent 68%
+        );
       }
     }
 
