@@ -95,7 +95,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
     [hidden] { display: none !important; }
 
-    /* Mockup realista Samsung Galaxy A55 5G (77.4 × 161.1 mm, bisel simétrico, cámara Infinity-O y Key Island) */
+    /* Mockup realista iPhone 16 Pro (Titanio oscuro/grafito, bisel fino, Dynamic Island y botones laterales) */
     .phone-mockup {
       width: 100%;
       display: flex;
@@ -105,69 +105,73 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
     .phone-frame {
       width: 100%;
-      aspect-ratio: 77.4 / 161.1;
-      background: linear-gradient(145deg, #d2d6de 0%, #8b919c 45%, #bfc4cd 85%, #6a707a 100%);
-      border-radius: 30px;
-      padding: 3.5px;
+      aspect-ratio: 71.5 / 149.6;
+      background: linear-gradient(145deg, #43454b 0%, #1d1e22 38%, #34363c 72%, #131417 100%);
+      border-radius: 44px;
+      padding: 3px;
       position: relative;
       z-index: 2;
       box-shadow:
-        0 32px 64px -16px rgba(0, 0, 0, 0.85),
-        0 12px 24px -8px rgba(0, 0, 0, 0.6),
-        inset 0 1px 1px rgba(255, 255, 255, 0.75),
-        inset 0 -1px 2px rgba(15, 23, 42, 0.45);
+        0 34px 68px -16px rgba(0, 0, 0, 0.88),
+        0 12px 24px -8px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.7);
     }
     .phone-btn {
       position: absolute;
-      width: 3px;
-      background: linear-gradient(180deg, #b8bcc4, #7e838d, #b8bcc4);
+      width: 2.5px;
+      background: linear-gradient(180deg, #565860, #232429, #4a4c54);
       border-radius: 2px;
     }
-    /* Key Island de Samsung en el lateral derecho */
-    .phone-btn-vol { right: -2.5px; top: 23%; height: 14%; }
-    .phone-btn-power { right: -2.5px; top: 41%; height: 8.5%; }
+    /* Botones laterales de iPhone 16 Pro */
+    .phone-btn-action { left: -2px; top: 15.5%; height: 4.2%; }
+    .phone-btn-vol-up { left: -2px; top: 22.2%; height: 7.2%; }
+    .phone-btn-vol-down { left: -2px; top: 31%; height: 7.2%; }
+    .phone-btn-power { right: -2px; top: 26%; height: 11.5%; }
     .phone-bezel {
       width: 100%;
       height: 100%;
-      background: #0b0c0e;
-      border-radius: 27px;
-      padding: 7px;
+      background: #060608;
+      border-radius: 41px;
+      padding: 5.5px;
       position: relative;
       overflow: hidden;
     }
-    /* Cámara frontal perforada Infinity-O centrada */
+    /* Dynamic Island */
     .phone-camera {
       position: absolute;
-      top: 14px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      width: 11px;
-      height: 11px;
-      background: #050608;
+      width: 74px;
+      height: 20px;
+      background: #000000;
       border-radius: 999px;
-      z-index: 4;
+      z-index: 9;
       display: flex;
       align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 0 1.5px #181a20;
+      justify-content: flex-end;
+      padding-right: 6px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
     }
     .phone-camera::after {
       content: "";
-      width: 5px;
-      height: 5px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #4b6cb7, #0b101b 72%);
+      background: radial-gradient(circle at 35% 35%, #2b3f6b 0%, #090d16 70%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
     }
     .phone-screen {
       width: 100%;
       height: 100%;
       background: #0A0A0A;
-      border-radius: 22px;
+      border-radius: 35px;
       overflow: hidden;
       position: relative;
       display: flex;
       flex-direction: column;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
     }
     .phone-screen::after {
       content: "";
@@ -184,7 +188,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       z-index: 3;
     }
 
-    /* Abanico expansible de 5 teléfonos Galaxy A55 */
+    /* Escala proporcional de esquinas y Dynamic Island en miniaturas del abanico */
+    .fan-phone-1 .phone-frame,
+    .fan-phone-5 .phone-frame { border-radius: 32px; }
+    .fan-phone-1 .phone-bezel,
+    .fan-phone-5 .phone-bezel { border-radius: 29px; padding: 4px; }
+    .fan-phone-1 .phone-screen,
+    .fan-phone-5 .phone-screen { border-radius: 25px; }
+    .fan-phone-1 .phone-camera,
+    .fan-phone-5 .phone-camera { top: 8px; width: 54px; height: 15px; padding-right: 4px; }
+    .fan-phone-1 .phone-camera::after,
+    .fan-phone-5 .phone-camera::after { width: 5px; height: 5px; }
+
+    .fan-phone-2 .phone-frame,
+    .fan-phone-4 .phone-frame { border-radius: 37px; }
+    .fan-phone-2 .phone-bezel,
+    .fan-phone-4 .phone-bezel { border-radius: 34px; padding: 4.5px; }
+    .fan-phone-2 .phone-screen,
+    .fan-phone-4 .phone-screen { border-radius: 29px; }
+    .fan-phone-2 .phone-camera,
+    .fan-phone-4 .phone-camera { top: 9px; width: 62px; height: 17px; padding-right: 5px; }
+    .fan-phone-2 .phone-camera::after,
+    .fan-phone-4 .phone-camera::after { width: 6px; height: 6px; }
+
+    /* Abanico expansible de 5 teléfonos iPhone 16 Pro */
     .fan-stage {
       position: relative;
       display: flex;
@@ -8151,7 +8178,7 @@ button, input, select {
         max-width: 100%;
         height: 100%;
         overflow: hidden;
-        padding: 32px 16px calc(var(--tabbar-h) + 12px) 16px;
+        padding: 40px 16px calc(var(--tabbar-h) + 12px) 16px;
       }
       & .bia-main--sheet {
         padding: 0;
@@ -8207,14 +8234,14 @@ button, input, select {
       }
       & .bia-status-bar {
         position: absolute;
-        top: 6px;
-        left: 18px;
-        right: 18px;
+        top: 10px;
+        left: 20px;
+        right: 20px;
         z-index: 8;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 700;
         color: var(--text);
         pointer-events: none;
@@ -8539,17 +8566,17 @@ button, input, select {
           <strong class="text-text">90</strong> ejercicios anatómicos · <strong class="text-text">0</strong> cuentas · <strong class="text-text">GPL-3.0</strong> en GitHub
         </p>
 
-        <!-- Abanico Hero: 5 Teléfonos Samsung Galaxy A55 emergiendo del teléfono central -->
+        <!-- Abanico Hero: 5 Teléfonos iPhone 16 Pro emergiendo del teléfono central -->
         <div class="w-full pt-xl pb-sm flex flex-col items-center gap-lg">
           <div id="bia-fan-stage" inert class="fan-stage is-collapsed w-full gap-sm text-left py-base">
 
             <!-- Teléfono 1 (extremo izq): Progreso 1RM (Epley) -->
             <div class="fan-phone fan-phone-1 shrink-0">
               <div class="phone-mockup">
-                <div class="phone-frame" style="border-radius: 20px;">
-                  <div class="phone-bezel" style="border-radius: 17px; padding: 5px;">
-                    <div class="phone-camera" style="top: 10px; width: 7px; height: 7px;" aria-hidden="true"></div>
-                    <div class="phone-screen" style="border-radius: 14px;">
+                <div class="phone-frame">
+                  <div class="phone-bezel">
+                    <div class="phone-camera" aria-hidden="true"></div>
+                    <div class="phone-screen">
 
   <div class="bia-screen-host">
     <div class="bia-viewport">
@@ -8669,10 +8696,10 @@ button, input, select {
             <!-- Teléfono 2 (izq): Anatomía y 90 ejercicios -->
             <div class="fan-phone fan-phone-2 shrink-0">
               <div class="phone-mockup">
-                <div class="phone-frame" style="border-radius: 24px;">
-                  <div class="phone-bezel" style="border-radius: 21px; padding: 5.5px;">
-                    <div class="phone-camera" style="top: 11px; width: 8px; height: 8px;" aria-hidden="true"></div>
-                    <div class="phone-screen" style="border-radius: 17px;">
+                <div class="phone-frame">
+                  <div class="phone-bezel">
+                    <div class="phone-camera" aria-hidden="true"></div>
+                    <div class="phone-screen">
 
   <div class="bia-screen-host">
     <div class="bia-viewport">
@@ -8833,11 +8860,13 @@ button, input, select {
               </div>
             </div>
 
-            <!-- Teléfono 3 (CENTRO HERO INTERACTIVO): Galaxy A55 — Entreno Activo -->
+            <!-- Teléfono 3 (CENTRO HERO INTERACTIVO): iPhone 16 Pro — Entreno Activo -->
             <div class="fan-phone fan-phone-center is-mobile-active shrink-0">
               <div class="phone-mockup">
                 <div class="phone-frame">
-                  <div class="phone-btn phone-btn-vol" aria-hidden="true"></div>
+                  <div class="phone-btn phone-btn-action" aria-hidden="true"></div>
+                  <div class="phone-btn phone-btn-vol-up" aria-hidden="true"></div>
+                  <div class="phone-btn phone-btn-vol-down" aria-hidden="true"></div>
                   <div class="phone-btn phone-btn-power" aria-hidden="true"></div>
                   <div class="phone-bezel">
                     <div class="phone-camera" aria-hidden="true"></div>
@@ -8993,10 +9022,10 @@ button, input, select {
             <!-- Teléfono 4 (der): Creatina, peso y comidas -->
             <div class="fan-phone fan-phone-4 shrink-0">
               <div class="phone-mockup">
-                <div class="phone-frame" style="border-radius: 24px;">
-                  <div class="phone-bezel" style="border-radius: 21px; padding: 5.5px;">
-                    <div class="phone-camera" style="top: 11px; width: 8px; height: 8px;" aria-hidden="true"></div>
-                    <div class="phone-screen" style="border-radius: 17px;">
+                <div class="phone-frame">
+                  <div class="phone-bezel">
+                    <div class="phone-camera" aria-hidden="true"></div>
+                    <div class="phone-screen">
 
   <div class="bia-screen-host">
     <div class="bia-viewport">
@@ -9110,10 +9139,10 @@ button, input, select {
             <!-- Teléfono 5 (extremo der): Asistente Bía (Voz BYOK) -->
             <div class="fan-phone fan-phone-5 shrink-0">
               <div class="phone-mockup">
-                <div class="phone-frame" style="border-radius: 20px;">
-                  <div class="phone-bezel" style="border-radius: 17px; padding: 5px;">
-                    <div class="phone-camera" style="top: 10px; width: 7px; height: 7px;" aria-hidden="true"></div>
-                    <div class="phone-screen" style="border-radius: 14px;">
+                <div class="phone-frame">
+                  <div class="phone-bezel">
+                    <div class="phone-camera" aria-hidden="true"></div>
+                    <div class="phone-screen">
 
   <div class="bia-screen-host">
     <div class="bia-viewport">
@@ -9340,7 +9369,9 @@ button, input, select {
               <div class="w-[278px]">
                 <div class="phone-mockup">
                   <div class="phone-frame">
-                    <div class="phone-btn phone-btn-vol" aria-hidden="true"></div>
+                    <div class="phone-btn phone-btn-action" aria-hidden="true"></div>
+                    <div class="phone-btn phone-btn-vol-up" aria-hidden="true"></div>
+                    <div class="phone-btn phone-btn-vol-down" aria-hidden="true"></div>
                     <div class="phone-btn phone-btn-power" aria-hidden="true"></div>
                     <div class="phone-bezel">
                       <div class="phone-camera" aria-hidden="true"></div>
