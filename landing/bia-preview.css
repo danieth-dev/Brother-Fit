@@ -7947,19 +7947,19 @@ button, input, select {
         display: none;
       }
       .fan-stage .fan-phone-2 {
-        width: clamp(106px, 28vw, 154px);
-        margin-right: -13vw;
-        transform: translateX(0) translateY(22px) rotate(-7deg) scale(1);
+        width: clamp(114px, 29vw, 176px);
+        margin-right: -6.5vw;
+        transform: translateX(0) translateY(22px) rotate(-8deg) scale(1);
         z-index: 20;
       }
       .fan-stage .fan-phone-center {
-        width: clamp(168px, 44vw, 220px);
+        width: clamp(168px, 43vw, 224px);
         z-index: 30;
       }
       .fan-stage .fan-phone-4 {
-        width: clamp(106px, 28vw, 154px);
-        margin-left: -13vw;
-        transform: translateX(0) translateY(22px) rotate(7deg) scale(1);
+        width: clamp(114px, 29vw, 176px);
+        margin-left: -6.5vw;
+        transform: translateX(0) translateY(22px) rotate(8deg) scale(1);
         z-index: 20;
       }
       .fan-stage .fan-phone-center .phone-frame { border-radius: 30px; }
