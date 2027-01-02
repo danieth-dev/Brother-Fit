@@ -41,6 +41,7 @@ index.html → js/main.js → js/router.js (hash → vista)
   js/services/*   reglas de negocio, cálculos y llamadas a la IA (services/bia/*: asistente)
   js/db.js        ÚNICO módulo que conoce IndexedDB
   js/store.js     ajustes en memoria y su persistencia
+  landing/        landing pública independiente (index.html, landing.css, bia-preview.css, landing.js; no entra a www/ ni sw.js)
 ```
 
 Dependencias en un solo sentido: **vistas → interfaz y voz → servicios → db** (utilidades puras desde cualquier capa). Validadas por `tests/rules.test.js`:
@@ -85,3 +86,4 @@ Servidor local: `python -m http.server 8123` en la raíz (`http://localhost:8123
 - **Lógica pura y reglas (siempre):** `npm test` (o `node --test tests/<archivo>.test.js` durante el desarrollo). Toda regla nueva o fix en función pura lleva prueba en `tests/`. **Un error se corrige una sola vez:** si un fallo es detectable leyendo archivos, añadir regla en `tests/rules.test.js` (y documentar excepciones en `SISTEMA.md` → «Deuda técnica»).
 - **IndexedDB en navegador (condicional):** abrir `http://localhost:8123/rpe-test.html` **solo** si el cambio toca `js/db.js`, migraciones, servicios con IndexedDB, respaldo, esfuerzo o herramientas de Bía que persisten datos.
 - **Revisión visual (condicional):** comprobar en navegador a 360 y 390 px (oscuro/claro y acentos, con captura) en cada pantalla afectada **solo** en pantallas nuevas, cambios de layout o componentes compartidos, cambios de tokens/temas o a petición explícita. Para ajustes CSS menores o copy, basta validar tokens y `npm test`.
+- **Landing (`landing/`):** `npm test` no cubre la landing. Antes de hacer `git push` de cambios en `landing/`, verificar en `http://localhost:8123/landing/` (sin bucles de `ResizeObserver` ni solapamiento con Dynamic Island).

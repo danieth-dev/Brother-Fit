@@ -1,0 +1,333 @@
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Mockup realista iPhone 16 Pro (Titanio oscuro/grafito, bisel fino, Dynamic Island y botones laterales) */
+    .phone-mockup {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .phone-frame {
+      width: 100%;
+      aspect-ratio: 71.5 / 149.6;
+      background: linear-gradient(145deg, #43454b 0%, #1d1e22 38%, #34363c 72%, #131417 100%);
+      border-radius: 44px;
+      padding: 3px;
+      position: relative;
+      z-index: 2;
+      box-shadow:
+        0 34px 68px -16px rgba(0, 0, 0, 0.88),
+        0 12px 24px -8px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.7);
+    }
+    .phone-btn {
+      position: absolute;
+      width: 2.5px;
+      background: linear-gradient(180deg, #565860, #232429, #4a4c54);
+      border-radius: 2px;
+    }
+    /* Botones laterales de iPhone 16 Pro */
+    .phone-btn-action { left: -2px; top: 15.5%; height: 4.2%; }
+    .phone-btn-vol-up { left: -2px; top: 22.2%; height: 7.2%; }
+    .phone-btn-vol-down { left: -2px; top: 31%; height: 7.2%; }
+    .phone-btn-power { right: -2px; top: 26%; height: 11.5%; }
+    .phone-bezel {
+      width: 100%;
+      height: 100%;
+      background: #060608;
+      border-radius: 41px;
+      padding: 5.5px;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Dynamic Island */
+    .phone-camera {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 74px;
+      height: 20px;
+      background: #000000;
+      border-radius: 999px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    }
+    .phone-camera::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2b3f6b 0%, #090d16 70%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      background: #0A0A0A;
+      border-radius: 35px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+    .phone-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0) 42%,
+        rgba(255, 255, 255, 0.022) 51%,
+        rgba(255, 255, 255, 0) 60%
+      );
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Escala proporcional de esquinas y Dynamic Island en miniaturas del abanico */
+    .fan-phone-1 .phone-frame,
+    .fan-phone-5 .phone-frame { border-radius: 32px; }
+    .fan-phone-1 .phone-bezel,
+    .fan-phone-5 .phone-bezel { border-radius: 29px; padding: 4px; }
+    .fan-phone-1 .phone-screen,
+    .fan-phone-5 .phone-screen { border-radius: 25px; }
+    .fan-phone-1 .phone-camera,
+    .fan-phone-5 .phone-camera { top: 8px; width: 54px; height: 15px; padding-right: 4px; }
+    .fan-phone-1 .phone-camera::after,
+    .fan-phone-5 .phone-camera::after { width: 5px; height: 5px; }
+
+    .fan-phone-2 .phone-frame,
+    .fan-phone-4 .phone-frame { border-radius: 37px; }
+    .fan-phone-2 .phone-bezel,
+    .fan-phone-4 .phone-bezel { border-radius: 34px; padding: 4.5px; }
+    .fan-phone-2 .phone-screen,
+    .fan-phone-4 .phone-screen { border-radius: 29px; }
+    .fan-phone-2 .phone-camera,
+    .fan-phone-4 .phone-camera { top: 9px; width: 62px; height: 17px; padding-right: 5px; }
+    .fan-phone-2 .phone-camera::after,
+    .fan-phone-4 .phone-camera::after { width: 6px; height: 6px; }
+
+    /* Abanico expansible de 5 teléfonos iPhone 16 Pro */
+    .fan-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 36px;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, rgba(0, 0, 0, 0.45) 91%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 78%, rgba(0, 0, 0, 0.45) 91%, transparent 100%);
+    }
+    .fan-phone {
+      transition:
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      
+    }
+    .fan-phone-1 {
+      width: 204px;
+      margin-right: -18px;
+      z-index: 10;
+      transform: translateX(0) translateY(28px) rotate(-8deg) scale(1);
+      opacity: 1;
+      transition-delay: 0.16s;
+    }
+    .fan-phone-2 {
+      width: 232px;
+      margin-right: -12px;
+      z-index: 20;
+      transform: translateX(0) translateY(12px) rotate(-4deg) scale(1);
+      opacity: 1;
+      transition-delay: 0.05s;
+    }
+    .fan-phone-center {
+      width: 278px;
+      z-index: 30;
+      transform: scale(1);
+    }
+    .fan-phone-4 {
+      width: 232px;
+      margin-left: -12px;
+      z-index: 20;
+      transform: translateX(0) translateY(12px) rotate(4deg) scale(1);
+      opacity: 1;
+      transition-delay: 0.05s;
+    }
+    .fan-phone-5 {
+      width: 204px;
+      margin-left: -18px;
+      z-index: 10;
+      transform: translateX(0) translateY(28px) rotate(8deg) scale(1);
+      opacity: 1;
+      transition-delay: 0.16s;
+    }
+
+    /* Estado inicial colapsado: solo el teléfono central visible */
+    .fan-stage.is-collapsed .fan-phone-1 {
+      transform: translateX(360px) translateY(0) rotate(0deg) scale(0.75);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .fan-stage.is-collapsed .fan-phone-2 {
+      transform: translateX(185px) translateY(0) rotate(0deg) scale(0.84);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .fan-stage.is-collapsed .fan-phone-center {
+      transform: scale(1.03);
+    }
+    .fan-stage.is-collapsed .fan-phone-4 {
+      transform: translateX(-185px) translateY(0) rotate(0deg) scale(0.84);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .fan-stage.is-collapsed .fan-phone-5 {
+      transform: translateX(-360px) translateY(0) rotate(0deg) scale(0.75);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Micro-animaciones en pantallas */
+    @keyframes biaPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes biaRingPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.35; }
+      50% { transform: scale(1.1); opacity: 0.75; }
+    }
+    @keyframes biaDrawLine {
+      0% { stroke-dashoffset: 240; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .anim-orb-core { animation: biaPulse 2.4s ease-in-out infinite; transform-origin: center; }
+    .anim-orb-ring { animation: biaRingPulse 2.4s ease-in-out infinite; transform-origin: center; }
+    .anim-chart-line {
+      stroke-dasharray: 240;
+      stroke-dashoffset: 0;
+      animation: biaDrawLine 1.4s ease-out;
+    }
+
+    /* Animaciones de entrada al hacer scroll */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+
+
+    /* Suavizado y nitidez máxima en mockups + animaciones de uso diario */
+    .phone-frame {
+      outline: 1px solid transparent;
+    }
+    .bia-viewport {
+      width: 360px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: geometricPrecision;
+    }
+    .bia-viewport .bia-main {
+      max-width: 100%;
+      height: 100%;
+      overflow: hidden;
+      padding: 54px 16px calc(var(--tabbar-h) + 12px) 16px;
+    }
+    .bia-viewport .bia-status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 46px;
+      padding: 14px 22px 0;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes biaChartDraw {
+      from { stroke-dashoffset: 600; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes biaSatFill {
+      from { width: 0%; }
+      to { width: var(--pct, 100%); }
+    }
+    @keyframes biaMuscleGlow {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 230, 0, 0.35)); }
+      50% { filter: drop-shadow(0 0 8px rgba(255, 230, 0, 0.75)); }
+    }
+    @keyframes biaBubbleIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .bia-viewport .chart .line {
+      stroke-dasharray: 600;
+      animation: biaChartDraw 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .bia-viewport .creatine-sat-fill {
+      animation: biaSatFill 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .bia-viewport .anat-zone.is-enfasis {
+      animation: biaMuscleGlow 2.8s ease-in-out infinite;
+    }
+    .bia-viewport .agent-bubble,
+    .bia-viewport .agent-card-memory {
+      animation: biaBubbleIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bia-viewport .chart .line,
+      .bia-viewport .creatine-sat-fill,
+      .bia-viewport .anat-zone.is-enfasis,
+      .bia-viewport .agent-bubble,
+      .bia-viewport .agent-card-memory {
+        animation: none !important;
+      }
+    }
+
