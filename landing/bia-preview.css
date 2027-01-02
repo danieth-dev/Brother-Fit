@@ -7935,30 +7935,33 @@ button, input, select {
     /* En móvil (< 768px): abanico de 3 teléfonos (Anatomía, Entreno central, Creatina) con proporciones iPhone reales */
     @media (max-width: 767px) {
       .fan-stage {
-        padding-bottom: 36px;
-        margin-bottom: -12px;
+        width: calc(100% + 24px);
+        margin-left: -12px;
+        margin-right: -12px;
+        padding-bottom: 40px;
+        margin-bottom: -14px;
         gap: 0 !important;
         overflow: hidden;
-        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.45) 95%, transparent 100%);
-        mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.45) 95%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, rgba(0, 0, 0, 0.45) 90%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 76%, rgba(0, 0, 0, 0.45) 90%, transparent 100%);
       }
       .fan-stage .fan-phone-1,
       .fan-stage .fan-phone-5 {
         display: none;
       }
       .fan-stage .fan-phone-2 {
-        width: clamp(114px, 29vw, 176px);
-        margin-right: -6.5vw;
+        width: clamp(104px, 28vw, 174px);
+        margin-right: -9.5vw;
         transform: translateX(0) translateY(22px) rotate(-8deg) scale(1);
         z-index: 20;
       }
       .fan-stage .fan-phone-center {
-        width: clamp(168px, 43vw, 224px);
+        width: clamp(166px, 43vw, 224px);
         z-index: 30;
       }
       .fan-stage .fan-phone-4 {
-        width: clamp(114px, 29vw, 176px);
-        margin-left: -6.5vw;
+        width: clamp(104px, 28vw, 174px);
+        margin-left: -9.5vw;
         transform: translateX(0) translateY(22px) rotate(8deg) scale(1);
         z-index: 20;
       }
@@ -7969,7 +7972,7 @@ button, input, select {
       .fan-stage .fan-phone-center .phone-camera::after { width: 4.5px; height: 4.5px; }
 
       .fan-stage .fan-phone-2 .phone-frame,
-      .fan-stage .fan-phone-4 .phone-frame { border-radius: 22px; }
+      .fan-stage .fan-phone-4 .phone-frame { border-radius: 22px; padding: 1.5px; }
       .fan-stage .fan-phone-2 .phone-bezel,
       .fan-stage .fan-phone-4 .phone-bezel { border-radius: 20px; padding: 3px; }
       .fan-stage .fan-phone-2 .phone-screen,
