@@ -7932,13 +7932,15 @@ button, input, select {
       outline-offset: 2px;
     }
 
-    /* En móvil (< 768px): abanico de 3 teléfonos (Anatomía, Entreno central, Creatina) sin recorte */
+    /* En móvil (< 768px): abanico de 3 teléfonos (Anatomía, Entreno central, Creatina) con proporciones iPhone reales */
     @media (max-width: 767px) {
       .fan-stage {
-        padding-bottom: 24px;
-        margin-bottom: -8px;
+        padding-bottom: 36px;
+        margin-bottom: -12px;
         gap: 0 !important;
         overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.45) 95%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.45) 95%, transparent 100%);
       }
       .fan-stage .fan-phone-1,
       .fan-stage .fan-phone-5 {
@@ -7960,6 +7962,22 @@ button, input, select {
         transform: translateX(0) translateY(22px) rotate(7deg) scale(1);
         z-index: 20;
       }
+      .fan-stage .fan-phone-center .phone-frame { border-radius: 30px; }
+      .fan-stage .fan-phone-center .phone-bezel { border-radius: 28px; padding: 4px; }
+      .fan-stage .fan-phone-center .phone-screen { border-radius: 24px; }
+      .fan-stage .fan-phone-center .phone-camera { top: 7px; width: 48px; height: 13px; padding-right: 4px; }
+      .fan-stage .fan-phone-center .phone-camera::after { width: 4.5px; height: 4.5px; }
+
+      .fan-stage .fan-phone-2 .phone-frame,
+      .fan-stage .fan-phone-4 .phone-frame { border-radius: 22px; }
+      .fan-stage .fan-phone-2 .phone-bezel,
+      .fan-stage .fan-phone-4 .phone-bezel { border-radius: 20px; padding: 3px; }
+      .fan-stage .fan-phone-2 .phone-screen,
+      .fan-stage .fan-phone-4 .phone-screen { border-radius: 17px; }
+      .fan-stage .fan-phone-2 .phone-camera,
+      .fan-stage .fan-phone-4 .phone-camera { top: 5px; width: 32px; height: 9px; padding-right: 3px; }
+      .fan-stage .fan-phone-2 .phone-camera::after,
+      .fan-stage .fan-phone-4 .phone-camera::after { width: 3.5px; height: 3.5px; }
       .fan-stage.is-collapsed .fan-phone-2 {
         transform: translateX(110px) translateY(0) rotate(0deg) scale(0.84);
         opacity: 0;
