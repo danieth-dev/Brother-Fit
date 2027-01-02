@@ -42,7 +42,8 @@ export const icons = {
   close: (opts) => svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', opts),
   dots: (opts) => svg('<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>', opts),
   search: (opts) => svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', opts),
-  bot: (opts) => svg('<rect x="4" y="9" width="16" height="11" rx="3"/><path d="M12 9V5.5M9 14v1M15 14v1"/><circle class="bot-antenna" cx="12" cy="4.2" r="1.4"/>', opts),
+  /* Símbolo de Bía (disco concéntrico grueso). */
+  bot: (opts) => svg('<circle cx="12" cy="12" r="8.4" stroke-width="3.2"/><circle class="bot-antenna" cx="12" cy="12" r="3.7"/>', opts),
   repeat: (opts) => svg('<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>', opts),
   sliders: (opts) => svg('<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>', opts),
   /* Premio PR Bía (original): estrella, laureles y pedestal. */
@@ -72,4 +73,9 @@ export const icons = {
   chevronsUpDown: (opts) => svg('<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>', opts),
   camera: (opts) => svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>', opts),
   message: (opts) => svg('<path d="M4 5h16v11H9l-5 4z"/>', opts),
+  /* Wordmark oficial de Bía (contorno vectorial en currentColor). */
+  wordmark: () =>
+    '<svg class="brand-wordmark" viewBox="0 0 151.3 86.1" fill="currentColor" aria-hidden="true">' +
+    '<path d="M43.7 10.7Q55.1 10.7 59.9 15.7Q63.5 19.5 63.5 25.3Q63.5 27.3 63.1 29.5L62.2 34.3Q61.1 40 58 43.2Q54.8 46.4 52.4 46.4L52.3 47.2Q55.1 47.2 58 50.3Q60.9 53.4 60.9 57.6Q60.9 59.3 60.5 61.2L59.9 64.3Q58.3 72.9 52.3 77.8Q46.2 82.7 35.4 82.7L2 82.7L14.7 10.7ZM34.7 53.3L25.2 53.3L22.8 67.1L32.3 67.1Q32.5 67.1 32.7 67.1Q37.3 67.1 40 65Q42.7 62.8 42.7 59.7Q42.7 53.3 34.7 53.3ZM37.4 26.3L29.9 26.3L27.3 41.2L34.7 41.2Q44.3 41.2 44.3 32.8Q44.3 29.9 42.6 28.1Q40.8 26.3 37.4 26.3ZM84 67.3Q84 69.9 86.7 69.9Q89.3 69.9 91.1 68.9L90.6 80.2Q85.8 84.1 79.8 84.1Q70.7 84.1 68 79.9Q66.3 77.2 66.3 74Q66.3 70.8 66.7 68.4L72.7 34.6L89.7 34.6L84.1 66.1Q84 66.7 84 67.3ZM89.6 25.9L74.8 25.9L91.2 2L109.2 2ZM142.2 67.3Q142.2 69.9 144.8 69.9Q147.5 69.9 149.3 68.9L148.8 80.2Q144 84.1 138 84.1Q127 84.1 125.8 76.1Q120.8 84.1 111.1 84.1Q94.7 84.1 94.7 70Q94.7 67.6 95.2 64.7L97.3 53Q98.9 44 104.7 38.6Q110.4 33.3 119.7 33.3Q128.9 33.3 132.2 37.6L132.7 34.6L147.9 34.6L142.3 66.1Q142.2 66.7 142.2 67.3ZM112.6 62.5Q112.4 63.4 112.4 65Q112.4 66.6 113.9 68.2Q115.4 69.7 119 69.7Q122.5 69.7 125.1 66.9L128.1 50.1Q127 47.6 122.9 47.6Q115.2 47.6 113.9 55Z"/>' +
+    '</svg>',
 };

@@ -2,7 +2,6 @@
  * components.js — Componentes reutilizables de UI compartidos entre vistas.
  * Evitan la duplicacion de HTML entre vistas que renderizan los mismos elementos.
  */
-import { icons } from './icons.js';
 import { fmtNum, esc } from './dom.js';
 import { formatLong, formatTime12 } from './dates.js';
 import { weightUnit } from '../store.js';
@@ -42,6 +41,8 @@ export function muscleLineHtml(grupo, foco, { dot = true, bold = true } = {}) {
  * @param {string} [opts.pendingLabel='Registrar'] - Texto central cuando falta la toma.
  * @param {string} [opts.doneLabel='Tomada']       - Texto central cuando ya está tomada.
  */
+const BUBBLE_COUNTS = { inicio: 2, cargando: 4, saturando: 6, mantenimiento: 8 };
+
 export function creatinePlate(cr, g, action, caption, {
   brand = 'CREATINA',
   showGrams = true,
@@ -52,6 +53,11 @@ export function creatinePlate(cr, g, action, caption, {
 } = {}) {
   const done = cr.tomadaHoy;
   const sat = cr.saturacion?.porcentajeSaturacion;
+  const fase = cr.saturacion?.fase || 'inicio';
+  const bubbleCount = done ? (BUBBLE_COUNTS[fase] ?? 2) : 0;
+  const bubblesHtml = bubbleCount
+    ? `<span class="plate-bubbles" aria-hidden="true">${'<i class="plate-b"></i>'.repeat(bubbleCount)}</span>`
+    : '';
   const satHtml = showSat && sat != null
     ? `<span class="plate-sat num">${sat}% saturado</span>`
     : '';
@@ -69,10 +75,11 @@ export function creatinePlate(cr, g, action, caption, {
 
   return `
     <div class="plate-wrapper">
-      <button class="plate ${done ? 'done' : ''}" data-action="${action}" type="button"
+      <button class="plate ${done ? `done is-sat-${esc(fase)}` : ''}" data-action="${action}" type="button"
         aria-label="${done ? 'Quitar toma de creatina de hoy' : 'Registrar toma de creatina'}">
+        ${bubblesHtml}
         ${brandHtml}
-        <b>${done ? `${icons.check({ size: 20 })} ${esc(doneLabel)}` : esc(pendingLabel)}</b>
+        <b>${done ? esc(doneLabel) : esc(pendingLabel)}</b>
         ${gramsHtml}
         ${satHtml}
       </button>

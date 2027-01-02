@@ -168,12 +168,12 @@ export function idleMarkup(pastWorkouts, unidad, { showBia = true, biaOnline = f
           ? `
             ${activePlanCard(plan, planCur)}
             <button class="btn-start-secondary" data-action="start" type="button" id="btn-start-empty">
-              ${icons.plus({ size: 18 })} Iniciar entrenamiento vacío
+              Entrenamiento libre
             </button>
           `
           : `
             <button class="btn-start-hero" data-action="start" type="button" id="btn-start-empty">
-              ${icons.plus({ size: 22 })} Iniciar entrenamiento vacío
+              Iniciar entrenamiento
             </button>
           `}
       ${!pickingPlan && pastWorkouts.length ? `

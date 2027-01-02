@@ -1,7 +1,7 @@
 /* Service worker de Bía.
  * Con red responde lo publicado y guarda una copia. Sin red usa esa copia.
  * Sube VERSION al publicar para que el teléfono suelte la caché anterior. */
-const VERSION = 'v262';
+const VERSION = 'v264';
 const CACHE = `brother-ft-${VERSION}`;
 
 const ASSETS = [
@@ -133,14 +133,17 @@ const ASSETS = [
   './js/views/agent/chat-markup.js',
   './js/views/agent/messages.js',
   './js/views/agent/chat-cards.js',
-  './fonts/FitDisplay-Light.woff2',
-  './fonts/FitDisplay-Regular.woff2',
-  './fonts/FitDisplay-SemiBold.woff2',
-  './fonts/FitDisplay-Bold.woff2',
-  './fonts/FitDisplay-Black.woff2',
-  './fonts/FitDisplayCondensed-Bold.woff2',
-  './fonts/FitDisplayUpright-Bold.woff2',
+  './fonts/Barlow-Regular.woff2',
+  './fonts/Barlow-Medium.woff2',
+  './fonts/Barlow-SemiBold.woff2',
+  './fonts/Barlow-Bold.woff2',
+  './fonts/Barlow-ExtraBold.woff2',
+  './fonts/BarlowCondensed-Regular.woff2',
+  './fonts/BarlowCondensed-SemiBold.woff2',
+  './fonts/BarlowCondensed-Bold.woff2',
+  './fonts/BarlowCondensed-ExtraBold.woff2',
   './icons/icon.svg',
+  './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png'

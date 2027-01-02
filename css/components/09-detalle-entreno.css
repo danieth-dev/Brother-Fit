@@ -527,10 +527,11 @@ html[data-modo="claro"] .editor-effort-label {
   border: 1px solid var(--line-strong);
   color: var(--text);
   background: var(--surface);
-  font-family: var(--font-upright);
-  font-size: var(--fs-base);
-  font-weight: 700;
+  font-family: var(--font-cond);
+  font-size: var(--fs-lg);
+  font-weight: 900;
   font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: all 0.15s ease;
   touch-action: manipulation;

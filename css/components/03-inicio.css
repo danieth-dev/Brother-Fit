@@ -65,6 +65,67 @@ html[data-modo="claro"] .plate {
   55% { transform: scale(1.018); }
   100% { transform: scale(1); }
 }
+
+/* Efervescencia de saturación dentro del disco (solo GPU: transform + opacity). */
+.plate > :not(.plate-bubbles) {
+  position: relative;
+  z-index: 1;
+}
+.plate-bubbles {
+  position: absolute;
+  inset: 19px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  --b-op: 0.22;
+  --b-speed: 1;
+}
+.plate.is-sat-inicio .plate-bubbles {
+  --b-op: 0.16;
+  --b-speed: 1.35;
+}
+.plate.is-sat-cargando .plate-bubbles {
+  --b-op: 0.22;
+  --b-speed: 1.15;
+}
+.plate.is-sat-saturando .plate-bubbles {
+  --b-op: 0.28;
+  --b-speed: 1;
+  background: radial-gradient(circle at 50% 108%, var(--green-dim) 0%, transparent 58%);
+}
+.plate.is-sat-mantenimiento .plate-bubbles {
+  --b-op: 0.36;
+  --b-speed: 0.82;
+  background: radial-gradient(circle at 50% 104%, var(--green-dim) 0%, transparent 66%);
+}
+.plate-b {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50%;
+  background: var(--green);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: plate-bubble-rise calc(var(--b-dur, 4s) * var(--b-speed)) linear var(--b-del, 0s) infinite;
+}
+.plate-b:nth-child(1) { left: 26%; width: 4px; height: 4px; --b-dur: 4.4s; --b-del: -0.9s; --b-drift: 6px; }
+.plate-b:nth-child(2) { left: 72%; width: 5px; height: 5px; --b-dur: 5.1s; --b-del: -2.6s; --b-drift: -7px; }
+.plate-b:nth-child(3) { left: 42%; width: 6px; height: 6px; --b-dur: 3.9s; --b-del: -1.4s; --b-drift: -5px; background: transparent; border: 1.5px solid var(--green); }
+.plate-b:nth-child(4) { left: 58%; width: 4px; height: 4px; --b-dur: 4.7s; --b-del: -3.4s; --b-drift: 8px; }
+.plate-b:nth-child(5) { left: 19%; width: 3px; height: 3px; --b-dur: 3.6s; --b-del: -0.3s; --b-drift: 9px; }
+.plate-b:nth-child(6) { left: 80%; width: 6px; height: 6px; --b-dur: 4.2s; --b-del: -2.1s; --b-drift: -9px; background: transparent; border: 1.5px solid var(--green); }
+.plate-b:nth-child(7) { left: 34%; width: 5px; height: 5px; --b-dur: 3.4s; --b-del: -1.8s; --b-drift: 4px; }
+.plate-b:nth-child(8) { left: 64%; width: 7px; height: 7px; --b-dur: 4.6s; --b-del: -3.8s; --b-drift: -6px; background: transparent; border: 1.5px solid var(--green); }
+
+@keyframes plate-bubble-rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+  18% { opacity: var(--b-op); }
+  76% { opacity: var(--b-op); }
+  100% { transform: translate3d(var(--b-drift, 0px), -210px, 0) scale(1.05); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate-bubbles { display: none; }
+}
 .plate-brand {
   font-family: var(--font-cond);
   font-size: var(--fs-xs);
@@ -78,7 +139,7 @@ html[data-modo="claro"] .plate {
 .plate b {
   font-family: var(--font-display);
   font-size: var(--fs-xl);
-  font-weight: 600;
+  font-weight: 700;
   font-synthesis: none;
   letter-spacing: -0.015em;
   color: var(--text);
@@ -208,7 +269,7 @@ html[data-modo="claro"] .plate.done small {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-xl);
-  font-weight: 600;
+  font-weight: 700;
   font-synthesis: none;
   line-height: 1.15;
   color: var(--text);
@@ -236,7 +297,7 @@ html[data-modo="claro"] .plate.done small {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-lg);
-  font-weight: 600;
+  font-weight: 700;
   font-synthesis: none;
   color: var(--text);
 }

@@ -777,7 +777,7 @@
     padding: 8px 8px 10px;
   }
   .big-num-input {
-    font-size: var(--fs-xl);
+    font-size: var(--fs-2xl);
   }
   .stepper-step-btn {
     height: 40px;
@@ -796,7 +796,7 @@
     padding: 6px 6px 8px;
   }
   .big-num-input {
-    font-size: var(--fs-xl);
+    font-size: var(--fs-2xl);
   }
   .stepper-step-btn {
     height: 38px;

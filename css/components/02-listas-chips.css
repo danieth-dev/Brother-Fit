@@ -87,6 +87,7 @@
   font-size: var(--fs-2xs);
   font-weight: 700;
   font-synthesis: none;
+  letter-spacing: 0.06em;
   line-height: 1;
 }
 .week-day-n {
@@ -98,9 +99,9 @@
   background: var(--surface-2);
   border: 1px solid transparent;
   color: var(--text);
-  font-family: var(--font-upright);
-  font-size: var(--fs-sm);
-  font-weight: 700;
+  font-family: var(--font-cond);
+  font-size: var(--fs-base);
+  font-weight: 900;
   font-synthesis: none;
   font-variant-numeric: tabular-nums;
 }

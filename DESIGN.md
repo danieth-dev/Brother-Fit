@@ -25,41 +25,41 @@ colors:
   purple: "#C084FC"
 typography:
   display:
-    fontFamily: '"Fit Display", ui-rounded, "SF Pro Rounded", system-ui, sans-serif'
+    fontFamily: '"Barlow Condensed", "Barlow", system-ui, sans-serif'
     fontSize: "2.25rem"
     fontWeight: 700
     lineHeight: 1.05
     letterSpacing: "-0.02em"
   headline:
-    fontFamily: '"Fit Display", ui-rounded, "SF Pro Rounded", system-ui, sans-serif'
+    fontFamily: '"Barlow Condensed", "Barlow", system-ui, sans-serif'
     fontSize: "1.25rem"
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 1.15
     letterSpacing: "-0.015em"
   body:
-    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontFamily: '"Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "normal"
   label:
-    fontFamily: '"Fit Display Condensed", "Fit Display", system-ui, sans-serif'
+    fontFamily: '"Barlow Condensed", "Barlow", system-ui, sans-serif'
     fontSize: "0.75rem"
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "0.08em"
   button:
-    fontFamily: '"Fit Display Upright", "Fit Display", system-ui, sans-serif'
+    fontFamily: '"Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
     fontSize: "1rem"
-    fontWeight: 700
+    fontWeight: 800
     lineHeight: 1.2
     letterSpacing: "0"
   numeric:
-    fontFamily: '"Fit Display", ui-rounded, "SF Pro Rounded", system-ui, sans-serif'
+    fontFamily: '"Barlow Condensed", "Barlow", system-ui, sans-serif'
     fontSize: "2.75rem"
-    fontWeight: 900
+    fontWeight: 800
     lineHeight: 1
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.01em"
 rounded:
   xs: "4px"
   sm: "8px"
@@ -132,7 +132,7 @@ components:
 <!-- impeccable:design-map -->
 Name: Bía
 Colors: bg #0A0A0A, surface #1E1E1E, surface-2 #262626, surface-elevated #2F2F2F, line #2A2A2A, line-strong #3D3D3D, line-accent rgba(255, 230, 0, 0.28), text #FFFFFF, muted #A1A1A1, text-dim #8E8E98, primary #FFE600, primary-hover #F5DC00 (+9 more in the frontmatter)
-Fonts: Fit Display (display, headline, numeric); system-ui (body); Fit Display Condensed (label); Fit Display Upright (button)
+Fonts: Barlow Condensed (display, headline, label, numeric); Barlow (body, button)
 Type sizes: display 2.25rem, headline 1.25rem, body 1rem, label 0.75rem, button 1rem, numeric 2.75rem
 Spacing: xs 4px, sm 8px, md 12px, base 16px, lg 20px, xl 24px, 2xl 32px
 Radius: xs 4px, sm 8px, md 12px, lg 16px, xl 20px, full 9999px
@@ -149,5 +149,5 @@ Full: .impeccable/design-full.md (read a section when you need its detail)
 
 - Movimiento calibrado (`css/tokens.css`, `css/base.css`): `--ease-dissolve`, `--scale-press` (`0.97`), `--scale-enter` (`0.95`), sacudida `.is-shaking`, orbe `.bia-orb` (`20 px`, `30 fps`, `--primary`), espera inteligente (`400 ms / 300 ms`) y dígitos vivos `.num-flow` con auto-escala `clamp()`.
 
-Última revisión: 30 de diciembre de 2026 (caché `v262`).
+Última revisión: 2 de enero de 2027 (caché `v264`).
 

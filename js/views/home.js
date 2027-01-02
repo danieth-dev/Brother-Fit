@@ -104,7 +104,7 @@ export async function render(el) {
   el.innerHTML = `
     <header class="page-head">
       <div class="page-head-row">
-        <h1>Bía</h1>
+        <h1 class="brand-head" aria-label="Bía">${icons.wordmark()}</h1>
         <a class="head-link" href="#/settings" aria-label="Ajustes">${icons.sliders({ size: 22 })}</a>
       </div>
     </header>
@@ -144,10 +144,10 @@ export async function render(el) {
         </p>
       </div>
       ${active
-        ? `<a class="btn btn-primary btn-block btn-lg" href="#/workout" id="btn-continue-workout">${icons.dumbbell({ size: 20 })} Continuar entrenamiento</a>`
+        ? `<a class="btn btn-primary btn-block btn-lg" href="#/workout" id="btn-continue-workout">${icons.dumbbell({ size: 20 })} Continuar</a>`
         : planCur
-        ? `<button class="btn btn-primary btn-block btn-lg" data-action="start-plan" data-template="${esc(planCur.template.id)}" data-index="${planCur.index}" type="button" id="btn-start-workout">${icons.plus({ size: 20 })} Iniciar ${esc(planCur.session.code)} · ${esc(planCur.session.name)}</button>`
-        : `<button class="btn btn-primary btn-block btn-lg" data-action="start" type="button" id="btn-start-workout">${icons.plus({ size: 20 })} Iniciar entrenamiento</button>`}
+        ? `<button class="btn btn-primary btn-block btn-lg" data-action="start-plan" data-template="${esc(planCur.template.id)}" data-index="${planCur.index}" type="button" id="btn-start-workout">Iniciar ${esc(planCur.session.code)} · ${esc(planCur.session.name)}</button>`
+        : `<button class="btn btn-primary btn-block btn-lg" data-action="start" type="button" id="btn-start-workout">Iniciar</button>`}
     </div>
 
     ${showMeals ? `

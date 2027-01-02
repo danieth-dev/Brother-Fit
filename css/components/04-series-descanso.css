@@ -944,10 +944,11 @@ html[data-modo="claro"] .anat-swatch--sec {
   border-radius: var(--r-sm);
   background: var(--surface-2);
   color: var(--text);
-  font-family: var(--font-upright);
-  font-weight: 700;
+  font-family: var(--font-cond);
+  font-weight: 900;
   font-synthesis: none;
-  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xl);
   padding: 0;
   cursor: pointer;
   display: flex;

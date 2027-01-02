@@ -45,15 +45,16 @@
 .bot-antenna {
   fill: currentColor;
   stroke: none;
-  opacity: 0.45;
   transform-box: fill-box;
   transform-origin: center;
-  transition: fill 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+  transition: fill 0.2s ease, transform 0.2s ease;
+}
+.head-link.is-bia-online {
+  color: var(--primary);
 }
 .head-link.is-bia-online .bot-antenna {
   fill: var(--primary);
-  opacity: 1;
-  transform: scale(1.45);
+  transform: scale(1.08);
 }
 .page-head p {
   margin-top: 6px;
@@ -62,11 +63,22 @@
   font-weight: 500;
   text-transform: capitalize;
 }
+.brand-head {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+.brand-wordmark {
+  display: block;
+  height: var(--fs-2xl);
+  width: auto;
+  color: var(--text);
+}
 .section-title {
   margin: 32px 0 12px;
   font-family: var(--font-display);
   font-size: var(--fs-md);
-  font-weight: 400;
+  font-weight: 600;
   font-synthesis: none;
   letter-spacing: -0.015em;
   color: var(--text);
@@ -133,7 +145,7 @@
   border: 1px solid var(--line-accent-strong);
   color: var(--primary-ink);
   font-family: var(--font-upright);
-  font-weight: 700;
+  font-weight: 900;
   font-synthesis: none;
   letter-spacing: 0;
   box-shadow: var(--shadow-primary);
@@ -527,9 +539,9 @@
   outline: none;
   background: transparent;
   text-align: center;
-  font-family: var(--font-upright);
-  font-size: var(--fs-2xl);
-  font-weight: 700;
+  font-family: var(--font-cond);
+  font-size: var(--fs-3xl);
+  font-weight: 900;
   font-synthesis: none;
   color: var(--text);
   font-variant-numeric: tabular-nums;

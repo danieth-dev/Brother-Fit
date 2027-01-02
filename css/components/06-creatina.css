@@ -246,6 +246,7 @@
   font-size: var(--fs-2xs);
   font-weight: 700;
   font-synthesis: none;
+  letter-spacing: 0.06em;
   color: var(--muted);
   padding-bottom: 4px;
 }
@@ -256,8 +257,8 @@
   display: grid;
   place-content: center;
   border-radius: var(--r-sm);
-  font-family: var(--font-upright);
-  font-size: var(--fs-sm);
+  font-family: var(--font-cond);
+  font-size: var(--fs-base);
   font-weight: 700;
   font-synthesis: none;
   font-variant-numeric: tabular-nums;
@@ -286,11 +287,12 @@
 }
 .creatine-day.today {
   border-color: var(--primary);
+  font-weight: 900;
 }
 .creatine-day.taken {
   background: var(--primary);
   color: var(--primary-ink);
-  font-weight: 700;
+  font-weight: 900;
   border-color: var(--primary);
 }
 .creatine-day.taken:hover:not(:disabled) {
