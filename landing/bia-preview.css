@@ -7952,6 +7952,7 @@ button, input, select {
         width: clamp(100px, 26vw, 170px);
         margin-right: clamp(-28px, -6vw, -18px);
         transform: translateX(0) translateY(20px) rotate(-7deg) scale(1);
+        filter: none;
         z-index: 20;
       }
       .fan-stage .fan-phone-center {
@@ -7962,6 +7963,7 @@ button, input, select {
         width: clamp(100px, 26vw, 170px);
         margin-left: clamp(-28px, -6vw, -18px);
         transform: translateX(0) translateY(20px) rotate(7deg) scale(1);
+        filter: none;
         z-index: 20;
       }
       .fan-stage .fan-phone-center .phone-frame { border-radius: 30px; }

@@ -71,10 +71,16 @@
 
     html[data-modo="claro"] .phone-frame {
       box-shadow:
-        0 24px 48px -14px rgba(15, 23, 42, 0.24),
-        0 8px 18px -6px rgba(15, 23, 42, 0.14),
+        0 20px 40px -16px rgba(15, 23, 42, 0.13),
+        0 6px 14px -6px rgba(15, 23, 42, 0.08),
         inset 0 0 0 1px rgba(255, 255, 255, 0.9),
-        inset 0 -1px 2px rgba(15, 23, 42, 0.18);
+        inset 0 -1px 2px rgba(15, 23, 42, 0.14);
+    }
+    html[data-modo="claro"] .fan-phone-1,
+    html[data-modo="claro"] .fan-phone-2,
+    html[data-modo="claro"] .fan-phone-4,
+    html[data-modo="claro"] .fan-phone-5 {
+      filter: none;
     }
 
     html[data-modo="claro"] .nav-cta-pill {
